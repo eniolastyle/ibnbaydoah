@@ -15,6 +15,7 @@ import { AudioPlayerDock } from './components/AudioPlayerDock';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 import {
   AppRoute,
   AppTab,
@@ -720,6 +721,12 @@ function MainContent() {
 
       {/* Persistent Audio Dock at screen bottom */}
       <AudioPlayerDock />
+
+      {/* Non-intrusive periodic PWA Install Popup */}
+      <PWAInstallPrompt
+        hasAudioPlaying={!!currentTrack}
+        hidden={activeTab === 'admin'}
+      />
 
       {/* Offline Mode Connectivity Banner */}
       <OfflineIndicator />
