@@ -36,6 +36,7 @@ COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/src/db ./src/db
 COPY --from=builder /app/src/types ./src/types
+COPY --from=builder /app/src/utils ./src/utils
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
