@@ -30,14 +30,13 @@ RUN if [ -f package-lock.json ] && [ "$(uname -m)" = "x86_64" ]; then \
       rm -f package-lock.json && npm install --omit=dev --no-audit --no-fund; \
     fi
 
-# Copy compiled frontend, server, database schema/store, and seed files
+# Copy compiled frontend, server, and database schema/store files
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server.ts ./server.ts
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/src/db ./src/db
 COPY --from=builder /app/src/types ./src/types
 COPY --from=builder /app/src/utils ./src/utils
-COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
