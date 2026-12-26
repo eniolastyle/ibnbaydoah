@@ -58,11 +58,17 @@ export interface AudioLesson {
   id: string;
   title: string;
   duration: string;
+  durationSeconds?: number;
   audioUrl: string;
+  audioPath?: string;
+  sizeBytes?: number;
+  source?: 'import' | 'upload';
+  createdAt?: string;
 }
 
 export interface AudioCourse {
   id: string;
+  slug?: string;
   title: string;
   series: string;
   category: ScienceCategory;
@@ -74,9 +80,6 @@ export interface AudioCourse {
   duration: string;
   description: string;
   audioUrl: string;
-  driveFolderId?: string;
-  driveFolderUrl?: string;
-  r2Prefix?: string;
   matnTitle?: string;
   matnPdfUrl?: string;
   lessons?: AudioLesson[];

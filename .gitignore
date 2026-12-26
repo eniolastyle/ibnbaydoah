@@ -16,13 +16,10 @@ coverage/
 *.pfx
 *.secret
 secrets/
-rclone.conf
-*.rclone.conf
 
 # Runtime Auth Sessions & Sensitive Backups
 server/data/sessions.json
 ibn-baydoah-backup-*.json
-r2-manifest*.json
 result.json
 
 # Logs & Uploaded Diagnostic Artifacts

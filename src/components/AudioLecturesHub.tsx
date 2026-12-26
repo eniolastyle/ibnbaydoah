@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { AudioCourse, AudienceLevelId } from '../types';
 import { useAudio, ActiveTrack } from '../context/AudioContext';
+import { formatDurationSeconds, summarizeCourseDuration } from '../utils/audioDuration';
+import { buildAudioUrl } from '../utils/audioUrl';
 import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
 import { getShareableUrl, copyShareUrl } from '../utils/routing';
@@ -24,6 +26,7 @@ import {
 
 interface AudioLecturesHubProps {
   audios: AudioCourse[];
+  audioBaseUrl?: string;
   categories: string[];
   initialCourseId?: string | null;
   onSelectCourse?: (courseId: string | null) => void;
@@ -33,6 +36,7 @@ const AUDIOS_PAGE_SIZE = 5;
 
 export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
   audios,
+  audioBaseUrl,
   categories,
   initialCourseId = null,
   onSelectCourse
@@ -98,6 +102,13 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     currentPage * AUDIOS_PAGE_SIZE
   );
 
+  const getLessonDisplayDuration = (lesson: { duration?: string; durationSeconds?: number }) => {
+    if (typeof lesson.durationSeconds === 'number' && lesson.durationSeconds > 0) {
+      return formatDurationSeconds(lesson.durationSeconds);
+    }
+    return lesson.duration || '';
+  };
+
   const buildCourseTracks = (course: AudioCourse): ActiveTrack[] => {
     const lessons = course.lessons || [];
     return lessons.map(lesson => ({
@@ -108,8 +119,8 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
       category: course.category,
       level: course.level,
       levelId: course.levelId,
-      audioUrl: lesson.audioUrl,
-      duration: lesson.duration,
+      audioUrl: buildAudioUrl(lesson.audioPath || lesson.audioUrl, audioBaseUrl),
+      duration: getLessonDisplayDuration(lesson),
     }));
   };
 
@@ -138,7 +149,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
         category: course.category,
         level: course.level,
         levelId: course.levelId,
-        audioUrl: course.audioUrl,
+        audioUrl: buildAudioUrl(course.audioUrl, audioBaseUrl),
         duration: course.duration,
       });
     }
@@ -375,10 +386,16 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                             : `Syllabus: ${course.expectedLessons} sittings`}
                         </div>
                       )}
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#A58455]" />
-                        <span>{course.duration}</span>
-                      </div>
+                      {(() => {
+                        const totalDuration = summarizeCourseDuration(lessons);
+                        if (!totalDuration) return null;
+                        return (
+                          <div className="flex items-center gap-1" dir="ltr">
+                            <Clock className="w-3.5 h-3.5 text-[#A58455]" />
+                            <span className="font-latin tabular-nums">{totalDuration}</span>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {course.matnTitle && (
@@ -411,11 +428,11 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                       </button>
                     ) : (
                       <span className="px-3.5 py-2 rounded-xl bg-[#FAF6EE] border border-[#E0D4C1] text-[#8C6D3B] font-readex text-xs font-semibold">
-                        {lang === 'ar' ? 'قريباً على السحابة الصوتية' : 'Pending R2 Audio Sync'}
+                        {lang === 'ar' ? 'قريباً على الأرشيف الصوتي' : 'Pending Audio Upload'}
                       </span>
                     )}
 
-                    {/* Matn PDF link when synced from R2 or set */}
+                    {/* Matn PDF link when set */}
                     {course.matnPdfUrl && (
                       <a
                         href={course.matnPdfUrl}
@@ -425,19 +442,6 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>{lang === 'ar' ? 'المتن PDF' : 'Matn PDF'}</span>
-                      </a>
-                    )}
-
-                    {/* Archive fallback link if lessons not yet synced to R2 */}
-                    {actualLessonCount === 0 && course.driveFolderUrl && (
-                      <a
-                        href={course.driveFolderUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl bg-white hover:bg-[#F4EFE6] text-[#0F382C] border border-[#C5A880]/40 font-readex text-xs font-semibold flex items-center gap-1.5 transition"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-[#A58455]" />
-                        <span>{lang === 'ar' ? 'مجلد الأرشيف' : 'Archive Folder'}</span>
                       </a>
                     )}
 
@@ -517,9 +521,11 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                           </div>
 
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-[#A58455] font-latin tabular-nums">
-                              {lesson.duration}
-                            </span>
+                            {getLessonDisplayDuration(lesson) && (
+                              <span dir="ltr" className="text-[#A58455] font-latin tabular-nums">
+                                {getLessonDisplayDuration(lesson)}
+                              </span>
+                            )}
                             <button
                               onClick={() => playQueue(courseTracks, idx)}
                               className="p-2 rounded-full bg-[#0F382C] text-white hover:bg-[#164E3D] transition shadow-sm"

@@ -40,8 +40,8 @@ COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 
-# Ensure persistent data directory exists for fallback JSON & backups
-RUN mkdir -p /app/server/data
+# Guarantee local dev sample/session JSON files are never included in production
+RUN rm -f /app/server/data/db.json /app/server/data/sessions.json
 
 # Coolify / Docker Healthcheck using built-in Node 22 fetch
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

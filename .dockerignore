@@ -13,10 +13,9 @@ logs
 .aistudio
 public/assets/aistudio
 server/data/sessions.json
+server/data/db.json
 ibn-baydoah-backup-*.json
-r2-manifest*.json
 result.json
-rclone.conf
 *.pem
 *.key
 *.crt

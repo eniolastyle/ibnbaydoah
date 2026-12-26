@@ -61,11 +61,16 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // Refs so native audio event listeners always read latest queue/playback state
+  const currentTrackRef = useRef<ActiveTrack | null>(null);
   const queueRef = useRef<ActiveTrack[]>([]);
   const queueIndexRef = useRef<number>(0);
   const playbackRateRef = useRef<number>(1);
   const volumeRef = useRef<number>(0.9);
   const isMutedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    currentTrackRef.current = currentTrack;
+  }, [currentTrack]);
 
   useEffect(() => {
     queueRef.current = queue;

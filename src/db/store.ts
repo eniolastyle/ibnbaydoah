@@ -607,7 +607,12 @@ class DataStore {
         id: l.id,
         title: l.title,
         duration: l.duration,
+        durationSeconds: l.durationSeconds ?? undefined,
         audioUrl: l.audioUrl,
+        audioPath: l.audioPath ?? undefined,
+        sizeBytes: l.sizeBytes ?? undefined,
+        source: (l.source as AudioLesson['source']) || 'import',
+        createdAt: l.createdAt ? l.createdAt.toISOString() : undefined,
       });
       lessonsByCourse.set(l.courseId, arr);
     }
@@ -616,6 +621,7 @@ class DataStore {
       const courseLessons = lessonsByCourse.get(c.id) || [];
       return {
         id: c.id,
+        slug: c.slug ?? c.id,
         title: c.title,
         series: c.series,
         category: (c.category as AudioCourse['category']) || 'العقيدة والتوحيد',
@@ -627,9 +633,6 @@ class DataStore {
         duration: c.duration,
         description: c.description,
         audioUrl: courseLessons[0]?.audioUrl || c.audioUrl || '',
-        driveFolderId: c.driveFolderId ?? undefined,
-        driveFolderUrl: c.driveFolderUrl ?? undefined,
-        r2Prefix: c.r2Prefix ?? undefined,
         matnTitle: c.matnTitle ?? undefined,
         matnPdfUrl: c.matnPdfUrl ?? undefined,
         lessons: courseLessons,
@@ -641,6 +644,7 @@ class DataStore {
     const lessons = Array.isArray(course.lessons) ? course.lessons : [];
     const normalized: AudioCourse = {
       ...course,
+      slug: course.slug || course.id,
       lessons,
       totalLessons: lessons.length,
       audioUrl: lessons[0]?.audioUrl || course.audioUrl || '',
@@ -657,6 +661,7 @@ class DataStore {
     const sortOrder = await this.getMinSortOrder('audio_courses');
     await pg.db.insert(schema.audioCourses).values({
       id: normalized.id,
+      slug: normalized.slug || normalized.id,
       sortOrder,
       title: normalized.title,
       series: normalized.series,
@@ -669,9 +674,6 @@ class DataStore {
       duration: normalized.duration,
       description: normalized.description,
       audioUrl: normalized.audioUrl,
-      driveFolderId: normalized.driveFolderId ?? null,
-      driveFolderUrl: normalized.driveFolderUrl ?? null,
-      r2Prefix: normalized.r2Prefix ?? null,
       matnTitle: normalized.matnTitle ?? null,
       matnPdfUrl: normalized.matnPdfUrl ?? null,
     });
@@ -683,8 +685,12 @@ class DataStore {
         courseId: normalized.id,
         sortOrder: idx,
         title: l.title,
-        duration: l.duration || '45:00',
+        duration: l.duration || '',
+        durationSeconds: l.durationSeconds ?? null,
         audioUrl: l.audioUrl,
+        audioPath: l.audioPath ?? null,
+        sizeBytes: l.sizeBytes ?? null,
+        source: l.source || 'import',
       });
     }
 
@@ -698,12 +704,26 @@ class DataStore {
       const idx = cache.audios.findIndex((a) => a.id === id);
       if (idx === -1) return null;
       const existing = cache.audios[idx];
-      const lessons = Array.isArray(patch.lessons) ? patch.lessons : existing.lessons || [];
+      const existingLessonMap = new Map((existing.lessons || []).map((l) => [l.id, l]));
+      const lessons = Array.isArray(patch.lessons)
+        ? patch.lessons.map((l) => {
+            const prev = existingLessonMap.get(l.id);
+            return {
+              ...prev,
+              ...l,
+              audioPath: l.audioPath ?? prev?.audioPath,
+              durationSeconds: l.durationSeconds ?? prev?.durationSeconds,
+              sizeBytes: l.sizeBytes ?? prev?.sizeBytes,
+              source: l.source ?? prev?.source ?? 'import',
+            };
+          })
+        : existing.lessons || [];
       const primaryUrl = lessons[0]?.audioUrl || patch.audioUrl || existing.audioUrl || '';
       cache.audios[idx] = {
         ...existing,
         ...patch,
         id,
+        slug: patch.slug ?? existing.slug ?? id,
         lessons,
         totalLessons: lessons.length,
         audioUrl: primaryUrl,
@@ -726,19 +746,44 @@ class DataStore {
       .where(eq(schema.audioLessons.courseId, id))
       .orderBy(asc(schema.audioLessons.sortOrder));
 
+    const currentLessonMap = new Map(currentLessons.map((l) => [l.id, l]));
     const lessons: AudioLesson[] = Array.isArray(patch.lessons)
-      ? patch.lessons
+      ? patch.lessons.map((l) => {
+          const prev = currentLessonMap.get(l.id);
+          return {
+            id: l.id,
+            title: l.title,
+            duration: l.duration ?? prev?.duration ?? '',
+            durationSeconds:
+              l.durationSeconds !== undefined
+                ? l.durationSeconds
+                : prev?.durationSeconds ?? undefined,
+            audioUrl: l.audioUrl || prev?.audioUrl || '',
+            audioPath:
+              l.audioPath !== undefined ? l.audioPath : prev?.audioPath ?? undefined,
+            sizeBytes:
+              l.sizeBytes !== undefined ? l.sizeBytes : prev?.sizeBytes ?? undefined,
+            source: (l.source || prev?.source || 'import') as AudioLesson['source'],
+            createdAt: prev?.createdAt ? prev.createdAt.toISOString() : undefined,
+          };
+        })
       : currentLessons.map((l) => ({
           id: l.id,
           title: l.title,
           duration: l.duration,
+          durationSeconds: l.durationSeconds ?? undefined,
           audioUrl: l.audioUrl,
+          audioPath: l.audioPath ?? undefined,
+          sizeBytes: l.sizeBytes ?? undefined,
+          source: (l.source as AudioLesson['source']) || 'import',
+          createdAt: l.createdAt ? l.createdAt.toISOString() : undefined,
         }));
 
     const primaryUrl = lessons[0]?.audioUrl || patch.audioUrl || cur.audioUrl || '';
 
     const updated: AudioCourse = {
       id,
+      slug: patch.slug ?? cur.slug ?? id,
       title: patch.title ?? cur.title,
       series: patch.series ?? cur.series,
       category: patch.category ?? (cur.category as AudioCourse['category']),
@@ -753,11 +798,6 @@ class DataStore {
       duration: patch.duration ?? cur.duration,
       description: patch.description ?? cur.description,
       audioUrl: primaryUrl,
-      driveFolderId:
-        patch.driveFolderId !== undefined ? patch.driveFolderId : cur.driveFolderId ?? undefined,
-      driveFolderUrl:
-        patch.driveFolderUrl !== undefined ? patch.driveFolderUrl : cur.driveFolderUrl ?? undefined,
-      r2Prefix: patch.r2Prefix !== undefined ? patch.r2Prefix : cur.r2Prefix ?? undefined,
       matnTitle: patch.matnTitle !== undefined ? patch.matnTitle : cur.matnTitle ?? undefined,
       matnPdfUrl: patch.matnPdfUrl !== undefined ? patch.matnPdfUrl : cur.matnPdfUrl ?? undefined,
       lessons,
@@ -766,6 +806,7 @@ class DataStore {
     await pg.db
       .update(schema.audioCourses)
       .set({
+        slug: updated.slug || id,
         title: updated.title,
         series: updated.series,
         category: updated.category,
@@ -777,9 +818,6 @@ class DataStore {
         duration: updated.duration,
         description: updated.description,
         audioUrl: primaryUrl,
-        driveFolderId: updated.driveFolderId ?? null,
-        driveFolderUrl: updated.driveFolderUrl ?? null,
-        r2Prefix: updated.r2Prefix ?? null,
         matnTitle: updated.matnTitle ?? null,
         matnPdfUrl: updated.matnPdfUrl ?? null,
       })
@@ -794,8 +832,12 @@ class DataStore {
           courseId: id,
           sortOrder: idx,
           title: l.title,
-          duration: l.duration || '45:00',
+          duration: l.duration || '',
+          durationSeconds: l.durationSeconds ?? null,
           audioUrl: l.audioUrl,
+          audioPath: l.audioPath ?? null,
+          sizeBytes: l.sizeBytes ?? null,
+          source: l.source || 'import',
         });
       }
     }
@@ -819,16 +861,9 @@ class DataStore {
     let updated = 0;
     const existing = await this.getAudios();
     const byId = new Map(existing.map((a) => [a.id, a]));
-    const byPrefix = new Map(
-      existing.filter((a) => a.r2Prefix).map((a) => [a.r2Prefix!.toLowerCase(), a])
-    );
-    const byTitle = new Map(existing.map((a) => [a.title.trim(), a]));
 
     for (const item of items) {
-      const match =
-        byId.get(item.id) ||
-        (item.r2Prefix ? byPrefix.get(item.r2Prefix.toLowerCase()) : undefined) ||
-        byTitle.get(item.title.trim());
+      const match = byId.get(item.id);
       if (match) {
         await this.updateAudio(match.id, { ...item, id: match.id });
         updated++;

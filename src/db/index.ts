@@ -180,6 +180,7 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
 
     CREATE TABLE IF NOT EXISTS audio_courses (
       id TEXT PRIMARY KEY,
+      slug TEXT UNIQUE,
       sort_order INTEGER NOT NULL DEFAULT 0,
       title TEXT NOT NULL,
       series TEXT NOT NULL DEFAULT 'سلسلة عامة',
@@ -189,27 +190,48 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       status TEXT NOT NULL DEFAULT 'درس مستمر',
       total_lessons INTEGER NOT NULL DEFAULT 0,
       expected_lessons INTEGER,
-      duration TEXT NOT NULL DEFAULT '٤٥ دقيقة لكل درس',
+      duration TEXT NOT NULL DEFAULT '',
       description TEXT NOT NULL DEFAULT '',
       audio_url TEXT NOT NULL DEFAULT '',
-      drive_folder_id TEXT,
-      drive_folder_url TEXT,
-      r2_prefix TEXT,
       matn_title TEXT,
       matn_pdf_url TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
+
+    -- Migration: drop legacy archive/R2/Drive columns if present on older prod DBs
+    ALTER TABLE audio_courses DROP COLUMN IF EXISTS archive_identifier;
+    ALTER TABLE audio_courses DROP COLUMN IF EXISTS r2_prefix;
+    ALTER TABLE audio_courses DROP COLUMN IF EXISTS drive_folder_id;
+    ALTER TABLE audio_courses DROP COLUMN IF EXISTS drive_folder_url;
+    ALTER TABLE audio_courses ADD COLUMN IF NOT EXISTS slug TEXT;
+    UPDATE audio_courses SET slug = id WHERE slug IS NULL OR slug = '';
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_audio_courses_slug ON audio_courses(slug);
 
     CREATE TABLE IF NOT EXISTS audio_lessons (
       id TEXT PRIMARY KEY,
       course_id TEXT NOT NULL REFERENCES audio_courses(id) ON DELETE CASCADE,
       sort_order INTEGER NOT NULL DEFAULT 0,
       title TEXT NOT NULL,
-      duration TEXT NOT NULL DEFAULT '45:00',
-      audio_url TEXT NOT NULL
+      duration TEXT NOT NULL DEFAULT '',
+      duration_seconds INTEGER,
+      audio_url TEXT NOT NULL,
+      audio_path TEXT UNIQUE,
+      size_bytes BIGINT,
+      source TEXT NOT NULL DEFAULT 'import',
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX IF NOT EXISTS idx_audio_lessons_course_order
+    ALTER TABLE audio_lessons DROP COLUMN IF EXISTS archive_identifier;
+    ALTER TABLE audio_lessons ADD COLUMN IF NOT EXISTS audio_path TEXT;
+    ALTER TABLE audio_lessons ADD COLUMN IF NOT EXISTS duration_seconds INTEGER;
+    ALTER TABLE audio_lessons ADD COLUMN IF NOT EXISTS size_bytes BIGINT;
+    ALTER TABLE audio_lessons ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'import';
+    ALTER TABLE audio_lessons ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT NOW();
+
+    DROP INDEX IF EXISTS idx_audio_lessons_course_order;
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_audio_lessons_audio_path
+      ON audio_lessons(audio_path) WHERE audio_path IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_audio_lessons_course_pos
       ON audio_lessons(course_id, sort_order);
 
     CREATE TABLE IF NOT EXISTS poems (
@@ -270,8 +292,9 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
     return;
   }
 
+  const isProduction = process.env.NODE_ENV === 'production';
   let seed: any = null;
-  if (fs.existsSync(SEED_DB_PATH)) {
+  if (!isProduction && fs.existsSync(SEED_DB_PATH)) {
     try {
       seed = JSON.parse(fs.readFileSync(SEED_DB_PATH, 'utf-8'));
     } catch (err) {
@@ -335,13 +358,11 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
       }
     }
 
-    const isProduction = process.env.NODE_ENV === 'production';
     const shouldSeedCatalog =
       !alreadyInitialized &&
+      !isProduction &&
       Boolean(seed) &&
-      (isProduction
-        ? process.env.SEED_DEMO_DATA === 'true'
-        : process.env.DISABLE_AUTO_SEED !== 'true');
+      process.env.DISABLE_AUTO_SEED !== 'true';
 
     if (shouldSeedCatalog && seed) {
       if (Array.isArray(seed.books)) {
@@ -388,12 +409,9 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
               status: a.status || 'درس مستمر',
               totalLessons: lessons.length,
               expectedLessons: a.expectedLessons ?? null,
-              duration: a.duration || '٤٥ دقيقة لكل درس',
+              duration: a.duration || '',
               description: a.description || '',
               audioUrl: lessons[0]?.audioUrl || a.audioUrl || '',
-              driveFolderId: a.driveFolderId ?? null,
-              driveFolderUrl: a.driveFolderUrl ?? null,
-              r2Prefix: a.r2Prefix ?? null,
               matnTitle: a.matnTitle ?? null,
               matnPdfUrl: a.matnPdfUrl ?? null,
             })
@@ -410,7 +428,7 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
                   courseId: a.id,
                   sortOrder: j,
                   title: l.title || `الدرس ${j + 1}`,
-                  duration: l.duration || '45:00',
+                  duration: l.duration || '',
                   audioUrl: l.audioUrl || '',
                 })
                 .onConflictDoNothing({ target: schema.audioLessons.id });
@@ -482,7 +500,7 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
     } else if (alreadyInitialized) {
       console.log('[Storage] Existing database detected — demo catalog auto-seeding skipped and cleanup/edits preserved.');
     } else {
-      console.log('[Storage] Production virgin database initialized empty (set SEED_DEMO_DATA=true only if demo catalog seeding is desired).');
+      console.log('[Storage] Production database initialized empty (sample db.json disabled).');
     }
 
     // Persist marker so catalog auto-seeding can NEVER re-run on future deploys/restarts

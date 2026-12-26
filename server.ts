@@ -7,14 +7,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { dataStore, type AdminAuthData } from './src/db/store.ts';
 import {
-  generateRcloneMigrationScript,
-  getR2Config,
-  importRcloneManifest,
-  importTelegramExport,
-  importUniversalBulk,
-  syncFromR2Bucket,
-  uploadFileToR2,
-} from './server/bulk.ts';
+  buildCurrentCoursesExport,
+  getDefaultAudioBaseUrl,
+  getSampleCoursesManifest,
+  previewOrImportCourses,
+} from './server/courseImport.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -514,7 +511,7 @@ app.delete('/api/books/:id', requireAdmin, async (req, res) => {
 app.get('/api/audios', async (_req, res) => {
   try {
     const list = await dataStore.getAudios();
-    res.json({ success: true, data: list });
+    res.json({ success: true, data: list, audioBaseUrl: getDefaultAudioBaseUrl() });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: 'Failed loading audio courses' });
@@ -525,17 +522,29 @@ app.post('/api/audios', requireAdmin, async (req, res) => {
   try {
     const incomingLessons = Array.isArray(req.body.lessons)
       ? req.body.lessons
-          .filter((l: any) => l && (l.title || l.audioUrl))
+          .filter((l: any) => l && (l.title || l.audioUrl || l.audioPath))
           .map((l: any, idx: number) => ({
             id: l.id || `l-${Date.now()}-${idx}`,
             title: l.title || `الدرس ${idx + 1}`,
-            duration: l.duration || '45:00',
+            duration: l.duration || '',
+            durationSeconds:
+              typeof l.durationSeconds === 'number' && Number.isInteger(l.durationSeconds) && l.durationSeconds >= 0
+                ? l.durationSeconds
+                : undefined,
             audioUrl: l.audioUrl || req.body.audioUrl || '',
+            audioPath: typeof l.audioPath === 'string' && l.audioPath.trim() ? l.audioPath.trim() : undefined,
+            sizeBytes:
+              typeof l.sizeBytes === 'number' && Number.isInteger(l.sizeBytes) && l.sizeBytes >= 0
+                ? l.sizeBytes
+                : undefined,
+            source: (l.source === 'upload' ? 'upload' : 'import') as 'import' | 'upload',
           }))
       : [];
 
+    const id = 'audio-' + Date.now();
     const newAudio = await dataStore.createAudio({
-      id: 'audio-' + Date.now(),
+      id,
+      slug: id,
       title: req.body.title || 'شرح جديد',
       series: req.body.series || 'سلسلة عامة',
       category: req.body.category || 'العقيدة والتوحيد',
@@ -544,12 +553,9 @@ app.post('/api/audios', requireAdmin, async (req, res) => {
       status: req.body.status || 'درس مستمر',
       totalLessons: incomingLessons.length,
       expectedLessons: req.body.expectedLessons ? Number(req.body.expectedLessons) : undefined,
-      duration: req.body.duration || '٤٥ دقيقة لكل درس',
+      duration: req.body.duration || '',
       description: req.body.description || '',
       audioUrl: incomingLessons[0]?.audioUrl || req.body.audioUrl || '',
-      driveFolderId: req.body.driveFolderId || undefined,
-      driveFolderUrl: req.body.driveFolderUrl || undefined,
-      r2Prefix: req.body.r2Prefix || undefined,
       matnTitle: req.body.matnTitle || undefined,
       matnPdfUrl: req.body.matnPdfUrl || undefined,
       lessons: incomingLessons,
@@ -873,191 +879,46 @@ app.delete('/api/questions/:id', requireAdmin, async (req, res) => {
   }
 });
 
-// ==================== DIRECT R2 UPLOAD FOR ADMIN MODALS ====================
+// ==================== BULK AUDIO COURSE IMPORT (JSON MANIFEST) ====================
+
+app.get('/api/audio-import/sample', requireAdmin, (_req, res) => {
+  res.json({
+    success: true,
+    data: getSampleCoursesManifest(),
+  });
+});
+
+app.get('/api/audio-import/export', requireAdmin, async (_req, res) => {
+  try {
+    const data = await buildCurrentCoursesExport();
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed exporting courses JSON' });
+  }
+});
 
 app.post(
-  '/api/r2/upload',
+  '/api/audio-import/courses',
   requireAdmin,
-  express.raw({ type: '*/*', limit: '210mb' }),
+  express.json({ limit: '5mb' }),
   async (req, res) => {
-    req.setTimeout(10 * 60 * 1000);
     try {
-      const kindRaw = String(req.query.kind || 'audio');
-      const kind =
-        kindRaw === 'book' || kindRaw === 'matn' || kindRaw === 'audio'
-          ? kindRaw
-          : 'audio';
-      const rawFilename = String(
-        req.query.filename || req.headers['x-file-name'] || `upload-${Date.now()}.bin`
-      );
-      let decodedFilename = rawFilename;
-      try {
-        decodedFilename = decodeURIComponent(rawFilename);
-      } catch {
-        // Use rawFilename as-is if not URI-encoded
-      }
-      const prefix = String(req.query.prefix || 'general');
-      const bodyBuffer = Buffer.isBuffer(req.body) ? req.body : Buffer.from([]);
-      const uploaded = await uploadFileToR2({
-        buffer: bodyBuffer,
-        originalFilename: decodedFilename,
-        contentType: String(req.headers['content-type'] || 'application/octet-stream'),
-        kind,
-        prefix,
-      });
-
-      res.json({ success: true, data: uploaded });
+      const dryRun = req.query.dryRun === 'true' || req.body?.dryRun === true;
+      const payload =
+        req.body && typeof req.body === 'object' && 'manifest' in req.body
+          ? (req.body as { manifest: unknown }).manifest
+          : req.body;
+      const result = await previewOrImportCourses(payload, dryRun);
+      res.json({ success: true, data: result });
     } catch (err) {
       res.status(400).json({
         success: false,
-        message: (err as Error).message || 'R2 upload failed',
+        message: (err as Error).message || 'Failed importing courses JSON',
       });
     }
   }
 );
-
-// ==================== BULK IMPORT, CLOUDFLARE R2 SYNC & TELEGRAM ====================
-
-app.get('/api/bulk/status', requireAdmin, async (_req, res) => {
-  try {
-    const engineInfo = dataStore.getEngineInfo();
-    const r2Cfg = getR2Config();
-    const audios = await dataStore.getAudios();
-    const mappedDriveCount = audios.filter((a) => a.driveFolderId && a.r2Prefix).length;
-    const syncedCoursesCount = audios.filter((a) => (a.lessons?.length || 0) > 0).length;
-
-    res.json({
-      success: true,
-      storage: engineInfo,
-      r2: {
-        configured: r2Cfg.configured,
-        bucket: r2Cfg.bucket || null,
-        publicUrl: r2Cfg.publicUrl || null,
-      },
-      catalog: {
-        totalCourses: audios.length,
-        mappedDriveCount,
-        syncedCoursesCount,
-      },
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Failed loading bulk status' });
-  }
-});
-
-app.get('/api/bulk/rclone-script', requireAdmin, async (_req, res) => {
-  try {
-    const courses = await dataStore.getAudios();
-    const script = generateRcloneMigrationScript(courses);
-    res.setHeader('Content-Type', 'text/x-shellscript; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="migrate-drive-to-r2.sh"');
-    res.send(script);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Failed generating rclone script' });
-  }
-});
-
-app.post('/api/bulk/r2-sync', requireAdmin, async (req, res) => {
-  try {
-    const result = await syncFromR2Bucket({
-      courseId: req.body?.courseId,
-      dryRun: Boolean(req.body?.dryRun),
-      autoCreateUnmatched: Boolean(req.body?.autoCreateUnmatched),
-    });
-    res.json({ success: true, data: result });
-  } catch (err) {
-    res.status(400).json({
-      success: false,
-      message: (err as Error).message || 'R2 sync failed',
-    });
-  }
-});
-
-app.post('/api/bulk/r2-manifest', requireAdmin, async (req, res) => {
-  try {
-    const { entries, publicBaseUrl, dryRun, autoCreateUnmatched } = req.body;
-    const parsedEntries = typeof entries === 'string' ? JSON.parse(entries) : entries;
-    if (!Array.isArray(parsedEntries)) {
-      return res.status(400).json({
-        success: false,
-        message: 'يجب أن يكون ملف r2-manifest.json مصفوفة JSON ناتجة عن rclone lsjson',
-      });
-    }
-    const result = await importRcloneManifest({
-      entries: parsedEntries,
-      publicBaseUrl: String(publicBaseUrl || getR2Config().publicUrl || ''),
-      dryRun: Boolean(dryRun),
-      autoCreateUnmatched: Boolean(autoCreateUnmatched),
-    });
-    res.json({ success: true, data: result });
-  } catch (err) {
-    res.status(400).json({
-      success: false,
-      message: (err as Error).message || 'Manifest import failed',
-    });
-  }
-});
-
-app.post('/api/bulk/telegram', requireAdmin, async (req, res) => {
-  try {
-    const { payload, type, category, dryRun, skipExisting } = req.body;
-    const parsedPayload = typeof payload === 'string' ? JSON.parse(payload) : payload;
-    const result = await importTelegramExport({
-      payload: parsedPayload,
-      type,
-      category,
-      dryRun: Boolean(dryRun),
-      skipExisting: skipExisting !== false,
-    });
-    res.json({ success: true, data: result });
-  } catch (err) {
-    res.status(400).json({
-      success: false,
-      message: (err as Error).message || 'Telegram import failed',
-    });
-  }
-});
-
-app.post('/api/bulk/import', requireAdmin, async (req, res) => {
-  try {
-    const { entity, format, data, dryRun } = req.body;
-    if (!['books', 'audios', 'poems', 'articles'].includes(entity)) {
-      return res.status(400).json({ success: false, message: 'Invalid target entity' });
-    }
-    if (!['json', 'csv'].includes(format)) {
-      return res.status(400).json({ success: false, message: 'Invalid format (json or csv)' });
-    }
-    const result = await importUniversalBulk({
-      entity,
-      format,
-      data,
-      dryRun: Boolean(dryRun),
-    });
-    res.json({ success: true, data: result });
-  } catch (err) {
-    res.status(400).json({
-      success: false,
-      message: (err as Error).message || 'Bulk import failed',
-    });
-  }
-});
-
-app.get('/api/bulk/export', requireAdmin, async (_req, res) => {
-  try {
-    const snapshot = await dataStore.exportAll();
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="ibn-baydoah-backup-${new Date().toISOString().slice(0, 10)}.json"`
-    );
-    res.send(JSON.stringify(snapshot, null, 2));
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Export failed' });
-  }
-});
 
 app.post('/api/admin/batch', requireAdmin, async (req, res) => {
   try {
@@ -1103,12 +964,11 @@ app.get('/api/stats', async (_req, res) => {
 
 app.get('/api/health', (_req, res) => {
   const engine = dataStore.getEngineInfo();
-  const r2 = getR2Config();
   const prodMissingPg = process.env.NODE_ENV === 'production' && engine.engine !== 'postgres';
   res.status(prodMissingPg ? 503 : 200).json({
     status: prodMissingPg ? 'error' : 'ok',
     storageEngine: engine.engine,
-    r2Configured: r2.configured,
+    audioBaseUrl: getDefaultAudioBaseUrl(),
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
   });
@@ -1284,7 +1144,16 @@ async function startServer() {
       ? fs.readFileSync(indexHtmlPath, 'utf-8')
       : '';
 
-    app.use(express.static(distPath, { index: false }));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('sw.js') || filePath.endsWith('manifest.webmanifest')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', async (req, res) => {
       if (!cachedTemplate) {
         return res.sendFile(indexHtmlPath);

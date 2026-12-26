@@ -6,6 +6,7 @@ import {
   jsonb,
   timestamp,
   bigint,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import type { PoemVerse } from '../types';
 
@@ -37,6 +38,7 @@ export const books = pgTable('books', {
 
 export const audioCourses = pgTable('audio_courses', {
   id: text('id').primaryKey(),
+  slug: text('slug').unique(),
   sortOrder: integer('sort_order').default(0).notNull(),
   title: text('title').notNull(),
   series: text('series').default('سلسلة عامة').notNull(),
@@ -46,27 +48,38 @@ export const audioCourses = pgTable('audio_courses', {
   status: text('status').default('درس مستمر').notNull(),
   totalLessons: integer('total_lessons').default(0).notNull(),
   expectedLessons: integer('expected_lessons'),
-  duration: text('duration').default('٤٥ دقيقة لكل درس').notNull(),
+  duration: text('duration').default('').notNull(),
   description: text('description').default('').notNull(),
   audioUrl: text('audio_url').default('').notNull(),
-  driveFolderId: text('drive_folder_id'),
-  driveFolderUrl: text('drive_folder_url'),
-  r2Prefix: text('r2_prefix'),
   matnTitle: text('matn_title'),
   matnPdfUrl: text('matn_pdf_url'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
-export const audioLessons = pgTable('audio_lessons', {
-  id: text('id').primaryKey(),
-  courseId: text('course_id')
-    .notNull()
-    .references(() => audioCourses.id, { onDelete: 'cascade' }),
-  sortOrder: integer('sort_order').default(0).notNull(),
-  title: text('title').notNull(),
-  duration: text('duration').default('45:00').notNull(),
-  audioUrl: text('audio_url').notNull(),
-});
+export const audioLessons = pgTable(
+  'audio_lessons',
+  {
+    id: text('id').primaryKey(),
+    courseId: text('course_id')
+      .notNull()
+      .references(() => audioCourses.id, { onDelete: 'cascade' }),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    title: text('title').notNull(),
+    duration: text('duration').default('').notNull(),
+    durationSeconds: integer('duration_seconds'),
+    audioUrl: text('audio_url').notNull(),
+    audioPath: text('audio_path').unique(),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
+    source: text('source').default('import').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    coursePositionUnique: uniqueIndex('uq_audio_lessons_course_pos').on(
+      table.courseId,
+      table.sortOrder
+    ),
+  })
+);
 
 export const poems = pgTable('poems', {
   id: text('id').primaryKey(),

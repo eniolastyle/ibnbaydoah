@@ -14,7 +14,16 @@ import {
 } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
-import { AdminBulkImport } from './AdminBulkImport';
+import { AdminCourseImport } from './AdminCourseImport';
+import {
+  formatDurationSeconds,
+  summarizeCourseDuration,
+} from '../utils/audioDuration';
+import {
+  DEFAULT_AUDIO_BASE_URL,
+  extractAudioPath,
+  normalizeAudioBaseUrl,
+} from '../utils/audioUrl';
 import {
   ShieldCheck,
   BookOpen,
@@ -43,15 +52,13 @@ import {
   Clock,
   MapPin,
   Star,
-  FolderSync,
+  FileJson,
   RefreshCw,
   Copy,
   RotateCcw,
   Link2,
   ShoppingBag,
   MessageCircle,
-  Upload,
-  Loader2,
   Shield
 } from 'lucide-react';
 
@@ -59,6 +66,7 @@ interface AdminDashboardProps {
   profile: Profile;
   books: Book[];
   audios: AudioCourse[];
+  audioBaseUrl?: string;
   poems: Poem[];
   articles: Article[];
   scheduleData: ScheduleData;
@@ -67,7 +75,6 @@ interface AdminDashboardProps {
   onDataRefresh: () => void;
 }
 
-const DEFAULT_SAMPLE_AUDIO_URL = 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/001.mp3';
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 type AdminTab =
@@ -78,13 +85,13 @@ type AdminTab =
   | 'schedule'
   | 'questions'
   | 'profile'
-  | 'bulk'
   | 'security';
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   profile,
   books,
   audios,
+  audioBaseUrl,
   poems,
   articles,
   scheduleData,
@@ -93,6 +100,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onDataRefresh
 }) => {
   const { lang, t, translateCategory, translateStatus, translateLevel, translateMeter, translateArticleType } = useLanguage();
+  const resolvedAudioBaseUrl = normalizeAudioBaseUrl(audioBaseUrl || DEFAULT_AUDIO_BASE_URL);
 
   // Auth states
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -153,18 +161,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
 
   // Audio CRUD state
+  const [audioSubView, setAudioSubView] = useState<'list' | 'import'>('list');
   const [editingAudio, setEditingAudio] = useState<Partial<AudioCourse> | null>(null);
   const [isAudioModalOpen, setIsAudioModalOpen] = useState(false);
   const [showBulkLessonPaster, setShowBulkLessonPaster] = useState(false);
   const [bulkLessonLines, setBulkLessonLines] = useState('');
 
-  // Direct R2 upload & security session states
-  const [r2Configured, setR2Configured] = useState<boolean | null>(null);
-  const [uploadState, setUploadState] = useState<{
-    target: string;
-    progress: number;
-    label: string;
-  } | null>(null);
+  // Security session states
   const [activeSessions, setActiveSessions] = useState<
     Array<{ idPrefix: string; username: string; expiresAt: number; isCurrent: boolean }>
   >([]);
@@ -303,21 +306,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return res;
   };
 
-  const fetchSecurityAndR2Meta = useCallback(async () => {
+  const fetchSecurityMeta = useCallback(async () => {
     const token = localStorage.getItem('ibn_baydoah_admin_token');
     if (!token) return;
     try {
       setIsLoadingSessions(true);
-      const [sessRes, bulkRes] = await Promise.all([
-        fetch('/api/auth/sessions', { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).catch(() => null),
-        fetch('/api/bulk/status', { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()).catch(() => null),
-      ]);
+      const sessRes = await fetch('/api/auth/sessions', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.json())
+        .catch(() => null);
       if (sessRes?.success && sessRes.data) {
         setActiveSessions(sessRes.data.sessions || []);
         setSecurityPosture(sessRes.data.security || null);
-      }
-      if (bulkRes?.success && bulkRes.r2) {
-        setR2Configured(Boolean(bulkRes.r2.configured));
       }
     } finally {
       setIsLoadingSessions(false);
@@ -326,9 +327,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   useEffect(() => {
     if (isAuthenticated) {
-      fetchSecurityAndR2Meta();
+      fetchSecurityMeta();
     }
-  }, [isAuthenticated, activeTab, fetchSecurityAndR2Meta]);
+  }, [isAuthenticated, activeTab, fetchSecurityMeta]);
 
   const handleRevokeOtherSessions = async () => {
     try {
@@ -336,63 +337,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const data = await res.json();
       if (res.ok && data.success) {
         showBanner('success', data.message || (lang === 'ar' ? 'تم إنهاء الجلسات الأخرى' : 'Other sessions signed out'));
-        fetchSecurityAndR2Meta();
+        fetchSecurityMeta();
       } else {
         showBanner('error', data.message || 'Failed revoking sessions');
       }
     } catch {
       showBanner('error', lang === 'ar' ? 'تعذر إنهاء الجلسات' : 'Error revoking sessions');
     }
-  };
-
-  // Direct R2 upload via XHR for real progress percentage
-  const uploadFileToR2 = (
-    file: File,
-    opts: { kind: 'book' | 'matn' | 'audio'; prefix?: string; target: string; label?: string }
-  ): Promise<{ key: string; url: string; filename: string; size: number }> => {
-    return new Promise((resolve, reject) => {
-      const token = localStorage.getItem('ibn_baydoah_admin_token') || '';
-      const params = new URLSearchParams({
-        kind: opts.kind,
-        filename: file.name,
-        ...(opts.prefix ? { prefix: opts.prefix } : {}),
-      });
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', `/api/r2/upload?${params.toString()}`);
-      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-
-      xhr.upload.onprogress = (ev) => {
-        const pct = ev.lengthComputable ? Math.round((ev.loaded / ev.total) * 100) : 0;
-        setUploadState({
-          target: opts.target,
-          progress: pct,
-          label: opts.label || file.name,
-        });
-      };
-
-      xhr.onload = () => {
-        setUploadState(null);
-        try {
-          const json = JSON.parse(xhr.responseText || '{}');
-          if (xhr.status >= 200 && xhr.status < 300 && json.success && json.data) {
-            resolve(json.data);
-          } else {
-            reject(new Error(json.message || `Upload failed (${xhr.status})`));
-          }
-        } catch {
-          reject(new Error(`Upload failed (${xhr.status})`));
-        }
-      };
-
-      xhr.onerror = () => {
-        setUploadState(null);
-        reject(new Error(lang === 'ar' ? 'تعذر الاتصال بالخادم أثناء الرفع' : 'Network error during upload'));
-      };
-
-      setUploadState({ target: opts.target, progress: 0, label: opts.label || file.name });
-      xhr.send(file);
-    });
   };
 
   // Login handler
@@ -490,7 +441,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setCurrentPassword('');
         setNewPassword('');
         setConfirmNewPassword('');
-        fetchSecurityAndR2Meta();
+        fetchSecurityMeta();
         setTimeout(() => setChangePassSuccess(''), 5000);
       } else {
         setChangePassError(data.message || 'Error updating password');
@@ -707,13 +658,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // ================= AUDIO & PLAYLIST HANDLERS =================
   const openNewAudio = () => {
-    const starterLesson: AudioLesson = {
-      id: `l-${Date.now()}`,
-      title: lang === 'ar' ? 'الدرس الأول: المقدمة والتمهيد' : 'Lesson 1: Introduction',
-      duration: '45:00',
-      audioUrl: DEFAULT_SAMPLE_AUDIO_URL
-    };
-
     setEditingAudio({
       title: '',
       series: lang === 'ar' ? 'سلسلة جديدة' : 'New Series',
@@ -721,11 +665,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       level: 'مبتدئ',
       levelId: 'beginner',
       status: 'درس مستمر',
-      totalLessons: 1,
-      duration: '٤٥ دقيقة لكل درس',
+      totalLessons: 0,
+      duration: '',
       description: '',
-      audioUrl: starterLesson.audioUrl,
-      lessons: [starterLesson]
+      audioUrl: '',
+      lessons: []
     });
     setShowBulkLessonPaster(false);
     setBulkLessonLines('');
@@ -778,20 +722,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             id: `l-${Date.now()}-${nextNum}`,
             title: parts[0] || (lang === 'ar' ? `الدرس رقم ${nextNum}` : `Lesson ${nextNum}`),
             audioUrl: parts[1],
-            duration: parts[2] || '45:00'
+            duration: parts[2] || ''
           };
         }
         return {
           id: `l-${Date.now()}-${nextNum}`,
           title: parts[0] || (lang === 'ar' ? `الدرس رقم ${nextNum}` : `Lesson ${nextNum}`),
-          audioUrl: parts[1] || DEFAULT_SAMPLE_AUDIO_URL,
-          duration: '45:00'
+          audioUrl: parts[1] || '',
+          duration: ''
         };
       }
       return {
         id: `l-${Date.now()}-${nextNum}`,
         title: lang === 'ar' ? `الدرس رقم ${nextNum}` : `Lesson ${nextNum}`,
-        duration: '45:00',
+        duration: '',
         audioUrl: line
       };
     });
@@ -807,29 +751,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setShowBulkLessonPaster(false);
   };
 
-  const handleSyncSingleCourseR2 = async (course: AudioCourse) => {
-    try {
-      const res = await authFetch('/api/bulk/r2-sync', {
-        method: 'POST',
-        body: JSON.stringify({ courseId: course.id, dryRun: false })
-      });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        onDataRefresh();
-        showBanner(
-          'success',
-          lang === 'ar'
-            ? `تمت مزامنة «${course.title}» (${json.data.totalLessonsSynced} درساً)`
-            : `Synced "${course.title}" (${json.data.totalLessonsSynced} lessons)`
-        );
-      } else {
-        showBanner('error', json.message || 'R2 sync unavailable');
-      }
-    } catch {
-      showBanner('error', lang === 'ar' ? 'تعذر مزامنة R2' : 'R2 sync error');
-    }
-  };
-
   const handleAddLessonRow = () => {
     if (!editingAudio) return;
     const currentLessons = editingAudio.lessons || [];
@@ -837,8 +758,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const newLesson: AudioLesson = {
       id: `l-${Date.now()}-${nextNum}`,
       title: lang === 'ar' ? `الدرس رقم ${nextNum}` : `Lesson ${nextNum}`,
-      duration: '45:00',
-      audioUrl: DEFAULT_SAMPLE_AUDIO_URL
+      duration: '',
+      audioUrl: ''
     };
     const updatedLessons = [...currentLessons, newLesson];
     setEditingAudio({
@@ -890,16 +811,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!editingAudio || !editingAudio.title) return;
 
     const finalLessons = (editingAudio.lessons || [])
-      .filter(l => l.title.trim() || l.audioUrl.trim())
+      .filter(l => l.title.trim() || l.audioUrl.trim() || (l.audioPath || '').trim())
       .map((l, idx) => ({
+        ...l,
         id: l.id || `l-${Date.now()}-${idx}`,
         title: l.title.trim() || (lang === 'ar' ? `الدرس ${idx + 1}` : `Lesson ${idx + 1}`),
-        duration: l.duration.trim() || '45:00',
-        audioUrl: l.audioUrl.trim() || DEFAULT_SAMPLE_AUDIO_URL
+        duration: l.duration.trim(),
+        audioUrl: l.audioUrl.trim()
       }));
 
     const payload = {
       ...editingAudio,
+      duration: summarizeCourseDuration(finalLessons),
       lessons: finalLessons,
       totalLessons: finalLessons.length,
       audioUrl: finalLessons[0]?.audioUrl || ''
@@ -1529,7 +1452,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         a.title.toLowerCase().includes(qLower) ||
         a.series.toLowerCase().includes(qLower) ||
         a.category.toLowerCase().includes(qLower) ||
-        (a.r2Prefix && a.r2Prefix.toLowerCase().includes(qLower));
+        a.id.toLowerCase().includes(qLower);
       const matchesCat = filterCategory === 'all' || a.category === filterCategory;
       const matchesLevel = filterLevel === 'all' || a.levelId === filterLevel;
       const matchesStatus = filterStatus === 'all' || a.status === filterStatus;
@@ -2168,18 +2091,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </button>
 
         <button
-          onClick={() => setActiveTab('bulk')}
-          className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
-            activeTab === 'bulk'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
-          }`}
-        >
-          <FolderSync className="w-4 h-4 text-[#A58455]" />
-          <span>{lang === 'ar' ? 'الاستيراد ومزامنة R2' : 'Bulk Import & R2'}</span>
-        </button>
-
-        <button
           onClick={() => setActiveTab('security')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'security'
@@ -2438,16 +2349,44 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'audios' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
-              {lang === 'ar' ? 'إدارة الشروح الصوتية وقوائم الدروس' : 'Manage Audio Series & Lesson Playlists'}
-            </h3>
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+                {lang === 'ar' ? 'إدارة الشروح الصوتية وقوائم الدروس' : 'Manage Audio Series & Lesson Playlists'}
+              </h3>
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs">
+                <button
+                  type="button"
+                  onClick={() => setAudioSubView('list')}
+                  className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                    audioSubView === 'list'
+                      ? 'bg-[#0F382C] text-white shadow-2xs'
+                      : 'text-[#0F382C] hover:bg-white/60'
+                  }`}
+                >
+                  {lang === 'ar' ? 'قائمة الدورات' : 'Courses'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAudioSubView('import')}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
+                    audioSubView === 'import'
+                      ? 'bg-[#0F382C] text-white shadow-2xs'
+                      : 'text-[#0F382C] hover:bg-white/60'
+                  }`}
+                >
+                  <FileJson className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'استيراد JSON' : 'Bulk Import'}</span>
+                </button>
+              </div>
+            </div>
+            {audioSubView === 'list' && (
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
               <div className="relative flex-1 min-w-[180px] sm:w-48">
                 <input
                   type="text"
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
-                  placeholder={lang === 'ar' ? 'بحث في الشروح أو R2...' : 'Search series or R2...'}
+                  placeholder={lang === 'ar' ? 'بحث في الشروح أو المعرّف...' : 'Search series or ID...'}
                   className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
                 />
                 <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -2516,8 +2455,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>{lang === 'ar' ? 'إضافة شرح' : 'Add Audio'}</span>
               </button>
             </div>
+            )}
           </div>
 
+          {audioSubView === 'import' ? (
+            <AdminCourseImport
+              audios={audios}
+              audioBaseUrl={resolvedAudioBaseUrl}
+              authFetch={authFetch}
+              onDataRefresh={onDataRefresh}
+              showBanner={showBanner}
+            />
+          ) : (
+            <>
           {renderSelectAllBanner(paginatedAudios, filteredAudios)}
 
           <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
@@ -2560,11 +2510,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <div className="font-amiri font-bold text-base text-[#0F382C]">{a.title}</div>
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#8C6D3B]">
                             <span>{a.series}</span>
-                            {a.r2Prefix && (
-                              <span dir="ltr" className="px-1.5 py-0.2 rounded bg-[#FAF6EE] border border-[#EADFCB] font-latin text-[10px] text-[#0F382C]">
-                                /{a.r2Prefix}
-                              </span>
-                            )}
+                            <span dir="ltr" className="px-1.5 py-0.2 rounded bg-[#FAF6EE] border border-[#EADFCB] font-latin text-[10px] text-[#0F382C]">
+                              {a.id}
+                            </span>
                           </div>
                         </td>
                         <td className="p-3.5">
@@ -2608,15 +2556,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
                         <td className="p-3.5 text-center">
                           <div className="flex items-center justify-center gap-1.5">
-                            {a.r2Prefix && (
-                              <button
-                                onClick={() => handleSyncSingleCourseR2(a)}
-                                className="p-1.5 rounded-lg bg-[#FAF6EE] text-[#0F382C] hover:bg-[#E8DCC9] border border-[#E0D4C1]"
-                                title={lang === 'ar' ? 'مزامنة من R2' : 'Sync from R2'}
-                              >
-                                <RefreshCw className="w-3.5 h-3.5" />
-                              </button>
-                            )}
                             <button
                               onClick={() => openEditAudio(a)}
                               className="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] hover:bg-[#E8DCC9] text-[11px] font-bold flex items-center gap-1"
@@ -2650,6 +2589,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onPageSizeChange={setPageSize}
             onPageChange={setTabPage}
           />
+            </>
+          )}
         </div>
       )}
 
@@ -3969,7 +3910,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={fetchSecurityAndR2Meta}
+                  onClick={fetchSecurityMeta}
                   className="p-2 rounded-xl bg-[#FAF6EE] hover:bg-[#F2ECE1] text-[#0F382C] border border-[#E0D4C1]"
                   title={lang === 'ar' ? 'تحديث' : 'Refresh'}
                 >
@@ -3997,11 +3938,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                 </div>
                 <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9]">
-                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'تخزين Cloudflare R2' : 'Cloudflare R2 Upload'}</span>
-                  <span className={`font-bold ${r2Configured ? 'text-emerald-700' : 'text-amber-700'}`}>
-                    {r2Configured
-                      ? (lang === 'ar' ? 'مهيأ ومتاح للرفع المباشر' : 'Configured for Direct Upload')
-                      : (lang === 'ar' ? 'غير مهيأ في البيئة' : 'Env Vars Not Configured')}
+                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'استضافة الصوتيات' : 'Audio Hosting'}</span>
+                  <span className="font-bold text-emerald-700" dir="ltr">
+                    {resolvedAudioBaseUrl.replace(/^https?:\/\//i, '')}
                   </span>
                 </div>
               </div>
@@ -4062,16 +4001,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
         </div>
-      )}
-
-      {/* ================= 9. BULK IMPORT & R2 SYNC TAB ================= */}
-      {activeTab === 'bulk' && (
-        <AdminBulkImport
-          categories={categories}
-          authFetch={authFetch}
-          onDataRefresh={onDataRefresh}
-          showBanner={showBanner}
-        />
       )}
 
       {/* ================= CONFIRM DELETE MODAL ================= */}
@@ -4292,61 +4221,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </label>
 
                   {editingBook.hasPdf && (
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="block text-[11px] text-[#8C6D3B]">
-                          {lang === 'ar' ? 'رابط ملف الـ PDF أو رفعه إلى R2' : 'PDF Download URL or Upload to R2'}
-                        </label>
-                        <label
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                            uploadState?.target === 'book-pdf'
-                              ? 'bg-[#0F382C] text-white opacity-80 pointer-events-none'
-                              : 'bg-[#F4EFE6] hover:bg-[#E8DCC9] text-[#0F382C] border border-[#C5A880]/50'
-                          }`}
-                        >
-                          {uploadState?.target === 'book-pdf' ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Upload className="w-3.5 h-3.5 text-[#8C6D3B]" />
-                          )}
-                          <span>
-                            {uploadState?.target === 'book-pdf'
-                              ? `${lang === 'ar' ? 'جاري الرفع...' : 'Uploading...'} ${uploadState.progress}%`
-                              : (lang === 'ar' ? 'رفع PDF إلى R2' : 'Upload PDF to R2')}
-                          </span>
-                          <input
-                            type="file"
-                            accept=".pdf,application/pdf"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              e.target.value = '';
-                              if (!file) return;
-                              try {
-                                const uploaded = await uploadFileToR2(file, {
-                                  kind: 'book',
-                                  target: 'book-pdf',
-                                });
-                                setEditingBook(prev =>
-                                  prev ? { ...prev, hasPdf: true, downloadUrl: uploaded.url } : prev
-                                );
-                                showBanner(
-                                  'success',
-                                  lang === 'ar' ? `تم رفع «${file.name}» إلى R2 بنجاح` : `Uploaded "${file.name}" to R2`
-                                );
-                              } catch (err) {
-                                showBanner('error', (err as Error).message || 'PDF upload failed');
-                              }
-                            }}
-                          />
-                        </label>
-                      </div>
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] text-[#8C6D3B]">
+                        {lang === 'ar' ? 'رابط تحميل ملف الـ PDF' : 'PDF Download URL'}
+                      </label>
                       <input
                         type="text"
                         dir="ltr"
                         value={editingBook.downloadUrl || ''}
                         onChange={e => setEditingBook({ ...editingBook, downloadUrl: e.target.value })}
-                        placeholder="https://... or #"
+                        placeholder="https://example.com/books/book.pdf"
                         className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin"
                       />
                     </div>
@@ -4461,7 +4345,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-readex mb-1">{t('level_filter')}</label>
                 <select
@@ -4503,17 +4387,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <option value="مكتمل">{lang === 'ar' ? 'مكتمل' : 'Completed'}</option>
                 </select>
               </div>
-
-              <div>
-                <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'متوسط المدة' : 'Duration'}</label>
-                <input
-                  type="text"
-                  value={editingAudio.duration || ''}
-                  onChange={e => setEditingAudio({ ...editingAudio, duration: e.target.value })}
-                  placeholder="45m / lesson"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
-                />
-              </div>
             </div>
 
             <div>
@@ -4526,29 +4399,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label className="block text-[11px] font-readex mb-1">{lang === 'ar' ? 'بادئة مجلد R2 (Prefix)' : 'R2 Folder Prefix'}</label>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={editingAudio.r2Prefix || ''}
-                  onChange={e => setEditingAudio({ ...editingAudio, r2Prefix: e.target.value })}
-                  placeholder="nawaqid-al-islam"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-readex mb-1">{lang === 'ar' ? 'معرف مجلد Drive' : 'Drive Folder ID'}</label>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={editingAudio.driveFolderId || ''}
-                  onChange={e => setEditingAudio({ ...editingAudio, driveFolderId: e.target.value })}
-                  placeholder="1vckOF1SPV..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-readex mb-1">{lang === 'ar' ? 'عدد مجالس المنهج' : 'Expected Sittings'}</label>
                 <input
@@ -4561,47 +4412,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <label className="block text-[11px] font-readex">{lang === 'ar' ? 'رابط متن الشرح (PDF)' : 'Matn PDF URL'}</label>
-                  <label className="inline-flex items-center gap-1 text-[10px] font-readex font-bold text-[#0F382C] hover:underline cursor-pointer">
-                    <Upload className="w-3 h-3 text-[#8C6D3B]" />
-                    <span>
-                      {uploadState?.target === 'audio-matn'
-                        ? `${uploadState.progress}%`
-                        : (lang === 'ar' ? 'رفع R2' : 'Upload')}
-                    </span>
-                    <input
-                      type="file"
-                      accept=".pdf,application/pdf"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = '';
-                        if (!file) return;
-                        try {
-                          const uploaded = await uploadFileToR2(file, {
-                            kind: 'matn',
-                            prefix: editingAudio?.r2Prefix || editingAudio?.id || editingAudio?.title || 'general',
-                            target: 'audio-matn',
-                          });
-                          setEditingAudio(prev => (prev ? { ...prev, matnPdfUrl: uploaded.url } : prev));
-                          showBanner(
-                            'success',
-                            lang === 'ar' ? `تم رفع ملف المتن إلى R2` : `Matn PDF uploaded to R2`
-                          );
-                        } catch (err) {
-                          showBanner('error', (err as Error).message || 'Matn upload failed');
-                        }
-                      }}
-                    />
-                  </label>
-                </div>
+                <label className="block text-[11px] font-readex mb-1">{lang === 'ar' ? 'رابط متن الشرح (PDF)' : 'Matn PDF URL'}</label>
                 <input
                   type="text"
                   dir="ltr"
                   value={editingAudio.matnPdfUrl || ''}
                   onChange={e => setEditingAudio({ ...editingAudio, matnPdfUrl: e.target.value })}
-                  placeholder="https://.../matn.pdf"
+                  placeholder="https://example.com/course-01/matn.pdf"
                   className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
                 />
               </div>
@@ -4620,76 +4437,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label
-                    className={`px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[#0F382C] text-xs font-readex font-bold flex items-center gap-1.5 hover:bg-amber-100 cursor-pointer transition ${
-                      uploadState?.target === 'audio-multi' ? 'opacity-70 pointer-events-none' : ''
-                    }`}
-                  >
-                    {uploadState?.target === 'audio-multi' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F382C]" />
-                    ) : (
-                      <Upload className="w-3.5 h-3.5 text-[#8C6D3B]" />
-                    )}
-                    <span>
-                      {uploadState?.target === 'audio-multi'
-                        ? `${uploadState.label} (${uploadState.progress}%)`
-                        : (lang === 'ar' ? 'رفع صوتيات إلى R2' : 'Upload Audios to R2')}
-                    </span>
-                    <input
-                      type="file"
-                      multiple
-                      accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const files: File[] = e.target.files ? Array.from(e.target.files) : [];
-                        e.target.value = '';
-                        if (files.length === 0) return;
-                        const sortedFiles = [...files].sort((a, b) =>
-                          a.name.localeCompare(b.name, undefined, { numeric: true })
-                        );
-                        const addedLessons: AudioLesson[] = [];
-                        for (let i = 0; i < sortedFiles.length; i++) {
-                          const file = sortedFiles[i];
-                          try {
-                            const uploaded = await uploadFileToR2(file, {
-                              kind: 'audio',
-                              prefix: editingAudio?.r2Prefix || editingAudio?.id || editingAudio?.title || 'general',
-                              target: 'audio-multi',
-                              label: `${i + 1}/${sortedFiles.length}`,
-                            });
-                            const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
-                            addedLessons.push({
-                              id: `l-${Date.now()}-${i + 1}`,
-                              title: cleanTitle || (lang === 'ar' ? `الدرس ${i + 1}` : `Lesson ${i + 1}`),
-                              duration: '45:00',
-                              audioUrl: uploaded.url,
-                            });
-                          } catch (err) {
-                            showBanner('error', (err as Error).message || `Failed uploading ${file.name}`);
-                            break;
-                          }
-                        }
-                        if (addedLessons.length > 0) {
-                          setEditingAudio(prev => {
-                            if (!prev) return prev;
-                            const nextLessons = [...(prev.lessons || []), ...addedLessons];
-                            return {
-                              ...prev,
-                              lessons: nextLessons,
-                              totalLessons: nextLessons.length,
-                              audioUrl: nextLessons[0]?.audioUrl || prev.audioUrl || '',
-                            };
-                          });
-                          showBanner(
-                            'success',
-                            lang === 'ar'
-                              ? `تم رفع ${addedLessons.length} ملف صوتي إلى R2 وإضافتها للقائمة`
-                              : `Uploaded ${addedLessons.length} audio file(s) to R2`
-                          );
-                        }
-                      }}
-                    />
-                  </label>
                   <button
                     type="button"
                     onClick={() => setShowBulkLessonPaster(v => !v)}
@@ -4754,45 +4501,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         #{idx + 1}
                       </span>
                       <div className="flex items-center gap-1">
-                        <label
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F4EFE6] hover:bg-[#E8DCC9] text-[#0F382C] font-bold text-[10px] cursor-pointer"
-                          title={lang === 'ar' ? 'رفع ملف صوتي لهذا الدرس عبر R2' : 'Upload audio to R2 for this lesson'}
-                        >
-                          {uploadState?.target === `lesson-${idx}` ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Upload className="w-3 h-3 text-[#8C6D3B]" />
-                          )}
-                          <span>
-                            {uploadState?.target === `lesson-${idx}`
-                              ? `${uploadState.progress}%`
-                              : (lang === 'ar' ? 'رفع R2' : 'R2 Upload')}
-                          </span>
-                          <input
-                            type="file"
-                            accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac"
-                            className="hidden"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              e.target.value = '';
-                              if (!file) return;
-                              try {
-                                const uploaded = await uploadFileToR2(file, {
-                                  kind: 'audio',
-                                  prefix: editingAudio?.r2Prefix || editingAudio?.id || editingAudio?.title || 'general',
-                                  target: `lesson-${idx}`,
-                                });
-                                handleUpdateLessonField(idx, 'audioUrl', uploaded.url);
-                                showBanner(
-                                  'success',
-                                  lang === 'ar' ? `تم رفع ملف الدرس #${idx + 1} إلى R2` : `Uploaded lesson #${idx + 1} audio to R2`
-                                );
-                              } catch (err) {
-                                showBanner('error', (err as Error).message || 'Audio upload failed');
-                              }
-                            }}
-                          />
-                        </label>
                         <button
                           type="button"
                           onClick={() => handleMoveLesson(idx, 'up')}
@@ -4822,7 +4530,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                       <input
                         type="text"
                         required
@@ -4831,21 +4539,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         placeholder={lang === 'ar' ? 'عنوان الدرس' : 'Lesson title'}
                         className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[#E0D4C1] text-xs font-readex bg-white"
                       />
-                      <input
-                        type="text"
-                        value={lesson.duration}
-                        onChange={e => handleUpdateLessonField(idx, 'duration', e.target.value)}
-                        placeholder="45:00"
-                        className="sm:col-span-2 px-3 py-1.5 rounded-lg border border-[#E0D4C1] text-xs font-latin bg-white"
-                      />
-                      <input
-                        type="text"
-                        required
-                        value={lesson.audioUrl}
-                        onChange={e => handleUpdateLessonField(idx, 'audioUrl', e.target.value)}
-                        placeholder="https://.../lesson.mp3"
-                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[#E0D4C1] text-xs font-latin bg-white"
-                      />
+                      <div
+                        dir="ltr"
+                        title={
+                          lesson.audioPath ||
+                          extractAudioPath(lesson.audioUrl, resolvedAudioBaseUrl) ||
+                          lesson.audioUrl ||
+                          ''
+                        }
+                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#5A635E] truncate"
+                      >
+                        {lesson.audioPath ||
+                          extractAudioPath(lesson.audioUrl, resolvedAudioBaseUrl) ||
+                          lesson.audioUrl ||
+                          '—'}
+                      </div>
+                      <div
+                        dir="ltr"
+                        title={lang === 'ar' ? 'المدة محفوظة من قاعدة البيانات' : 'Duration stored in database'}
+                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#8C6D3B] text-center tabular-nums"
+                      >
+                        {(typeof lesson.durationSeconds === 'number' && lesson.durationSeconds > 0
+                          ? formatDurationSeconds(lesson.durationSeconds)
+                          : lesson.duration) || '—'}
+                      </div>
                     </div>
                   </div>
                 ))}

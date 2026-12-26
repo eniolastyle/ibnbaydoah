@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AudioProvider, useAudio } from './context/AudioContext';
+import { DEFAULT_AUDIO_BASE_URL } from './utils/audioUrl';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Hero } from './components/Hero';
@@ -13,6 +14,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { AudioPlayerDock } from './components/AudioPlayerDock';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   AppRoute,
   AppTab,
@@ -101,6 +103,7 @@ function MainContent() {
     announcements: []
   });
   const [questions, setQuestions] = useState<StudentQuestion[]>([]);
+  const [audioBaseUrl, setAudioBaseUrl] = useState<string>(DEFAULT_AUDIO_BASE_URL);
   const [stats, setStats] = useState({
     booksCount: 35,
     audiosCount: 40,
@@ -140,6 +143,9 @@ function MainContent() {
       if (profileRes?.categories) setCategories(profileRes.categories);
       if (booksRes?.data) setBooks(booksRes.data);
       if (audiosRes?.data) setAudios(audiosRes.data);
+      if (typeof audiosRes?.audioBaseUrl === 'string' && audiosRes.audioBaseUrl.trim()) {
+        setAudioBaseUrl(audiosRes.audioBaseUrl.trim());
+      }
       if (poemsRes?.data) setPoems(poemsRes.data);
       if (articlesRes?.data) setArticles(articlesRes.data);
       if (scheduleRes?.data) setScheduleData(scheduleRes.data);
@@ -622,6 +628,7 @@ function MainContent() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
             <AudioLecturesHub
               audios={audios}
+              audioBaseUrl={audioBaseUrl}
               categories={categories}
               initialCourseId={activeItemId}
               onSelectCourse={(courseId) => navigateTo('audios', courseId, { preserveScroll: true })}
@@ -688,6 +695,7 @@ function MainContent() {
               profile={profile}
               books={books}
               audios={audios}
+              audioBaseUrl={audioBaseUrl}
               poems={poems}
               articles={articles}
               scheduleData={scheduleData}
@@ -712,6 +720,9 @@ function MainContent() {
 
       {/* Persistent Audio Dock at screen bottom */}
       <AudioPlayerDock />
+
+      {/* Offline Mode Connectivity Banner */}
+      <OfflineIndicator />
 
       {/* Fixed Mobile Bottom Navigation */}
       <MobileBottomNav

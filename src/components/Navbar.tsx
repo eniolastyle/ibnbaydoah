@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IslamicSeal } from './IslamicSeal';
+import { PWAInstallButton } from './PWAInstallButton';
 import { useLanguage } from '../context/LanguageContext';
 import {
   BookOpen,
@@ -227,6 +228,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="font-bold text-[11px] sm:text-xs">{lang === 'ar' ? 'EN' : 'عربي'}</span>
               </button>
 
+              {/* In-App PWA Install Button */}
+              <PWAInstallButton variant="compact" />
+
               {/* Discreet Admin Lock Button (Desktop) */}
               <button
                 onClick={() => handleNavClick('admin')}
@@ -311,6 +315,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Lock className="w-3.5 h-3.5" />
                 <span>{lang === 'ar' ? 'بوابة إدارة المنصة (Admin)' : 'Admin Portal & Content Management'}</span>
               </button>
+
+              <PWAInstallButton variant="full" />
             </div>
 
             {/* Quick Scholar Location Note */}
