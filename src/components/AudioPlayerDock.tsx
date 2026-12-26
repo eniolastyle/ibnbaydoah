@@ -330,9 +330,9 @@ export const AudioPlayerDock: React.FC = () => {
       )}
 
       {/* ============================================================ */}
-      {/* 2. MOBILE COMPACT MINI-BAR (Docked at bottom-14 above Nav) */}
+      {/* 2. MOBILE COMPACT MINI-BAR (Docked above Bottom Nav) */}
       {/* ============================================================ */}
-      <div className="lg:hidden fixed left-0 right-0 bottom-14 z-45 bg-[#0F382C]/95 backdrop-blur-md text-[#FDFBF7] border-t border-[#C5A880]/40 shadow-2xl">
+      <div className="lg:hidden fixed left-0 right-0 bottom-above-mobile-nav z-45 bg-[#0F382C]/95 backdrop-blur-md text-[#FDFBF7] border-t border-[#C5A880]/40 shadow-2xl">
         {/* Top Slim Progress Hairline */}
         <div className="w-full h-1 bg-white/10 overflow-hidden">
           <div

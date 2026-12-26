@@ -9,7 +9,6 @@ import {
   FileText,
   Calendar,
   MessageSquare,
-  Lock,
   Menu,
   X,
   Languages,
@@ -231,20 +230,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* In-App PWA Install Button */}
               <PWAInstallButton variant="compact" />
 
-              {/* Discreet Admin Lock Button (Desktop) */}
-              <button
-                onClick={() => handleNavClick('admin')}
-                className={`hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center rounded-xl border transition ${
-                  activeTab === 'admin'
-                    ? 'bg-[#0F382C] text-white border-[#0F382C]'
-                    : 'text-[#A58455] hover:text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1]'
-                }`}
-                title={lang === 'ar' ? 'لوحة تحكم الإدارة' : 'Admin Portal'}
-                aria-label="Admin Portal"
-              >
-                <Lock className="w-4 h-4" />
-              </button>
-
               {/* Mobile Menu Button - Guaranteed Touch Target */}
               <button
                 ref={menuToggleRef}
@@ -306,14 +291,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <MessageSquare className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'طرح سؤال أو استفتاء شرعي' : 'Ask Scholarly Question / Inquiry'}</span>
-              </button>
-
-              <button
-                onClick={() => handleNavClick('admin')}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-[#E8DCC9] bg-white text-xs font-readex text-[#7A6440] hover:bg-[#F4EFE6] transition"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                <span>{lang === 'ar' ? 'بوابة إدارة المنصة (Admin)' : 'Admin Portal & Content Management'}</span>
               </button>
 
               <PWAInstallButton variant="full" />

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>منصة أبي سعيد ابن بيضاء العلمية | Ibn Baydoah Platform</title>
     <meta name="description" content="المنصة العلمية الرسمية لطالب العلم والباحث في العلوم الشرعية واللغوية أبي سعيد مسعود بن محمود ابن بيضاء. تضم مؤلفاته وشروحاته الصوتية ومنظوماته وخواطره." />
     <link rel="canonical" href="https://ibnbaydoh.com.ng/" />
@@ -31,16 +31,75 @@
     <meta name="theme-color" content="#0F382C" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="ابن بيضاء" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      html, body { background-color: #FDFBF7; margin: 0; }
+      #pwa-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #FDFBF7;
+        background-image: radial-gradient(rgba(197, 168, 128, 0.22) 0.9px, transparent 0.9px);
+        background-size: 28px 28px;
+        color: #0F382C;
+        font-family: 'Amiri', 'Readex Pro', Georgia, serif;
+        text-align: center;
+        padding: 24px;
+        z-index: 9999;
+      }
+      #pwa-splash .splash-seal {
+        width: 84px;
+        height: 84px;
+        border-radius: 22px;
+        border: 2px solid #C5A880;
+        background-color: #0F382C;
+        box-shadow: 0 12px 32px rgba(15, 56, 44, 0.18);
+        object-fit: cover;
+        margin-bottom: 18px;
+      }
+      #pwa-splash .splash-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 6px;
+        color: #0F382C;
+      }
+      #pwa-splash .splash-sub {
+        font-family: 'Readex Pro', sans-serif;
+        font-size: 0.78rem;
+        color: #8C6D3B;
+        margin: 0 0 20px;
+      }
+      #pwa-splash .splash-spinner {
+        width: 28px;
+        height: 28px;
+        border: 2.5px solid rgba(197, 168, 128, 0.35);
+        border-top-color: #0F382C;
+        border-radius: 50%;
+        animation: pwa-spin 0.85s linear infinite;
+      }
+      @keyframes pwa-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
   </head>
   <body class="bg-[#FDFBF7] text-[#1E1E1E] antialiased selection:bg-[#C5A880]/30 selection:text-[#0F382C]">
-    <div id="root"></div>
+    <div id="root">
+      <div id="pwa-splash" role="status" aria-live="polite">
+        <img class="splash-seal" src="/pwa-192x192.png" alt="ابن بيضاء" />
+        <h1 class="splash-title">منصة ابن بيضاء العلمية</h1>
+        <p class="splash-sub">جاري التحميل...</p>
+        <div class="splash-spinner" aria-hidden="true"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

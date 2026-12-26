@@ -14,6 +14,27 @@ export interface AppRoute {
 }
 
 export const PROD_SITE_URL = 'https://ibnbaydoh.com.ng';
+export const ADMIN_SITE_HOST = 'admin.ibnbaydoh.com.ng';
+
+export function isAdminHost(hostname?: string): boolean {
+  const host = (
+    hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '')
+  )
+    .trim()
+    .toLowerCase();
+  if (!host) return false;
+  return host === ADMIN_SITE_HOST || host === 'admin.localhost' || host.startsWith('admin.');
+}
+
+export function isLocalDevHost(hostname?: string): boolean {
+  const host = (
+    hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '')
+  )
+    .trim()
+    .toLowerCase();
+  if (!host) return false;
+  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app');
+}
 
 const VALID_TABS: readonly AppTab[] = [
   'home',

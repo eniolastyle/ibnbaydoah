@@ -16,17 +16,21 @@ import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
+import { IslamicSeal } from './components/IslamicSeal';
 import {
   AppRoute,
   AppTab,
+  PROD_SITE_URL,
   parseRoute,
   buildPath,
   getCanonicalUrl,
   getShareableUrl,
   copyShareUrl,
-  isValidTab
+  isValidTab,
+  isAdminHost,
+  isLocalDevHost
 } from './utils/routing';
-import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye, ExternalLink, Languages } from 'lucide-react';
 import {
   Profile,
   Book,
@@ -68,11 +72,19 @@ const initialCategories = [
 ];
 
 function MainContent() {
-  const { lang, t, translateCategory, translateStatus, translateMeter, translateArticleType } = useLanguage();
+  const { lang, t, toggleLanguage, translateCategory, translateStatus, translateMeter, translateArticleType } = useLanguage();
   const { currentTrack } = useAudio();
-  const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined' ? parseRoute(window.location.pathname) : { tab: 'home', itemId: null }
-  );
+  const onAdminHost = useMemo(() => isAdminHost(), []);
+  const allowAdminOnThisHost = useMemo(() => onAdminHost || isLocalDevHost(), [onAdminHost]);
+  const [route, setRoute] = useState<AppRoute>(() => {
+    if (typeof window === 'undefined') return { tab: 'home', itemId: null };
+    if (isAdminHost()) return { tab: 'admin', itemId: null };
+    const parsed = parseRoute(window.location.pathname);
+    if (parsed.tab === 'admin' && !isLocalDevHost()) {
+      return { tab: 'home', itemId: null };
+    }
+    return parsed;
+  });
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isLoadingPoems, setIsLoadingPoems] = useState(true);
   const [pageLinkCopied, setPageLinkCopied] = useState(false);
@@ -115,7 +127,9 @@ function MainContent() {
   const loadAllData = async () => {
     try {
       const adminToken =
-        typeof window !== 'undefined' ? localStorage.getItem('ibn_baydoah_admin_token') : null;
+        allowAdminOnThisHost && typeof window !== 'undefined'
+          ? localStorage.getItem('ibn_baydoah_admin_token')
+          : null;
       const questionHeaders: HeadersInit = adminToken
         ? { Authorization: `Bearer ${adminToken}` }
         : {};
@@ -166,20 +180,30 @@ function MainContent() {
   // Sync browser Back / Forward buttons with app route
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (onAdminHost) {
+      if (window.location.pathname !== '/') {
+        window.history.replaceState({ tab: 'admin', itemId: null, appNavDepth: 0 }, '', '/');
+      }
+      return;
+    }
     if (!window.history.state || typeof window.history.state.appNavDepth !== 'number') {
-      const initial = parseRoute(window.location.pathname);
+      const parsed = parseRoute(window.location.pathname);
+      const initial: AppRoute =
+        parsed.tab === 'admin' && !allowAdminOnThisHost ? { tab: 'home', itemId: null } : parsed;
       window.history.replaceState({ ...initial, appNavDepth: 0 }, '', buildPath(initial));
     }
 
     const handlePopState = () => {
       const parsed = parseRoute(window.location.pathname);
-      setRoute(parsed);
+      const next: AppRoute =
+        parsed.tab === 'admin' && !allowAdminOnThisHost ? { tab: 'home', itemId: null } : parsed;
+      setRoute(next);
       setPageLinkCopied(false);
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [onAdminHost, allowAdminOnThisHost]);
 
   const navigateTo = useCallback(
     (
@@ -187,7 +211,11 @@ function MainContent() {
       nextItemId: string | null = null,
       options?: { preserveScroll?: boolean; replace?: boolean }
     ) => {
-      const tab: AppTab = isValidTab(nextTab) ? nextTab : 'home';
+      if (onAdminHost) return;
+      let tab: AppTab = isValidTab(nextTab) ? nextTab : 'home';
+      if (tab === 'admin' && !allowAdminOnThisHost) {
+        tab = 'home';
+      }
       const itemId = nextItemId || null;
       const nextRoute: AppRoute = { tab, itemId };
       const targetPath = buildPath(nextRoute);
@@ -208,7 +236,7 @@ function MainContent() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    []
+    [onAdminHost, allowAdminOnThisHost]
   );
 
   const handleNavigate = useCallback(
@@ -255,6 +283,18 @@ function MainContent() {
   // Keep document title, canonical URL, and OpenGraph URL synchronized with active path
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    if (onAdminHost) {
+      document.title = lang === 'ar' ? 'لوحة الإدارة | Ibn Baydoah Admin' : 'Admin Portal | Ibn Baydoah';
+      let robotsMeta = document.querySelector('meta[name="robots"]');
+      if (!robotsMeta) {
+        robotsMeta = document.createElement('meta');
+        robotsMeta.setAttribute('name', 'robots');
+        document.head.appendChild(robotsMeta);
+      }
+      robotsMeta.setAttribute('content', 'noindex, nofollow');
+      return;
+    }
+
     const baseTitle =
       lang === 'ar'
         ? 'منصة أبي سعيد ابن بيضاء العلمية'
@@ -292,7 +332,7 @@ function MainContent() {
     if (ogTitle) {
       ogTitle.setAttribute('content', computedTitle);
     }
-  }, [route, activeTab, activeItemTitle, lang, t]);
+  }, [onAdminHost, route, activeTab, activeItemTitle, lang, t]);
 
   const handleShareCurrentPage = async () => {
     const url = getShareableUrl(route);
@@ -319,6 +359,67 @@ function MainContent() {
     contact: t('contact'),
     admin: t('admin'),
   };
+
+  // Dedicated standalone Admin Portal on admin.ibnbaydoh.com.ng
+  if (onAdminHost) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E]">
+        <header className="sticky top-0 z-40 bg-[#0F382C] text-[#FDFBF7] border-b border-[#C5A880]/40 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <IslamicSeal size="sm" variant="gold" />
+              <div className="min-w-0">
+                <p className="font-amiri font-bold text-base sm:text-lg text-[#DFC7A5] truncate">
+                  {lang === 'ar' ? 'بوابة الإدارة — ابن بيضاء' : 'Admin Portal — Ibn Baydoah'}
+                </p>
+                <p className="text-[11px] font-readex text-white/70 truncate">
+                  {lang === 'ar' ? 'إدارة المحتوى والشروحات الصوتية' : 'Content & Audio Course Management'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="h-9 px-3 flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-[#C5A880]/30 text-xs font-readex text-[#DFC7A5] transition"
+                aria-label="Toggle language"
+              >
+                <Languages className="w-3.5 h-3.5" />
+                <span className="font-bold">{lang === 'ar' ? 'EN' : 'عربي'}</span>
+              </button>
+              <a
+                href={PROD_SITE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="h-9 px-3 flex items-center gap-1.5 rounded-xl bg-[#C5A880] hover:bg-[#DFC7A5] text-[#0F382C] text-xs font-readex font-bold transition"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {lang === 'ar' ? 'الموقع الرئيسي' : 'Public Site'}
+                </span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+          <AdminDashboard
+            profile={profile}
+            books={books}
+            audios={audios}
+            audioBaseUrl={audioBaseUrl}
+            poems={poems}
+            articles={articles}
+            scheduleData={scheduleData}
+            questions={questions}
+            categories={categories}
+            onDataRefresh={loadAllData}
+          />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E]">
@@ -689,8 +790,8 @@ function MainContent() {
           </div>
         )}
 
-        {/* Admin Tab */}
-        {activeTab === 'admin' && (
+        {/* Admin Tab (local dev/preview only — production admin runs on admin.ibnbaydoh.com.ng) */}
+        {activeTab === 'admin' && allowAdminOnThisHost && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
             <AdminDashboard
               profile={profile}

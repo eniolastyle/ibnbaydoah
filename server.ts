@@ -34,6 +34,59 @@ app.use((_req, res, next) => {
 
 app.use(express.json({ limit: '25mb' }));
 
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const ADMIN_HOST = (process.env.ADMIN_HOST || 'admin.ibnbaydoh.com.ng').trim().toLowerCase();
+
+function getRequestHost(req: express.Request): string {
+  return (req.hostname || req.get('host') || '').split(',')[0].split(':')[0].trim().toLowerCase();
+}
+
+function isAdminRequestHost(req: express.Request): boolean {
+  const host = getRequestHost(req);
+  if (!host) return false;
+  return host === ADMIN_HOST || host === 'admin.localhost' || host.startsWith('admin.');
+}
+
+function isAdminOnlyApiPath(req: express.Request): boolean {
+  const p = req.path;
+  if (
+    p.startsWith('/api/auth') ||
+    p.startsWith('/api/audio-import') ||
+    p.startsWith('/api/admin') ||
+    p === '/api/reset'
+  ) {
+    return true;
+  }
+  const method = req.method.toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    if (p === '/api/questions' && method === 'POST') return false;
+    if (/^\/api\/articles\/[^/]+\/view$/.test(p) && method === 'POST') return false;
+    if (p.startsWith('/api/')) return true;
+  }
+  return false;
+}
+
+// Enforce subdomain separation in production so the public domain never exposes admin routes or endpoints
+app.use((req, res, next) => {
+  if (!IS_PRODUCTION) return next();
+  const onAdmin = isAdminRequestHost(req);
+
+  if (!onAdmin) {
+    if (isAdminOnlyApiPath(req)) {
+      return res.status(404).json({ success: false, message: 'Not found' });
+    }
+    if (req.method === 'GET' && (req.path === '/admin' || req.path.startsWith('/admin/'))) {
+      return res.redirect(302, '/');
+    }
+  } else {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if (req.path === '/sitemap.xml') {
+      return res.status(404).type('text/plain').send('Not found');
+    }
+  }
+  next();
+});
+
 // In-memory rate limiting against brute-force login & Q&A spam
 const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
 const questionSubmissions = new Map<string, number[]>();
@@ -1080,9 +1133,13 @@ async function resolveRouteMeta(reqPath: string) {
   };
 }
 
-app.get('/robots.txt', (_req, res) => {
+app.get('/robots.txt', (req, res) => {
+  if (isAdminRequestHost(req)) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+  }
   res.type('text/plain').send(
-    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${PUBLIC_APP_URL}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${PUBLIC_APP_URL}/sitemap.xml\n`
   );
 });
 
@@ -1158,6 +1215,25 @@ async function startServer() {
       if (!cachedTemplate) {
         return res.sendFile(indexHtmlPath);
       }
+      if (isAdminRequestHost(req)) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        const adminTitle = escapeHtmlAttr('لوحة الإدارة | Ibn Baydoah Admin');
+        const adminUrl = escapeHtmlAttr(`https://${ADMIN_HOST}/`);
+        const adminHtml = cachedTemplate
+          .replace(/<title>[\s\S]*?<\/title>/, `<title>${adminTitle}</title>`)
+          .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, '')
+          .replace(
+            /<meta property="og:title" content="[^"]*"\s*\/?>/,
+            `<meta property="og:title" content="${adminTitle}" />`
+          )
+          .replace(
+            /<meta property="og:url" content="[^"]*"\s*\/?>/,
+            `<meta property="og:url" content="${adminUrl}" />`
+          )
+          .replace('</head>', '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
+        return res.type('html').send(adminHtml);
+      }
+
       const meta = await resolveRouteMeta(req.path);
       const safeTitle = escapeHtmlAttr(meta.title);
       const safeDesc = escapeHtmlAttr(meta.description);

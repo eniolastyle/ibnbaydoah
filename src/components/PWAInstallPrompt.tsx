@@ -93,8 +93,8 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
   }
 
   const bottomOffsetClass = hasAudioPlaying
-    ? 'bottom-36 lg:bottom-24'
-    : 'bottom-[4.25rem] lg:bottom-6';
+    ? 'bottom-[calc(8.75rem+max(0.85rem,env(safe-area-inset-bottom)))] lg:bottom-24'
+    : 'bottom-[calc(4.5rem+max(0.85rem,env(safe-area-inset-bottom)))] lg:bottom-6';
 
   return (
     <>

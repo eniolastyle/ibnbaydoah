@@ -57,6 +57,7 @@ export default defineConfig(() => {
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
             /^\/api\//,
+            /^\/admin(\/|$)/,
             /^\/sitemap\.xml$/,
             /^\/robots\.txt$/,
             /^\/assets\//,

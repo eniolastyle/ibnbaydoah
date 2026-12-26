@@ -71,3 +71,19 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #A58455;
 }
+
+/* Comfortable bottom safe-area spacing for installed PWAs & phones */
+.pb-safe {
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}
+
+.bottom-above-mobile-nav {
+  bottom: calc(3.75rem + max(0.85rem, env(safe-area-inset-bottom)));
+}
+
+@media (min-width: 1024px) {
+  .bottom-above-mobile-nav {
+    bottom: 1.5rem;
+  }
+}
+

@@ -123,14 +123,6 @@ export const Footer: React.FC<FooterProps> = ({ profile, onNavigate }) => {
                   <span>{t('schedule')}</span>
                 </button>
               </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('admin')}
-                  className="text-[#DFC7A5]/80 hover:text-white transition"
-                >
-                  <span>{t('admin')}</span>
-                </button>
-              </li>
             </ul>
           </div>
 
