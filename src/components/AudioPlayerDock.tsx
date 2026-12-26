@@ -98,7 +98,7 @@ export const AudioPlayerDock: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label={lang === 'ar' ? 'مشغل الشرح الصوتي' : 'Audio Player'}
-          className="lg:hidden fixed inset-0 z-50 bg-[#0A261D]/98 backdrop-blur-xl text-[#FDFBF7] flex flex-col justify-between p-5 pb-8 animate-in fade-in slide-in-from-bottom-8 duration-200 overflow-y-auto"
+          className="lg:hidden fixed inset-0 z-50 bg-[#0A261D]/98 backdrop-blur-xl text-[#FDFBF7] flex flex-col justify-between p-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] animate-in fade-in slide-in-from-bottom-8 duration-200 overflow-y-auto"
         >
           {/* Header Bar */}
           <div className="flex items-center justify-between pb-3 border-b border-[#C5A880]/20">

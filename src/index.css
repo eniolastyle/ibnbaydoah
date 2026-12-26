@@ -72,18 +72,39 @@
   background: #A58455;
 }
 
-/* Comfortable bottom safe-area spacing for installed PWAs & phones */
+/* Comfortable top & bottom safe-area spacing for installed PWAs & phones */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pt-safe-ribbon {
+  padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: 0.5rem;
+}
+
 .pb-safe {
-  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pb-footer-safe {
+  padding-bottom: calc(6.75rem + max(0.85rem, env(safe-area-inset-bottom, 0px)));
+}
+
+.pb-footer-safe-audio {
+  padding-bottom: calc(10.5rem + max(0.85rem, env(safe-area-inset-bottom, 0px)));
 }
 
 .bottom-above-mobile-nav {
-  bottom: calc(3.75rem + max(0.85rem, env(safe-area-inset-bottom)));
+  bottom: calc(3.75rem + max(0.85rem, env(safe-area-inset-bottom, 0px)));
 }
 
 @media (min-width: 1024px) {
+  .pb-footer-safe,
+  .pb-footer-safe-audio {
+    padding-bottom: 4rem;
+  }
+
   .bottom-above-mobile-nav {
     bottom: 1.5rem;
   }
 }
-

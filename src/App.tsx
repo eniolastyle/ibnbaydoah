@@ -102,7 +102,7 @@ function MainContent() {
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
     weeklyCircles: [],
     distanceAcademy: {
-      name: "الأكاديمية الافتراضية للشيخ أبي سعيد ابن بيضاء",
+      name: "الأكاديمية الافتراضية للأستاذ أبي سعيد ابن بيضاء",
       description: "منظومة دراسية إلكترونية متكاملة تضم طلبة العلم من داخل نيجيريا وخارجها عبر قنوات تيليجرام وغرف البث الصوتي المباشر.",
       features: [
         "بث مباشر للدروس الحضورية من مركز الإمام سيبويه بجودة صوتية عالية",
@@ -117,12 +117,14 @@ function MainContent() {
   });
   const [questions, setQuestions] = useState<StudentQuestion[]>([]);
   const [audioBaseUrl, setAudioBaseUrl] = useState<string>(DEFAULT_AUDIO_BASE_URL);
-  const [stats, setStats] = useState({
-    booksCount: 35,
-    audiosCount: 40,
-    poemsCount: 7,
-    articlesCount: 500
-  });
+  const [stats, setStats] = useState<{
+    booksCount: number;
+    audiosCount: number;
+    poemsCount: number;
+    articlesCount: number;
+    totalPoemsVerses?: number;
+    categoriesCount?: number;
+  } | null>(null);
 
   const loadAllData = async () => {
     try {
@@ -364,7 +366,7 @@ function MainContent() {
   if (onAdminHost) {
     return (
       <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E]">
-        <header className="sticky top-0 z-40 bg-[#0F382C] text-[#FDFBF7] border-b border-[#C5A880]/40 shadow-sm">
+        <header className="sticky top-0 z-40 bg-[#0F382C] text-[#FDFBF7] border-b border-[#C5A880]/40 shadow-sm pt-safe">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <IslamicSeal size="sm" variant="gold" />
@@ -432,7 +434,7 @@ function MainContent() {
       />
 
       {/* Main Body Pages View */}
-      <main className="flex-1 pb-32 sm:pb-36 lg:pb-24">
+      <main className="flex-1 pb-12 sm:pb-16 lg:pb-24">
         {activeTab !== 'home' && (
           <div className="bg-[#FAF6EE]/90 border-b border-[#E8DCC9]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -843,6 +845,7 @@ function MainContent() {
       <Footer
         profile={profile}
         onNavigate={handleNavigate}
+        hasAudioPlaying={!!currentTrack}
       />
     </div>
   );

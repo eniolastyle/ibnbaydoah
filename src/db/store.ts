@@ -1281,12 +1281,13 @@ class DataStore {
 
   // ==================== STATS & BACKUP EXPORT ====================
   async getStats() {
-    const [bookList, audioList, poemList, articleList, questionList] = await Promise.all([
+    const [bookList, audioList, poemList, articleList, questionList, categoryList] = await Promise.all([
       this.getBooks(),
       this.getAudios(),
       this.getPoems(),
       this.getArticles(),
       this.getQuestions(),
+      this.getCategories(),
     ]);
     return {
       booksCount: bookList.length,
@@ -1294,8 +1295,9 @@ class DataStore {
       poemsCount: poemList.length,
       articlesCount: articleList.length,
       questionsCount: questionList.length,
-      totalKhawatir: Math.max(500, articleList.length),
-      totalPoemsVerses: poemList.reduce((acc, p) => acc + (p.totalVerses || 0), 0),
+      categoriesCount: categoryList.length,
+      totalKhawatir: articleList.length,
+      totalPoemsVerses: poemList.reduce((acc, p) => acc + (p.totalVerses || p.verses?.length || 0), 0),
     };
   }
 

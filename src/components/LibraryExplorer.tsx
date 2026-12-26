@@ -182,7 +182,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
   const generateWhatsAppLink = (book: Book) => {
     const msg = encodeURIComponent(
       lang === 'ar'
-        ? `السلام عليكم ورحمة الله وبركاته فضيلة الشيخ أبي سعيد ابن بيضاء.\nأرغب في الاستفسار وطلب نسخة من مصنفكم: «${book.title}» (${book.category} - ${book.status}).\nجزاكم الله خيراً.`
+        ? `السلام عليكم ورحمة الله وبركاته فضيلة الأستاذ أبي سعيد ابن بيضاء.\nأرغب في الاستفسار وطلب نسخة من مصنفكم: «${book.title}» (${book.category} - ${book.status}).\nجزاكم الله خيراً.`
         : `As-Salāmu ‘alaykum wa Raḥmatullāhi wa Barakātuh, Ustādh Abu Sa'eed.\nI would like to inquire about your treatise: «${book.title}» (${book.category} - ${book.status}).\nMay Allah bless you and benefit through your knowledge.`
     );
     return `https://wa.me/${sanitizedWhatsapp}?text=${msg}`;
@@ -229,7 +229,7 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
     if (lang === 'ar') {
       return [
         'السلام عليكم ورحمة الله وبركاته،',
-        'أرغب في طلب كتاب من منصة الشيخ أبي سعيد ابن بيضاء العلمية:',
+        'أرغب في طلب كتاب من منصة الأستاذ أبي سعيد ابن بيضاء العلمية:',
         `• اسم الكتاب: «${orderModalBook.title}»`,
         `• الفن / الحالة: ${orderModalBook.category} (${orderModalBook.status})`,
         `• الصيغة المطلوبة: ${formatLabel}`,

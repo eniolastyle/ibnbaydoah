@@ -31,7 +31,8 @@ interface HeroProps {
     articlesCount: number;
     totalPoemsVerses?: number;
     totalKhawatir?: number;
-  };
+    categoriesCount?: number;
+  } | null;
 }
 
 export const Hero: React.FC<HeroProps> = ({
@@ -228,7 +229,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="flex items-center justify-between gap-2 border-b border-[#E8DCC9] pb-3">
                   <div className="flex items-center gap-2 text-xs font-readex font-bold text-[#0F382C]">
                     <Feather className="w-4 h-4 text-[#A58455] shrink-0" />
-                    <span>{lang === 'ar' ? 'دُرَّةٌ مِنْ مَنْظُومَاتِ الشَّيْخِ' : 'PEARL FROM HIS DIDACTIC POETRY'}</span>
+                    <span>{lang === 'ar' ? 'دُرَّةٌ مِنْ مَنْظُومَاتِ الأُسْتَاذِ' : 'PEARL FROM HIS DIDACTIC POETRY'}</span>
                   </div>
                   {spotlightPoem ? (
                     <span className="text-[11px] font-readex text-[#8C6D3B] font-semibold shrink-0">
@@ -397,20 +398,24 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
         </div>
 
-        {/* 3. Four Core Scholarly Pillars / Key Metrics with Spacious Luxury Math */}
+        {/* 3. Four Core Scholarly Pillars / Live Metrics from Database */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 max-w-6xl mx-auto">
           <div
             onClick={() => onNavigate('library')}
             className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition text-center cursor-pointer group"
           >
-            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2">
-              {t('metrics_books_num')}
+            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2 tabular-nums">
+              {stats ? stats.booksCount.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') : '—'}
             </div>
             <div className="text-xs sm:text-sm font-readex text-[#8C6D3B] font-bold">
               {t('metrics_books_label')}
             </div>
             <div className="text-[11px] sm:text-xs text-[#5A635E] font-readex mt-1.5">
-              {t('metrics_books_desc')}
+              {stats?.categoriesCount !== undefined
+                ? lang === 'ar'
+                  ? `عبر ${stats.categoriesCount.toLocaleString('ar-EG')} علوم شرعية ولغوية`
+                  : `Across ${stats.categoriesCount} Classical ${stats.categoriesCount === 1 ? 'Science' : 'Sciences'}`
+                : t('metrics_books_desc')}
             </div>
           </div>
 
@@ -418,8 +423,8 @@ export const Hero: React.FC<HeroProps> = ({
             onClick={() => onNavigate('articles')}
             className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition text-center cursor-pointer group"
           >
-            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2">
-              {t('metrics_reflections_num')}
+            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2 tabular-nums">
+              {stats ? stats.articlesCount.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') : '—'}
             </div>
             <div className="text-xs sm:text-sm font-readex text-[#8C6D3B] font-bold">
               {t('metrics_reflections_label')}
@@ -433,8 +438,10 @@ export const Hero: React.FC<HeroProps> = ({
             onClick={() => onNavigate('poetry')}
             className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition text-center cursor-pointer group"
           >
-            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2">
-              {t('metrics_poetry_num')}
+            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2 tabular-nums">
+              {stats
+                ? (stats.totalPoemsVerses ?? 0).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')
+                : '—'}
             </div>
             <div className="text-xs sm:text-sm font-readex text-[#8C6D3B] font-bold">
               {t('metrics_poetry_label')}
@@ -448,8 +455,8 @@ export const Hero: React.FC<HeroProps> = ({
             onClick={() => onNavigate('audios')}
             className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition text-center cursor-pointer group"
           >
-            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2">
-              {t('metrics_audios_num')}
+            <div className="font-amiri font-bold text-4xl sm:text-5xl text-[#0F382C] group-hover:scale-105 transition-transform mb-2 tabular-nums">
+              {stats ? stats.audiosCount.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') : '—'}
             </div>
             <div className="text-xs sm:text-sm font-readex text-[#8C6D3B] font-bold">
               {t('metrics_audios_label')}

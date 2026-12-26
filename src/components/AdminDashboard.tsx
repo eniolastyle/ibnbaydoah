@@ -1194,7 +1194,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setAnsweringQId(null);
         setAnswerText('');
         onDataRefresh();
-        showBanner('success', lang === 'ar' ? 'تم حفظ جواب الشيخ بنجاح' : 'Answer saved successfully');
+        showBanner('success', lang === 'ar' ? 'تم حفظ جواب الأستاذ بنجاح' : 'Answer saved successfully');
       }
     } catch (err) {
       console.error(err);
@@ -1225,7 +1225,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       });
       if (res.ok) {
         onDataRefresh();
-        showBanner('success', lang === 'ar' ? 'تم تحديث بيانات الشيخ بنجاح!' : 'Scholar profile updated!');
+        showBanner('success', lang === 'ar' ? 'تم تحديث بيانات الأستاذ بنجاح!' : 'Scholar profile updated!');
       }
     } catch (err) {
       console.error(err);
@@ -3481,7 +3481,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         rows={4}
                         value={answerText}
                         onChange={e => setAnswerText(e.target.value)}
-                        placeholder={lang === 'ar' ? 'اكتب جواب الشيخ المعتمد هنا...' : 'Write official scholarly answer here...'}
+                        placeholder={lang === 'ar' ? 'اكتب جواب الأستاذ المعتمد هنا...' : 'Write official scholarly answer here...'}
                         className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed"
                       />
                       <div className="flex items-center gap-2">
@@ -3515,7 +3515,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="px-3.5 py-1.5 rounded-lg bg-[#0F382C]/10 hover:bg-[#0F382C]/20 text-[#0F382C] text-xs font-readex font-bold inline-flex items-center gap-1.5"
                       >
                         <Edit className="w-3.5 h-3.5" />
-                        <span>{q.answer ? (lang === 'ar' ? 'تعديل الجواب' : 'Edit Answer') : (lang === 'ar' ? 'إضافة جواب الشيخ' : 'Add Answer')}</span>
+                        <span>{q.answer ? (lang === 'ar' ? 'تعديل الجواب' : 'Edit Answer') : (lang === 'ar' ? 'إضافة جواب الأستاذ' : 'Add Answer')}</span>
                       </button>
                     </div>
                   )}

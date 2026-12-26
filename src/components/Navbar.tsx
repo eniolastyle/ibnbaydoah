@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         className="sticky top-0 z-50 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DCC9] shadow-xs"
       >
         {/* 1. Serene Top Du'ā Ribbon - Single-line, perfectly balanced */}
-        <div className="bg-[#0B2C23] text-[#DFC7A5] py-2 px-3 sm:px-4 border-b border-[#C5A880]/20 text-center relative overflow-hidden">
+        <div className="bg-[#0B2C23] text-[#DFC7A5] pt-safe-ribbon px-3 sm:px-4 border-b border-[#C5A880]/20 text-center relative overflow-hidden">
           <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
           <div className="max-w-5xl mx-auto flex items-center justify-center relative z-10">
             <p className="text-[11px] sm:text-xs md:text-sm font-medium tracking-wide text-[#E8D7BE] select-text font-amiri text-center truncate">

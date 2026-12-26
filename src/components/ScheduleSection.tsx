@@ -121,7 +121,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
   const sendQuestionViaWhatsApp = () => {
     const text = encodeURIComponent(
       lang === 'ar'
-        ? `السلام عليكم ورحمة الله وبركاته يا شيخنا الفاضل أبا سعيد ابن بيضاء.\n\nالاسم: ${studentName || 'طالب علم'}\nالفن: ${questionCategory}\nالسؤال: ${questionText}\n\nنفع الله بعلمكم وجزاكم خيراً.`
+        ? `السلام عليكم ورحمة الله وبركاته يا أستاذنا الفاضل أبا سعيد ابن بيضاء.\n\nالاسم: ${studentName || 'طالب علم'}\nالفن: ${questionCategory}\nالسؤال: ${questionText}\n\nنفع الله بعلمكم وجزاكم خيراً.`
         : `As-Salāmu ‘alaykum wa Raḥmatullāhi wa Barakātuh, Ustādh Abu Sa'eed Ibn Baydoah.\n\nName: ${studentName || 'Student of Knowledge'}\nDiscipline: ${translateCategory(questionCategory)}\nInquiry: ${questionText}\n\nMay Allah reward and preserve you.`
     );
     window.open(`https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}?text=${text}`, '_blank');

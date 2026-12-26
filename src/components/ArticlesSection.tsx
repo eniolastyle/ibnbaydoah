@@ -234,7 +234,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
     const shareUrl = getShareableUrl({ tab: 'articles', itemId: art.id });
     const msg =
       lang === 'ar'
-        ? `فائدة علمية بعنوان «${art.title}» للشيخ أبي سعيد ابن بيضاء:\n${shareUrl}`
+        ? `فائدة علمية بعنوان «${art.title}» للأستاذ أبي سعيد ابن بيضاء:\n${shareUrl}`
         : `Read "${art.title}" by Ustādh Abu Sa'eed Ibn Baydoah:\n${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
   };

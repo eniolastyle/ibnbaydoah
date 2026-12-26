@@ -314,7 +314,7 @@ app.post('/api/auth/login', async (req, res) => {
         user: {
           username: adminAuth.username,
           role: 'admin',
-          name: 'مدير منصة الشيخ أبي سعيد ابن بيضاء',
+          name: 'مدير منصة الأستاذ أبي سعيد ابن بيضاء',
         },
       });
     }
@@ -1058,7 +1058,7 @@ async function resolveRouteMeta(reqPath: string) {
   const sectionMeta: Record<string, { title: string; description: string }> = {
     library: {
       title: `المكتبة والمؤلفات العلمية | ${baseTitle}`,
-      description: 'خزانة مؤلفات وتحقيقات الشيخ أبي سعيد ابن بيضاء في العقيدة والفقه والحديث واللغة.',
+      description: 'خزانة مؤلفات وتحقيقات الأستاذ أبي سعيد ابن بيضاء في العقيدة والفقه والحديث واللغة.',
     },
     audios: {
       title: `الشروح الصوتية والمجالس العلمية | ${baseTitle}`,
@@ -1066,7 +1066,7 @@ async function resolveRouteMeta(reqPath: string) {
     },
     poetry: {
       title: `الديوان والمنظومات التعليمية | ${baseTitle}`,
-      description: 'منظومات الشيخ أبي سعيد ابن بيضاء في تعظيم العلم والفقه والحديث والرقائق.',
+      description: 'منظومات الأستاذ أبي سعيد ابن بيضاء في تعظيم العلم والفقه والحديث والرقائق.',
     },
     articles: {
       title: `خواطر ابن بيضاء والمقالات المحررة | ${baseTitle}`,
@@ -1078,7 +1078,7 @@ async function resolveRouteMeta(reqPath: string) {
     },
     contact: {
       title: `صندوق الأسئلة والاستفتاءات | ${baseTitle}`,
-      description: 'اطرح سؤالك العلمي أو الشرعي على الشيخ أبي سعيد ابن بيضاء.',
+      description: 'اطرح سؤالك العلمي أو الشرعي على الأستاذ أبي سعيد ابن بيضاء.',
     },
   };
 

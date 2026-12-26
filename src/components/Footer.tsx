@@ -18,9 +18,10 @@ import {
 interface FooterProps {
   profile: Profile;
   onNavigate: (tab: string) => void;
+  hasAudioPlaying?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ profile, onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ profile, onNavigate, hasAudioPlaying = false }) => {
   const { lang, t } = useLanguage();
 
   const displayedName =
@@ -42,7 +43,11 @@ export const Footer: React.FC<FooterProps> = ({ profile, onNavigate }) => {
       {/* Decorative Gold Top Edge */}
       <div className="h-1 bg-gradient-to-r from-[#C5A880]/20 via-[#DFC7A5] to-[#C5A880]/20" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 lg:pb-16 relative z-10">
+      <div
+        className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 relative z-10 ${
+          hasAudioPlaying ? 'pb-footer-safe-audio' : 'pb-footer-safe'
+        }`}
+      >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* Column 1: Scholar Branding & Seal */}
           <div className="md:col-span-2 space-y-4">
