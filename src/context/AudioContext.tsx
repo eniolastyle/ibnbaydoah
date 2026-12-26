@@ -46,6 +46,51 @@ interface AudioContextType {
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
 
+function isAbortError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = (err as { name?: string }).name;
+  return name === 'AbortError';
+}
+
+function isNotAllowedError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = (err as { name?: string }).name;
+  return name === 'NotAllowedError';
+}
+
+function getRealMediaErrorMessage(audio: HTMLAudioElement): string | null {
+  const err = audio.error;
+  if (!err) return null;
+  // Code 1 = MEDIA_ERR_ABORTED (user switched tracks / cancelled load — not a real failure)
+  if (err.code === 1) return null;
+  if (err.code === 2) {
+    return err.message
+      ? `خطأ في الشبكة أثناء تحميل الصوت (${err.message})`
+      : 'حدث خطأ في شبكة الاتصال أثناء تحميل الملف الصوتي.';
+  }
+  if (err.code === 3) {
+    return err.message
+      ? `تعذر فك تشفير الملف الصوتي (${err.message})`
+      : 'تعذر فك تشفير الملف الصوتي أو التنسيق غير مدعوم.';
+  }
+  if (err.code === 4) {
+    return err.message
+      ? `المصدر الصوتي غير مدعوم أو غير متاح (${err.message})`
+      : 'الملف الصوتي غير متاح أو التنسيق غير مدعوم.';
+  }
+  return err.message || 'تعذر تشغيل الملف الصوتي.';
+}
+
+function getFiniteDuration(audio: HTMLAudioElement, fallback: number): number {
+  if (typeof audio.duration === 'number' && Number.isFinite(audio.duration) && audio.duration > 0) {
+    return audio.duration;
+  }
+  if (Number.isFinite(fallback) && fallback > 0) {
+    return fallback;
+  }
+  return 0;
+}
+
 export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentTrack, setCurrentTrack] = useState<ActiveTrack | null>(null);
   const [queue, setQueue] = useState<ActiveTrack[]>([]);
@@ -59,93 +104,116 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [audioError, setAudioError] = useState<string | null>(null);
 
+  // Single HTMLAudioElement for the entire app, created once in a mount-only effect.
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  // Refs so native audio event listeners always read latest queue/playback state
   const currentTrackRef = useRef<ActiveTrack | null>(null);
   const queueRef = useRef<ActiveTrack[]>([]);
   const queueIndexRef = useRef<number>(0);
+  const durationRef = useRef<number>(0);
   const playbackRateRef = useRef<number>(1);
   const volumeRef = useRef<number>(0.9);
   const isMutedRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    currentTrackRef.current = currentTrack;
-  }, [currentTrack]);
-
-  useEffect(() => {
-    queueRef.current = queue;
-  }, [queue]);
-
-  useEffect(() => {
-    queueIndexRef.current = queueIndex;
-  }, [queueIndex]);
-
-  useEffect(() => {
-    playbackRateRef.current = playbackRate;
-  }, [playbackRate]);
-
-  useEffect(() => {
-    volumeRef.current = volume;
-  }, [volume]);
-
-  useEffect(() => {
-    isMutedRef.current = isMuted;
-  }, [isMuted]);
+  // Monotonic sequence id so stale play() promises never clobber newer track state.
+  const playSeqRef = useRef<number>(0);
+  const isClosingRef = useRef<boolean>(false);
+  // Track the exact URL currently loaded into audio.src to avoid redundant reloads.
+  const loadedSrcRef = useRef<string>('');
 
   const clearError = useCallback(() => {
     setAudioError(null);
   }, []);
 
-  const skip = useCallback((seconds: number) => {
-    if (!audioRef.current) return;
-    const audio = audioRef.current;
-    const dur = audio.duration || duration || 0;
-    const newTime = Math.min(Math.max(audio.currentTime + seconds, 0), dur || 9999);
-    audio.currentTime = newTime;
-    setCurrentTime(newTime);
-  }, [duration]);
-
-  const loadAndStartTrack = useCallback((track: ActiveTrack) => {
-    if (!audioRef.current) return;
-    const audio = audioRef.current;
-
-    setAudioError(null);
-    setCurrentTrack(track);
-    setIsLoading(true);
-    setCurrentTime(0);
-
-    audio.src = track.audioUrl;
-    audio.playbackRate = playbackRateRef.current;
-    audio.volume = isMutedRef.current ? 0 : volumeRef.current;
-
-    if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: track.title,
-          artist: "أبو سعيد مسعود ابن بيضاء",
-          album: track.series || "الشروح الصوتية",
+  const attemptPlay = useCallback((audio: HTMLAudioElement, seq: number) => {
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          if (seq !== playSeqRef.current) return;
+          setIsPlaying(true);
+          setIsLoading(false);
+          setAudioError(null);
+        })
+        .catch((err: unknown) => {
+          // Silently ignore AbortError (interrupted by track switch, load(), or pause())
+          // and ignore rejections from superseded play requests.
+          if (isAbortError(err) || seq !== playSeqRef.current) {
+            return;
+          }
+          setIsLoading(false);
+          setIsPlaying(false);
+          if (isNotAllowedError(err)) {
+            setAudioError('اضغط زر التشغيل لبدء الاستماع');
+            return;
+          }
+          const mediaMsg = getRealMediaErrorMessage(audio);
+          if (mediaMsg) {
+            setAudioError(mediaMsg);
+          } else if (err instanceof Error && err.message) {
+            setAudioError(err.message);
+          }
         });
-      } catch (e) {
-        console.debug('MediaSession setup:', e);
-      }
     }
-
-    audio.play().then(() => {
-      setIsPlaying(true);
-      setIsLoading(false);
-      setAudioError(null);
-    }).catch(err => {
-      console.warn('Audio playback start warning:', err);
-      setIsLoading(false);
-      setIsPlaying(false);
-      setAudioError('يرجى النقر على زر التشغيل لبدء الاستماع');
-    });
   }, []);
+
+  const skip = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const dur = getFiniteDuration(audio, durationRef.current);
+    const target = audio.currentTime + seconds;
+    const newTime = dur > 0 ? Math.min(Math.max(target, 0), dur) : Math.max(target, 0);
+    if (Number.isFinite(newTime)) {
+      audio.currentTime = newTime;
+      setCurrentTime(newTime);
+    }
+  }, []);
+
+  const loadAndStartTrack = useCallback(
+    (track: ActiveTrack, options?: { forceReload?: boolean }) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      isClosingRef.current = false;
+      const seq = ++playSeqRef.current;
+
+      setAudioError(null);
+      setCurrentTrack(track);
+      currentTrackRef.current = track;
+      setIsLoading(true);
+
+      const urlChanged = loadedSrcRef.current !== track.audioUrl;
+      if (urlChanged || options?.forceReload) {
+        setCurrentTime(0);
+        setDuration(0);
+        durationRef.current = 0;
+        loadedSrcRef.current = track.audioUrl;
+        audio.src = track.audioUrl;
+        audio.load();
+      }
+
+      audio.playbackRate = playbackRateRef.current;
+      audio.volume = isMutedRef.current ? 0 : volumeRef.current;
+
+      if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.title,
+            artist: 'أبو سعيد مسعود ابن بيضاء',
+            album: track.series || 'الشروح الصوتية',
+          });
+        } catch {
+          // Ignore MediaSession metadata errors on unsupported browsers
+        }
+      }
+
+      attemptPlay(audio, seq);
+    },
+    [attemptPlay]
+  );
 
   const playNext = useCallback(() => {
     const q = queueRef.current;
     const idx = queueIndexRef.current;
-    if (idx + 1 < q.length) {
+    if (idx + 1 < q.length && q[idx + 1]) {
       const nextIdx = idx + 1;
       setQueueIndex(nextIdx);
       queueIndexRef.current = nextIdx;
@@ -164,32 +232,47 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [loadAndStartTrack]);
 
+  // Create the single HTMLAudioElement once on mount and never recreate it on state changes.
   useEffect(() => {
     const audio = new Audio();
     audio.preload = 'metadata';
     audioRef.current = audio;
 
     const onTimeUpdate = () => {
+      if (isClosingRef.current) return;
       setCurrentTime(audio.currentTime);
     };
 
     const onLoadedMetadata = () => {
-      if (audio.duration && !isNaN(audio.duration)) {
+      if (isClosingRef.current) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        durationRef.current = audio.duration;
         setDuration(audio.duration);
       }
       setIsLoading(false);
       setAudioError(null);
     };
 
+    const onDurationChange = () => {
+      if (isClosingRef.current) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        durationRef.current = audio.duration;
+        setDuration(audio.duration);
+      }
+    };
+
     const onCanPlay = () => {
+      if (isClosingRef.current) return;
       setIsLoading(false);
     };
 
     const onWaiting = () => {
+      if (isClosingRef.current) return;
       setIsLoading(true);
     };
 
     const onPlaying = () => {
+      if (isClosingRef.current) return;
       setIsLoading(false);
       setIsPlaying(true);
       setAudioError(null);
@@ -202,7 +285,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const onEnded = () => {
       const q = queueRef.current;
       const idx = queueIndexRef.current;
-      if (idx + 1 < q.length) {
+      if (idx + 1 < q.length && q[idx + 1]) {
         const nextIdx = idx + 1;
         setQueueIndex(nextIdx);
         queueIndexRef.current = nextIdx;
@@ -214,19 +297,22 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     const onError = () => {
+      // Ignore empty-src errors triggered when clearing/closing the player or aborted loads.
+      if (isClosingRef.current || !audio.getAttribute('src') || !loadedSrcRef.current) {
+        return;
+      }
+      const msg = getRealMediaErrorMessage(audio);
+      if (!msg) {
+        return;
+      }
       setIsLoading(false);
       setIsPlaying(false);
-      const code = audio.error?.code;
-      let msg = 'تعذر تشغيل الملف الصوتي. يرجى التحقق من الاتصال بالإنترنت.';
-      if (code === 1) msg = 'تم إلغاء تحميل الملف الصوتي.';
-      else if (code === 2) msg = 'حدث خطأ في شبكة الاتصال أثناء تحميل الصوت.';
-      else if (code === 3) msg = 'تعذر فك تشفير الملف الصوتي أو تنسيق غير مدعوم.';
-      else if (code === 4) msg = 'الملف الصوتي غير متاح أو تعذر الوصول إلى الرابط.';
       setAudioError(msg);
     };
 
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
+    audio.addEventListener('durationchange', onDurationChange);
     audio.addEventListener('canplay', onCanPlay);
     audio.addEventListener('waiting', onWaiting);
     audio.addEventListener('playing', onPlaying);
@@ -237,9 +323,12 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
       try {
         navigator.mediaSession.setActionHandler('play', () => {
-          audio.play().then(() => setIsPlaying(true)).catch(() => {});
+          if (!loadedSrcRef.current) return;
+          const seq = ++playSeqRef.current;
+          attemptPlay(audio, seq);
         });
         navigator.mediaSession.setActionHandler('pause', () => {
+          playSeqRef.current += 1;
           audio.pause();
           setIsPlaying(false);
         });
@@ -247,167 +336,214 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         navigator.mediaSession.setActionHandler('seekforward', () => skip(15));
         navigator.mediaSession.setActionHandler('nexttrack', () => playNext());
         navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
-      } catch (e) {
-        console.debug('MediaSession handlers setup:', e);
+      } catch {
+        // Ignore unsupported MediaSession action errors
       }
     }
 
     return () => {
+      isClosingRef.current = true;
+      playSeqRef.current += 1;
       audio.pause();
       audio.removeEventListener('timeupdate', onTimeUpdate);
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
+      audio.removeEventListener('durationchange', onDurationChange);
       audio.removeEventListener('canplay', onCanPlay);
       audio.removeEventListener('waiting', onWaiting);
       audio.removeEventListener('playing', onPlaying);
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
+      audio.removeAttribute('src');
+      audioRef.current = null;
+      loadedSrcRef.current = '';
     };
-  }, [loadAndStartTrack, playNext, playPrev, skip]);
+  }, [attemptPlay, loadAndStartTrack, playNext, playPrev, skip]);
 
-  const playTrack = (track: ActiveTrack) => {
-    if (!audioRef.current) return;
+  const playTrack = useCallback(
+    (track: ActiveTrack) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      setAudioError(null);
+
+      if (currentTrackRef.current?.id === track.id && loadedSrcRef.current === track.audioUrl) {
+        if (audio.paused) {
+          const seq = ++playSeqRef.current;
+          setIsLoading(audio.readyState < 2);
+          attemptPlay(audio, seq);
+        } else {
+          playSeqRef.current += 1;
+          audio.pause();
+          setIsPlaying(false);
+        }
+        return;
+      }
+
+      setQueue([track]);
+      queueRef.current = [track];
+      setQueueIndex(0);
+      queueIndexRef.current = 0;
+      loadAndStartTrack(track);
+    },
+    [attemptPlay, loadAndStartTrack]
+  );
+
+  const playQueue = useCallback(
+    (tracks: ActiveTrack[], startIndex: number = 0) => {
+      const audio = audioRef.current;
+      if (!tracks || tracks.length === 0 || !audio) return;
+      const safeIdx = Math.min(Math.max(0, startIndex), tracks.length - 1);
+      const targetTrack = tracks[safeIdx];
+
+      if (
+        currentTrackRef.current?.id === targetTrack.id &&
+        loadedSrcRef.current === targetTrack.audioUrl
+      ) {
+        setQueue(tracks);
+        queueRef.current = tracks;
+        setQueueIndex(safeIdx);
+        queueIndexRef.current = safeIdx;
+        if (audio.paused) {
+          const seq = ++playSeqRef.current;
+          setAudioError(null);
+          setIsLoading(audio.readyState < 2);
+          attemptPlay(audio, seq);
+        } else {
+          playSeqRef.current += 1;
+          audio.pause();
+          setIsPlaying(false);
+        }
+        return;
+      }
+
+      setQueue(tracks);
+      queueRef.current = tracks;
+      setQueueIndex(safeIdx);
+      queueIndexRef.current = safeIdx;
+      loadAndStartTrack(targetTrack);
+    },
+    [attemptPlay, loadAndStartTrack]
+  );
+
+  const togglePlay = useCallback(() => {
     const audio = audioRef.current;
+    const track = currentTrackRef.current;
+    if (!audio || !track) return;
 
     setAudioError(null);
-
-    if (currentTrack?.id === track.id) {
-      if (audio.paused) {
-        audio.play().then(() => {
-          setIsPlaying(true);
-        }).catch(() => {
-          setAudioError('اضغط زر التشغيل للبدء (سياسة المتصفح تطلب تفاعلاً)');
-        });
-      } else {
-        audio.pause();
-        setIsPlaying(false);
-      }
+    if (!audio.paused) {
+      playSeqRef.current += 1;
+      audio.pause();
+      setIsPlaying(false);
       return;
     }
 
-    setQueue([track]);
-    queueRef.current = [track];
-    setQueueIndex(0);
-    queueIndexRef.current = 0;
-    loadAndStartTrack(track);
-  };
-
-  const playQueue = (tracks: ActiveTrack[], startIndex: number = 0) => {
-    if (!tracks || tracks.length === 0 || !audioRef.current) return;
-    const safeIdx = Math.min(Math.max(0, startIndex), tracks.length - 1);
-    const targetTrack = tracks[safeIdx];
-
-    if (currentTrack?.id === targetTrack.id) {
-      if (audioRef.current.paused) {
-        audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {
-          setAudioError('اضغط زر التشغيل للبدء (سياسة المتصفح تطلب تفاعلاً)');
-        });
-      } else {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      }
+    if (loadedSrcRef.current !== track.audioUrl || !audio.getAttribute('src')) {
+      loadAndStartTrack(track, { forceReload: true });
       return;
     }
 
-    setQueue(tracks);
-    queueRef.current = tracks;
-    setQueueIndex(safeIdx);
-    queueIndexRef.current = safeIdx;
-    loadAndStartTrack(targetTrack);
-  };
+    const seq = ++playSeqRef.current;
+    setIsLoading(audio.readyState < 2);
+    attemptPlay(audio, seq);
+  }, [attemptPlay, loadAndStartTrack]);
 
-  const togglePlay = () => {
-    if (!audioRef.current || !currentTrack) return;
-    setAudioError(null);
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      setIsLoading(true);
-      audioRef.current.play().then(() => {
-        setIsPlaying(true);
-        setIsLoading(false);
-      }).catch(() => {
-        setIsLoading(false);
-        setIsPlaying(false);
-        setAudioError('تعذر التشغيل، يرجى المحاولة مرة أخرى');
-      });
-    }
-  };
+  const retryTrack = useCallback(() => {
+    const track = currentTrackRef.current;
+    if (!audioRef.current || !track) return;
+    loadAndStartTrack(track, { forceReload: true });
+  }, [loadAndStartTrack]);
 
-  const retryTrack = () => {
-    if (!audioRef.current || !currentTrack) return;
-    setAudioError(null);
-    setIsLoading(true);
+  const pause = useCallback(() => {
     const audio = audioRef.current;
-    audio.src = currentTrack.audioUrl;
-    audio.load();
-    audio.play().then(() => {
-      setIsPlaying(true);
-      setIsLoading(false);
-    }).catch(() => {
-      setIsLoading(false);
-      setIsPlaying(false);
-      setAudioError('تعذر الاتصال بالخادم، يرجى المحاولة لاحقاً');
-    });
-  };
-
-  const pause = () => {
-    if (!audioRef.current) return;
-    audioRef.current.pause();
+    if (!audio) return;
+    playSeqRef.current += 1;
+    audio.pause();
     setIsPlaying(false);
-  };
+  }, []);
 
-  const resume = () => {
-    if (!audioRef.current || !currentTrack) return;
-    audioRef.current.play().then(() => setIsPlaying(true)).catch(console.error);
-  };
+  const resume = useCallback(() => {
+    const audio = audioRef.current;
+    const track = currentTrackRef.current;
+    if (!audio || !track) return;
+    if (loadedSrcRef.current !== track.audioUrl || !audio.getAttribute('src')) {
+      loadAndStartTrack(track, { forceReload: true });
+      return;
+    }
+    const seq = ++playSeqRef.current;
+    attemptPlay(audio, seq);
+  }, [attemptPlay, loadAndStartTrack]);
 
-  const seek = (time: number) => {
-    if (!audioRef.current) return;
-    audioRef.current.currentTime = time;
-    setCurrentTime(time);
-  };
+  const seek = useCallback((time: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(time)) return;
+    const dur = getFiniteDuration(audio, durationRef.current);
+    const clamped = dur > 0 ? Math.min(Math.max(time, 0), dur) : Math.max(time, 0);
+    audio.currentTime = clamped;
+    setCurrentTime(clamped);
+  }, []);
 
-  const setRate = (rate: number) => {
-    if (!audioRef.current) return;
-    audioRef.current.playbackRate = rate;
+  const setRate = useCallback((rate: number) => {
+    playbackRateRef.current = rate;
     setPlaybackRate(rate);
-  };
-
-  const setAudioVolume = (vol: number) => {
-    if (!audioRef.current) return;
-    const clamped = Math.max(0, Math.min(1, vol));
-    audioRef.current.volume = isMuted ? 0 : clamped;
-    setVolume(clamped);
-    if (clamped > 0 && isMuted) {
-      setIsMuted(false);
-    }
-  };
-
-  const toggleMute = () => {
-    if (!audioRef.current) return;
-    if (isMuted) {
-      audioRef.current.volume = volume;
-      setIsMuted(false);
-    } else {
-      audioRef.current.volume = 0;
-      setIsMuted(true);
-    }
-  };
-
-  const closePlayer = () => {
     if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = '';
+      audioRef.current.playbackRate = rate;
     }
+  }, []);
+
+  const setAudioVolume = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, vol));
+    volumeRef.current = clamped;
+    setVolume(clamped);
+    if (clamped > 0 && isMutedRef.current) {
+      isMutedRef.current = false;
+      setIsMuted(false);
+    }
+    if (audioRef.current) {
+      audioRef.current.volume = isMutedRef.current ? 0 : clamped;
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    if (isMutedRef.current) {
+      isMutedRef.current = false;
+      setIsMuted(false);
+      if (audioRef.current) {
+        audioRef.current.volume = volumeRef.current;
+      }
+    } else {
+      isMutedRef.current = true;
+      setIsMuted(true);
+      if (audioRef.current) {
+        audioRef.current.volume = 0;
+      }
+    }
+  }, []);
+
+  const closePlayer = useCallback(() => {
+    const audio = audioRef.current;
+    isClosingRef.current = true;
+    playSeqRef.current += 1;
+    loadedSrcRef.current = '';
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+    currentTrackRef.current = null;
+    queueRef.current = [];
+    queueIndexRef.current = 0;
+    durationRef.current = 0;
     setIsPlaying(false);
+    setIsLoading(false);
     setCurrentTrack(null);
     setQueue([]);
     setQueueIndex(0);
     setCurrentTime(0);
+    setDuration(0);
     setAudioError(null);
-  };
+  }, []);
 
   const hasNext = queue.length > 1 && queueIndex < queue.length - 1;
   const hasPrev = queue.length > 1 && queueIndex > 0;
