@@ -184,7 +184,11 @@ function MainContent() {
     if (typeof window === 'undefined') return;
     if (onAdminHost) {
       if (window.location.pathname !== '/') {
-        window.history.replaceState({ tab: 'admin', itemId: null, appNavDepth: 0 }, '', '/');
+        window.history.replaceState(
+          { tab: 'admin', itemId: null, appNavDepth: 0 },
+          '',
+          `/${window.location.search}${window.location.hash}`
+        );
       }
       return;
     }
@@ -192,7 +196,11 @@ function MainContent() {
       const parsed = parseRoute(window.location.pathname);
       const initial: AppRoute =
         parsed.tab === 'admin' && !allowAdminOnThisHost ? { tab: 'home', itemId: null } : parsed;
-      window.history.replaceState({ ...initial, appNavDepth: 0 }, '', buildPath(initial));
+      window.history.replaceState(
+        { ...initial, appNavDepth: 0 },
+        '',
+        `${buildPath(initial)}${window.location.search}${window.location.hash}`
+      );
     }
 
     const handlePopState = () => {

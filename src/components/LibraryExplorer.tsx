@@ -6,7 +6,6 @@ import { getShareableUrl, copyShareUrl } from '../utils/routing';
 import {
   BookOpen,
   Search,
-  Filter,
   Download,
   MessageCircle,
   Clock,
@@ -21,7 +20,13 @@ import {
   MapPin,
   Copy,
   CheckCircle2,
-  Truck
+  Truck,
+  ChevronDown,
+  X,
+  Tag,
+  RotateCcw,
+  LayoutGrid,
+  Table2
 } from 'lucide-react';
 
 interface LibraryExplorerProps {
@@ -97,7 +102,49 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
   const [orderSubmitted, setOrderSubmitted] = useState(false);
   const [orderCopied, setOrderCopied] = useState(false);
 
-  const PAGE_SIZE = 6;
+  const PAGE_SIZE_OPTIONS = [6, 12, 24];
+  const LIBRARY_PAGE_SIZE_KEY = 'ibn_baydoah_library_page_size';
+  const LIBRARY_DISPLAY_MODE_KEY = 'ibn_baydoah_library_display_mode';
+  const [pageSize, setPageSize] = useState<number>(() => {
+    if (typeof window === 'undefined') return 6;
+    try {
+      const saved = Number(localStorage.getItem(LIBRARY_PAGE_SIZE_KEY));
+      if (Number.isFinite(saved) && saved > 0) return saved;
+    } catch {
+      // ignore
+    }
+    return 6;
+  });
+
+  const [displayMode, setDisplayMode] = useState<'cards' | 'table'>(() => {
+    if (typeof window === 'undefined') return 'cards';
+    try {
+      const saved = localStorage.getItem(LIBRARY_DISPLAY_MODE_KEY);
+      if (saved === 'table' || saved === 'cards') return saved;
+    } catch {
+      // ignore
+    }
+    return 'cards';
+  });
+
+  const handleDisplayModeChange = (next: 'cards' | 'table') => {
+    setDisplayMode(next);
+    try {
+      localStorage.setItem(LIBRARY_DISPLAY_MODE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handlePageSizeChange = (next: number) => {
+    setPageSize(next);
+    setCurrentPage(1);
+    try {
+      localStorage.setItem(LIBRARY_PAGE_SIZE_KEY, String(next));
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -170,11 +217,29 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
     return matchesCategory && matchesStatus && matchesPricing && matchesSearch;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredBooks.length / PAGE_SIZE));
+  const hasActiveFilters =
+    selectedCategory !== 'all' ||
+    statusFilter !== 'all' ||
+    pricingFilter !== 'all' ||
+    searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setSelectedCategory('all');
+    setStatusFilter('all');
+    setPricingFilter('all');
+    setSearchQuery('');
+  };
+
+  const effectivePageSize =
+    pageSize <= 0 || pageSize >= filteredBooks.length
+      ? Math.max(filteredBooks.length, 1)
+      : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filteredBooks.length / effectivePageSize));
   const safePage = Math.min(currentPage, totalPages);
+  const startOffset = (safePage - 1) * effectivePageSize;
   const paginatedBooks = filteredBooks.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
+    startOffset,
+    startOffset + effectivePageSize
   );
 
   const sanitizedWhatsapp = (whatsappNumber || '').replace(/[^0-9]/g, '');
@@ -348,148 +413,166 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
   };
 
   return (
-    <div className="space-y-10 sm:space-y-16">
+    <div className="space-y-5 sm:space-y-7">
       {/* Explorer Header */}
-      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-xl">
-        <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 text-[#DFC7A5] text-xs font-readex">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span className="font-semibold">{t('library_header_badge')}</span>
-          </div>
-          <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#FDFBF7]">
+      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-2xl px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden shadow-sm">
+        <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
+        <div className="relative z-10 max-w-2xl space-y-1">
+          <h2 className="font-amiri font-bold text-2xl sm:text-3xl text-[#FDFBF7]">
             {t('library_header_title')}
           </h2>
-          <p className="font-naskh text-[#DFC7A5]/90 text-sm sm:text-base leading-[2.1]">
+          <p className="font-naskh text-[#DFC7A5]/90 text-xs sm:text-sm leading-relaxed">
             {t('library_header_desc')}
           </p>
         </div>
       </div>
 
       {/* Filter and Search Controls */}
-      <div className="bg-white rounded-3xl border border-[#E8DCC9] p-6 sm:p-8 shadow-xs space-y-6">
-        {/* Search Bar */}
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder={t('search_placeholder')}
-            className="w-full pl-11 pr-4 py-3.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] text-[#1E1E1E] font-readex"
-          />
-          <Search className="w-4 h-4 text-[#A58455] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
-
-        {/* Science Category Badges Filter (Al-Funun) */}
-        <div>
-          <div className="text-xs text-[#8C6D3B] font-readex font-bold mb-3 flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5" />
-            <span>{t('filter_by_science')}</span>
+      <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          {/* Search Bar */}
+          <div className="relative md:col-span-5">
+            <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder={t('search_placeholder')}
+              className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] text-[#1E1E1E] font-readex"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                aria-label={t('clear_btn')}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-          <div className="flex flex-wrap gap-2 sm:gap-2.5">
-            <button
-              onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-readex font-medium transition ${
-                selectedCategory === 'all'
-                  ? 'bg-[#0F382C] text-white shadow-xs font-bold'
-                  : 'bg-[#F4EFE6] text-[#0F382C] hover:bg-[#C5A880]/20'
-              }`}
+
+          {/* Science Category Dropdown */}
+          <div className="relative md:col-span-3">
+            <BookOpen className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={selectedCategory}
+              onChange={e => setSelectedCategory(e.target.value)}
+              aria-label={t('filter_by_science')}
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
             >
-              {t('all_categories')} ({books.length})
-            </button>
-            {categories.map(cat => {
-              const count = books.filter(b => b.category === cat).length;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-readex font-medium transition ${
-                    selectedCategory === cat
-                      ? 'bg-[#0F382C] text-white shadow-xs font-bold'
-                      : 'bg-[#F4EFE6] text-[#0F382C] hover:bg-[#C5A880]/20'
-                  }`}
-                >
-                  {translateCategory(cat)} ({count})
-                </button>
-              );
-            })}
+              <option value="all">{t('all_categories')} ({books.length})</option>
+              {categories.map(cat => {
+                const count = books.filter(b => b.category === cat).length;
+                return (
+                  <option key={cat} value={cat}>
+                    {translateCategory(cat)} ({count})
+                  </option>
+                );
+              })}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Status Dropdown */}
+          <div className="relative md:col-span-2">
+            <Layers className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value as 'all' | 'مطبوع' | 'مخطوط')}
+              aria-label={t('filter_by_status')}
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+            >
+              <option value="all">{t('all_statuses')}</option>
+              <option value="مطبوع">{t('printed')}</option>
+              <option value="مخطوط">{t('manuscript')}</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Pricing Dropdown */}
+          <div className="relative md:col-span-2">
+            <Tag className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={pricingFilter}
+              onChange={e => setPricingFilter(e.target.value as 'all' | 'free' | 'paid')}
+              aria-label={t('all_pricing')}
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+            >
+              <option value="all">{t('all_pricing')}</option>
+              <option value="free">{t('free_book')}</option>
+              <option value="paid">{t('paid_book')}</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
-        {/* Status Filter (Printed vs Manuscript) */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3.5 pt-4 border-t border-[#E8DCC9] text-xs font-readex">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
-            <span className="text-[#8C6D3B] font-bold shrink-0">{t('filter_by_status')}:</span>
-            <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] p-1.5 w-full sm:w-auto">
+        {/* Utility strip: count + reset + per-page */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex">
+          <div className="flex items-center gap-3 text-[#8C6D3B]">
+            <span className="tabular-nums">
+              {t('showing_count')} {filteredBooks.length} {t('of_total')} {books.length} {t('books_unit')}
+            </span>
+            {hasActiveFilters && (
               <button
-                onClick={() => setStatusFilter('all')}
-                className={`flex-1 sm:flex-initial text-center px-3 py-2 sm:py-1.5 rounded-lg text-xs transition whitespace-nowrap ${
-                  statusFilter === 'all'
-                    ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium"
               >
-                {t('all_statuses')}
+                <RotateCcw className="w-3 h-3" />
+                <span>{lang === 'ar' ? 'إعادة الضبط' : 'Reset'}</span>
               </button>
-              <button
-                onClick={() => setStatusFilter('مطبوع')}
-                className={`flex-1 sm:flex-initial text-center px-3 py-2 sm:py-1.5 rounded-lg text-xs transition whitespace-nowrap ${
-                  statusFilter === 'مطبوع'
-                    ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
-              >
-                {t('printed')}
-              </button>
-              <button
-                onClick={() => setStatusFilter('مخطوط')}
-                className={`flex-1 sm:flex-initial text-center px-3 py-2 sm:py-1.5 rounded-lg text-xs transition whitespace-nowrap ${
-                  statusFilter === 'مخطوط'
-                    ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
-              >
-                {t('manuscript')}
-              </button>
-            </div>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] p-1">
-              <button
-                onClick={() => setPricingFilter('all')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs transition ${
-                  pricingFilter === 'all'
-                    ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
+          <div className="flex items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5 text-[#8C6D3B]">
+              <span>{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
+              <select
+                value={pageSize}
+                onChange={e => handlePageSizeChange(Number(e.target.value))}
+                className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer"
               >
-                {t('all_pricing')}
-              </button>
-              <button
-                onClick={() => setPricingFilter('free')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs transition ${
-                  pricingFilter === 'free'
-                    ? 'bg-emerald-700 text-white font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
-              >
-                {t('free_book')}
-              </button>
-              <button
-                onClick={() => setPricingFilter('paid')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs transition ${
-                  pricingFilter === 'paid'
-                    ? 'bg-[#C5A880] text-[#0F382C] font-bold shadow-xs'
-                    : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                }`}
-              >
-                {t('paid_book')}
-              </button>
-            </div>
+                {PAGE_SIZE_OPTIONS.map(opt => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={999999}>{lang === 'ar' ? 'الكل' : 'All'}</option>
+              </select>
+            </label>
 
-            <div className="text-xs text-[#8C6D3B] font-medium">
-              {t('showing_count')} {filteredBooks.length} {t('of_total')} {books.length} {t('books_unit')}
+            <div
+              className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1]"
+              role="group"
+              aria-label={lang === 'ar' ? 'طريقة العرض' : 'Display mode'}
+            >
+              <button
+                type="button"
+                onClick={() => handleDisplayModeChange('cards')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                  displayMode === 'cards'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                }`}
+                aria-pressed={displayMode === 'cards'}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'ar' ? 'بطاقات' : 'Cards'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDisplayModeChange('table')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                  displayMode === 'table'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                }`}
+                aria-pressed={displayMode === 'table'}
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'ar' ? 'جدول' : 'Table'}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -512,20 +595,154 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
         </div>
       )}
 
-      {/* Books Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
-        {filteredBooks.length === 0 ? (
-          <div className="col-span-full bg-white rounded-3xl p-16 text-center border border-[#E8DCC9] shadow-xs">
-            <BookOpen className="w-12 h-12 text-[#C5A880] mx-auto mb-4 opacity-60" />
-            <h3 className="font-amiri font-bold text-2xl text-[#0F382C] mb-2">
-              {t('no_books_found')}
-            </h3>
-            <p className="text-xs text-[#8C6D3B] font-readex">
-              {t('no_books_found_desc')}
-            </p>
+      {/* Empty State / Table View / Books Grid */}
+      {filteredBooks.length === 0 ? (
+        <div className="bg-white rounded-2xl p-12 text-center border border-[#E8DCC9] shadow-xs">
+          <BookOpen className="w-12 h-12 text-[#C5A880] mx-auto mb-3 opacity-60" />
+          <h3 className="font-amiri font-bold text-2xl text-[#0F382C] mb-1.5">
+            {t('no_books_found')}
+          </h3>
+          <p className="text-xs text-[#8C6D3B] font-readex">
+            {t('no_books_found_desc')}
+          </p>
+        </div>
+      ) : displayMode === 'table' ? (
+        <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-readex">
+              <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B]">
+                <tr>
+                  <th className="py-3 px-3 text-center w-10">#</th>
+                  <th className="py-3 px-4 text-start">{lang === 'ar' ? 'المصنف / الكتاب' : 'Title'}</th>
+                  <th className="py-3 px-3 text-start hidden lg:table-cell">{lang === 'ar' ? 'الفن' : 'Category'}</th>
+                  <th className="py-3 px-3 text-center hidden sm:table-cell">{lang === 'ar' ? 'الحالة' : 'Status'}</th>
+                  <th className="py-3 px-3 text-center">{lang === 'ar' ? 'التسعير' : 'Price'}</th>
+                  <th className="py-3 px-3 text-center hidden md:table-cell">{t('pages')}</th>
+                  <th className="py-3 px-3 text-center hidden xl:table-cell">{t('year')}</th>
+                  <th className="py-3 px-4 text-center w-36">{lang === 'ar' ? 'إجراء' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EADFCB]">
+                {paginatedBooks.map((book, idx) => {
+                  const isPrinted = book.status === 'مطبوع';
+                  return (
+                    <tr
+                      key={book.id}
+                      onClick={() => handleOpenBook(book)}
+                      className="hover:bg-[#FDFBF7] transition cursor-pointer group"
+                    >
+                      <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B]">
+                        {startOffset + idx + 1}
+                      </td>
+                      <td className="py-3 px-4 min-w-[200px]">
+                        <div className="font-amiri font-bold text-base text-[#0F382C] group-hover:text-[#164E3D]">
+                          {book.title}
+                        </div>
+                        {book.subtitle && (
+                          <div className="text-[11px] text-[#8C6D3B] truncate max-w-md">
+                            {book.subtitle}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-[#2D332F] whitespace-nowrap hidden lg:table-cell">
+                        {translateCategory(book.category)}
+                      </td>
+                      <td className="py-3 px-3 text-center whitespace-nowrap hidden sm:table-cell">
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
+                            isPrinted
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`}
+                        >
+                          {translateStatus(book.status)}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-center whitespace-nowrap">
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded border ${
+                            book.isPaid
+                              ? 'bg-[#FAF3E3] text-[#8C5B15] border-[#C5A880]'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          }`}
+                        >
+                          {book.isPaid ? (book.price || t('paid_book')) : t('free_book')}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 text-center font-latin tabular-nums text-[#0F382C] hidden md:table-cell">
+                        {book.pages}
+                      </td>
+                      <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] hidden xl:table-cell">
+                        {book.year}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-center gap-1.5">
+                          {book.isPaid ? (
+                            <button
+                              type="button"
+                              onClick={e => handleOpenOrderModal(book, e)}
+                              className="h-8 px-2.5 rounded-lg bg-[#C5A880] hover:bg-[#DFC7A5] text-[#0F382C] text-[11px] font-bold flex items-center gap-1 transition whitespace-nowrap"
+                            >
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              <span>{lang === 'ar' ? 'طلب' : 'Order'}</span>
+                            </button>
+                          ) : book.hasPdf ? (
+                            <a
+                              href={book.downloadUrl || '#'}
+                              onClick={e => {
+                                e.stopPropagation();
+                                if (!book.downloadUrl || book.downloadUrl === '#') {
+                                  e.preventDefault();
+                                  setPdfNotice(
+                                    lang === 'ar'
+                                      ? `سيتم إتاحة النسخة الرقمية لكتاب «${book.title}» قريباً بإذن الله`
+                                      : `The digital PDF edition for "${book.title}" will be released shortly inshā'Allāh`
+                                  );
+                                }
+                              }}
+                              className="h-8 px-2.5 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-[11px] font-semibold flex items-center gap-1 transition whitespace-nowrap"
+                            >
+                              <Download className="w-3.5 h-3.5 text-[#DFC7A5]" />
+                              <span>PDF</span>
+                            </a>
+                          ) : (
+                            <a
+                              href={generateWhatsAppLink(book)}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={e => e.stopPropagation()}
+                              className="h-8 px-2.5 rounded-lg bg-[#C5A880]/20 hover:bg-[#C5A880]/40 text-[#0F382C] border border-[#C5A880]/50 text-[11px] font-semibold flex items-center gap-1 transition whitespace-nowrap"
+                              title={t('request_manuscript')}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
+                              <span>{lang === 'ar' ? 'طلب' : 'Request'}</span>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={e => handleShareBook(book, e)}
+                            className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition shrink-0"
+                            title={t('share_book')}
+                            aria-label={t('share_book')}
+                          >
+                            {copiedBookId === book.id ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Share2 className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        ) : (
-          paginatedBooks.map(book => {
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+          {paginatedBooks.map(book => {
             const isPrinted = book.status === 'مطبوع';
 
             return (
@@ -676,14 +893,14 @@ export const LibraryExplorer: React.FC<LibraryExplorerProps> = ({
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
       <Pagination
         currentPage={safePage}
         totalItems={filteredBooks.length}
-        pageSize={PAGE_SIZE}
+        pageSize={effectivePageSize}
         onPageChange={(page) => {
           setCurrentPage(page);
           window.scrollTo({ top: 0, behavior: 'smooth' });

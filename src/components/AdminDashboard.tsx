@@ -15,6 +15,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
 import { AdminCourseImport } from './AdminCourseImport';
+import { AdminPoemImport } from './AdminPoemImport';
 import {
   formatDurationSeconds,
   summarizeCourseDuration,
@@ -87,6 +88,102 @@ type AdminTab =
   | 'profile'
   | 'security';
 
+const VALID_ADMIN_TABS: readonly AdminTab[] = [
+  'books',
+  'audios',
+  'poetry',
+  'articles',
+  'schedule',
+  'questions',
+  'profile',
+  'security',
+];
+
+const ADMIN_UI_STATE_KEY = 'ibn_baydoah_admin_ui_state_v1';
+
+interface AdminUiState {
+  tab: AdminTab;
+  audioSubView: 'list' | 'import';
+  poetrySubView: 'list' | 'import';
+  pageSize: number;
+  tabPage: number;
+}
+
+function isValidAdminTab(value: string): value is AdminTab {
+  return (VALID_ADMIN_TABS as readonly string[]).includes(value);
+}
+
+function parseAdminHash(hash: string): Partial<AdminUiState> {
+  const clean = (hash || '').replace(/^#/, '').trim().toLowerCase();
+  if (!clean) return {};
+  const [rawTab, rawSub] = clean.split('/');
+  if (!rawTab || !isValidAdminTab(rawTab)) return {};
+  const out: Partial<AdminUiState> = { tab: rawTab };
+  if (rawTab === 'audios' && (rawSub === 'list' || rawSub === 'import')) {
+    out.audioSubView = rawSub;
+  }
+  if (rawTab === 'poetry' && (rawSub === 'list' || rawSub === 'import')) {
+    out.poetrySubView = rawSub;
+  }
+  return out;
+}
+
+function formatAdminHash(tab: AdminTab, audioSubView: 'list' | 'import', poetrySubView: 'list' | 'import'): string {
+  if (tab === 'audios' && audioSubView === 'import') return '#audios/import';
+  if (tab === 'poetry' && poetrySubView === 'import') return '#poetry/import';
+  return `#${tab}`;
+}
+
+function readInitialAdminUiState(): AdminUiState {
+  const fallback: AdminUiState = {
+    tab: 'books',
+    audioSubView: 'list',
+    poetrySubView: 'list',
+    pageSize: 10,
+    tabPage: 1,
+  };
+  if (typeof window === 'undefined') return fallback;
+
+  let stored: Partial<AdminUiState> = {};
+  try {
+    const raw = localStorage.getItem(ADMIN_UI_STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AdminUiState>;
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.tab === 'string' && isValidAdminTab(parsed.tab)) {
+          stored.tab = parsed.tab;
+        }
+        if (parsed.audioSubView === 'list' || parsed.audioSubView === 'import') {
+          stored.audioSubView = parsed.audioSubView;
+        }
+        if (parsed.poetrySubView === 'list' || parsed.poetrySubView === 'import') {
+          stored.poetrySubView = parsed.poetrySubView;
+        }
+        if (typeof parsed.pageSize === 'number' && PAGE_SIZE_OPTIONS.includes(parsed.pageSize)) {
+          stored.pageSize = parsed.pageSize;
+        }
+        if (typeof parsed.tabPage === 'number' && Number.isInteger(parsed.tabPage) && parsed.tabPage >= 1) {
+          stored.tabPage = parsed.tabPage;
+        }
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  const fromHash = parseAdminHash(window.location.hash);
+  const resolvedTab = fromHash.tab ?? stored.tab ?? fallback.tab;
+  const hashSwitchedTab = Boolean(fromHash.tab && stored.tab && fromHash.tab !== stored.tab);
+
+  return {
+    tab: resolvedTab,
+    audioSubView: fromHash.audioSubView ?? (fromHash.tab === 'audios' ? 'list' : stored.audioSubView) ?? fallback.audioSubView,
+    poetrySubView: fromHash.poetrySubView ?? (fromHash.tab === 'poetry' ? 'list' : stored.poetrySubView) ?? fallback.poetrySubView,
+    pageSize: stored.pageSize ?? fallback.pageSize,
+    tabPage: hashSwitchedTab ? 1 : (stored.tabPage ?? fallback.tabPage),
+  };
+}
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   profile,
   books,
@@ -126,10 +223,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isChangingPass, setIsChangingPass] = useState(false);
 
   // Active Tab + Search + Filters + Pagination + Multi-Select + Action Feedback
-  const [activeTab, setActiveTab] = useState<AdminTab>('books');
+  const initialUiState = React.useMemo(() => readInitialAdminUiState(), []);
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialUiState.tab);
   const [tabSearch, setTabSearch] = useState('');
-  const [tabPage, setTabPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [tabPage, setTabPage] = useState(initialUiState.tabPage);
+  const [pageSize, setPageSize] = useState<number>(initialUiState.pageSize);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterPricing, setFilterPricing] = useState<'all' | 'free' | 'paid'>('all');
@@ -161,7 +259,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
 
   // Audio CRUD state
-  const [audioSubView, setAudioSubView] = useState<'list' | 'import'>('list');
+  const [audioSubView, setAudioSubView] = useState<'list' | 'import'>(initialUiState.audioSubView);
   const [editingAudio, setEditingAudio] = useState<Partial<AudioCourse> | null>(null);
   const [isAudioModalOpen, setIsAudioModalOpen] = useState(false);
   const [showBulkLessonPaster, setShowBulkLessonPaster] = useState(false);
@@ -183,6 +281,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
 
   // Poem CRUD state
+  const [poetrySubView, setPoetrySubView] = useState<'list' | 'import'>(initialUiState.poetrySubView);
   const [editingPoem, setEditingPoem] = useState<Partial<Poem> | null>(null);
   const [poemRawLines, setPoemRawLines] = useState<string>('');
   const [isPoemModalOpen, setIsPoemModalOpen] = useState(false);
@@ -231,8 +330,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setScheduleForm(scheduleData);
   }, [scheduleData]);
 
-  // Reset search, filters, selection & pagination when switching tabs
+  const isFirstTabRenderRef = React.useRef(true);
+  const isFirstFilterRenderRef = React.useRef(true);
+
+  // Persist current admin location (tab, sub-view, page size, page) across refreshes
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: AdminUiState = {
+        tab: activeTab,
+        audioSubView,
+        poetrySubView,
+        pageSize,
+        tabPage,
+      };
+      localStorage.setItem(ADMIN_UI_STATE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+    const nextHash = formatAdminHash(activeTab, audioSubView, poetrySubView);
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}${nextHash}`
+      );
+    }
+  }, [activeTab, audioSubView, poetrySubView, pageSize, tabPage]);
+
+  // Reset search, filters, selection & pagination when switching tabs (skip initial mount restore)
+  useEffect(() => {
+    if (isFirstTabRenderRef.current) {
+      isFirstTabRenderRef.current = false;
+      return;
+    }
     setTabPage(1);
     setTabSearch('');
     setFilterCategory('all');
@@ -250,6 +381,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [activeTab]);
 
   useEffect(() => {
+    if (isFirstFilterRenderRef.current) {
+      isFirstFilterRenderRef.current = false;
+      return;
+    }
     setTabPage(1);
   }, [tabSearch, questionFilter, filterCategory, filterStatus, filterPricing, filterLevel, filterCoverage, filterArticleType, sortBy, pageSize]);
 
@@ -2602,6 +2737,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
                 {lang === 'ar' ? 'إدارة المنظومات والديوان الشعري' : 'Manage Poetry & Diwan'}
               </h3>
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs">
+                <button
+                  type="button"
+                  onClick={() => setPoetrySubView('list')}
+                  className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                    poetrySubView === 'list'
+                      ? 'bg-[#0F382C] text-white shadow-2xs'
+                      : 'text-[#0F382C] hover:bg-white/60'
+                  }`}
+                >
+                  {lang === 'ar' ? 'قائمة المنظومات' : 'Poems'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPoetrySubView('import')}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
+                    poetrySubView === 'import'
+                      ? 'bg-[#0F382C] text-white shadow-2xs'
+                      : 'text-[#0F382C] hover:bg-white/60'
+                  }`}
+                >
+                  <FileJson className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'استيراد JSON' : 'Bulk Import'}</span>
+                </button>
+              </div>
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-readex font-bold border ${
                   featuredPoemsCount > 0
@@ -2622,6 +2782,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </span>
               </span>
             </div>
+            {poetrySubView === 'list' && (
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
               <div className="relative flex-1 min-w-[180px] sm:w-52">
                 <input
@@ -2686,8 +2847,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>{lang === 'ar' ? 'إضافة منظومة' : 'Add Poem'}</span>
               </button>
             </div>
+            )}
           </div>
 
+          {poetrySubView === 'import' ? (
+            <AdminPoemImport
+              poems={poems}
+              authFetch={authFetch}
+              onDataRefresh={onDataRefresh}
+              showBanner={showBanner}
+            />
+          ) : (
+            <>
           {renderSelectAllBanner(paginatedPoems, filteredPoems)}
 
           <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
@@ -2806,6 +2977,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onPageSizeChange={setPageSize}
             onPageChange={setTabPage}
           />
+            </>
+          )}
         </div>
       )}
 

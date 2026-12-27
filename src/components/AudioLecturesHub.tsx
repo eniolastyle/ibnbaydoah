@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { AudioCourse, AudienceLevelId } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { AudioCourse } from '../types';
 import { useAudio, ActiveTrack } from '../context/AudioContext';
-import { formatDurationSeconds, summarizeCourseDuration } from '../utils/audioDuration';
+import {
+  formatDurationSeconds,
+  parseDurationToSeconds,
+  summarizeCourseDuration,
+} from '../utils/audioDuration';
 import { buildAudioUrl } from '../utils/audioUrl';
 import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
@@ -10,7 +14,6 @@ import {
   Headphones,
   Play,
   Pause,
-  Filter,
   Search,
   CheckCircle,
   Radio,
@@ -19,9 +22,15 @@ import {
   ChevronDown,
   ChevronUp,
   FileText,
-  ExternalLink,
   Share2,
-  Check
+  Check,
+  LayoutGrid,
+  Table2,
+  Layers,
+  BookOpen,
+  RotateCcw,
+  X,
+  History,
 } from 'lucide-react';
 
 interface AudioLecturesHubProps {
@@ -32,25 +41,82 @@ interface AudioLecturesHubProps {
   onSelectCourse?: (courseId: string | null) => void;
 }
 
-const AUDIOS_PAGE_SIZE = 5;
+type DisplayMode = 'cards' | 'table';
+
+const VIEW_MODE_KEY = 'ibnbaydoah_audio_view_mode';
+const PAGE_SIZE_KEY = 'ibnbaydoah_audio_page_size';
+const PAGE_SIZE_OPTIONS = [6, 12, 24, 48];
+
+function readStoredViewMode(): DisplayMode {
+  if (typeof window === 'undefined') return 'cards';
+  try {
+    const val = window.localStorage.getItem(VIEW_MODE_KEY);
+    return val === 'table' ? 'table' : 'cards';
+  } catch {
+    return 'cards';
+  }
+}
+
+function readStoredPageSize(): number {
+  if (typeof window === 'undefined') return 6;
+  try {
+    const raw = Number(window.localStorage.getItem(PAGE_SIZE_KEY));
+    if (PAGE_SIZE_OPTIONS.includes(raw) || raw === 999999) return raw;
+    return 6;
+  } catch {
+    return 6;
+  }
+}
 
 export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
   audios,
   audioBaseUrl,
   categories,
   initialCourseId = null,
-  onSelectCourse
+  onSelectCourse,
 }) => {
   const { lang, t, translateCategory, translateLevel, translateAudioStatus } = useLanguage();
-  const { playQueue, playTrack, togglePlay, currentTrack, isPlaying } = useAudio();
+  const {
+    playQueue,
+    playTrack,
+    togglePlay,
+    resumeLastPlayed,
+    clearLastPlayed,
+    currentTrack,
+    lastPlayed,
+    currentTime,
+    duration,
+    isPlaying,
+  } = useAudio();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [displayMode, setDisplayMode] = useState<DisplayMode>(() => readStoredViewMode());
+  const [pageSize, setPageSize] = useState<number>(() => readStoredPageSize());
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(initialCourseId);
   const [copiedCourseId, setCopiedCourseId] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const handleDisplayModeChange = (mode: DisplayMode) => {
+    setDisplayMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setCurrentPage(1);
+    try {
+      window.localStorage.setItem(PAGE_SIZE_KEY, String(size));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -61,16 +127,16 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
       setExpandedCourseId(null);
       return;
     }
-    const idxInAll = audios.findIndex(a => a.id === initialCourseId);
+    const idxInAll = audios.findIndex((a) => a.id === initialCourseId);
     if (idxInAll === -1) return;
 
-    // Ensure deep-linked course is visible by clearing active filters if needed and jumping to its page
     setSelectedCategory('all');
     setSelectedLevel('all');
     setStatusFilter('all');
     setSearchQuery('');
     setExpandedCourseId(initialCourseId);
-    const targetPage = Math.floor(idxInAll / AUDIOS_PAGE_SIZE) + 1;
+    const effective = pageSize <= 0 ? audios.length || 1 : pageSize;
+    const targetPage = Math.floor(idxInAll / effective) + 1;
     setCurrentPage(targetPage);
 
     setTimeout(() => {
@@ -79,28 +145,53 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 120);
-  }, [initialCourseId, audios]);
+  }, [initialCourseId, audios, pageSize]);
 
-  const filteredAudios = audios.filter(course => {
-    const matchesCategory =
-      selectedCategory === 'all' || course.category === selectedCategory;
-    const matchesLevel =
-      selectedLevel === 'all' || course.levelId === selectedLevel || course.level === selectedLevel;
-    const matchesStatus =
-      statusFilter === 'all' || course.status === statusFilter;
-    const matchesSearch =
-      !searchQuery.trim() ||
-      course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      course.series.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      course.description.toLowerCase().includes(searchQuery.toLowerCase());
-
-    return matchesCategory && matchesLevel && matchesStatus && matchesSearch;
-  });
-
-  const paginatedAudios = filteredAudios.slice(
-    (currentPage - 1) * AUDIOS_PAGE_SIZE,
-    currentPage * AUDIOS_PAGE_SIZE
+  const totalLessonsCount = useMemo(
+    () => audios.reduce((sum, a) => sum + (a.lessons?.length || 0), 0),
+    [audios]
   );
+
+  const filteredAudios = useMemo(
+    () =>
+      audios.filter((course) => {
+        const matchesCategory =
+          selectedCategory === 'all' || course.category === selectedCategory;
+        const matchesLevel =
+          selectedLevel === 'all' ||
+          course.levelId === selectedLevel ||
+          course.level === selectedLevel;
+        const matchesStatus = statusFilter === 'all' || course.status === statusFilter;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          course.title.toLowerCase().includes(q) ||
+          course.series.toLowerCase().includes(q) ||
+          course.description.toLowerCase().includes(q);
+        return matchesCategory && matchesLevel && matchesStatus && matchesSearch;
+      }),
+    [audios, selectedCategory, selectedLevel, statusFilter, searchQuery]
+  );
+
+  const effectivePageSize = pageSize <= 0 || pageSize >= filteredAudios.length ? Math.max(filteredAudios.length, 1) : pageSize;
+  const paginatedAudios = filteredAudios.slice(
+    (currentPage - 1) * effectivePageSize,
+    currentPage * effectivePageSize
+  );
+  const startIndexOffset = (currentPage - 1) * effectivePageSize;
+
+  const hasActiveFilters =
+    selectedCategory !== 'all' ||
+    selectedLevel !== 'all' ||
+    statusFilter !== 'all' ||
+    searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setSelectedCategory('all');
+    setSelectedLevel('all');
+    setStatusFilter('all');
+    setSearchQuery('');
+  };
 
   const getLessonDisplayDuration = (lesson: { duration?: string; durationSeconds?: number }) => {
     if (typeof lesson.durationSeconds === 'number' && lesson.durationSeconds > 0) {
@@ -111,7 +202,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
   const buildCourseTracks = (course: AudioCourse): ActiveTrack[] => {
     const lessons = course.lessons || [];
-    return lessons.map(lesson => ({
+    return lessons.map((lesson) => ({
       id: lesson.id,
       title: lesson.title,
       series: course.title,
@@ -129,7 +220,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     const isCourseLoaded =
       currentTrack?.courseId === course.id ||
       currentTrack?.id === course.id ||
-      lessons.some(l => l.id === currentTrack?.id);
+      lessons.some((l) => l.id === currentTrack?.id);
 
     if (isCourseLoaded) {
       togglePlay();
@@ -155,23 +246,6 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     }
   };
 
-  const getLevelBadgeClass = (levelId: AudienceLevelId | string) => {
-    switch (levelId) {
-      case 'beginner':
-      case 'مبتدئ':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
-      case 'intermediate':
-      case 'متوسط':
-        return 'bg-amber-100 text-amber-800 border-amber-300';
-      case 'advanced':
-      case 'متقدم / مفصل':
-      case 'متقدم':
-        return 'bg-purple-100 text-purple-800 border-purple-300';
-      default:
-        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
-    }
-  };
-
   const toggleCourseExpand = (id: string) => {
     const next = expandedCourseId === id ? null : id;
     setExpandedCourseId(next);
@@ -183,140 +257,632 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     const ok = await copyShareUrl(url);
     if (ok) {
       setCopiedCourseId(course.id);
-      setTimeout(() => setCopiedCourseId(prev => (prev === course.id ? null : prev)), 2200);
+      setTimeout(() => setCopiedCourseId((prev) => (prev === course.id ? null : prev)), 2200);
     }
   };
 
-  return (
-    <div className="space-y-10 sm:space-y-16">
-      {/* Hub Hero Banner */}
-      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-xl">
-        <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 text-[#DFC7A5] text-xs font-readex">
-            <Headphones className="w-3.5 h-3.5" />
-            <span className="font-semibold">{t('audios_header_badge')}</span>
-          </div>
-          <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#FDFBF7]">
-            {t('audios_header_title')}
-          </h2>
-          <p className="font-naskh text-[#DFC7A5]/90 text-sm sm:text-base leading-[2.1]">
-            {t('audios_header_desc')}
-          </p>
-        </div>
-      </div>
+  const getLevelTextClass = (levelId: string) => {
+    switch (levelId) {
+      case 'beginner':
+      case 'مبتدئ':
+        return 'text-emerald-800';
+      case 'intermediate':
+      case 'متوسط':
+        return 'text-amber-800';
+      case 'advanced':
+      case 'متقدم / مفصل':
+      case 'متقدم':
+        return 'text-purple-800';
+      default:
+        return 'text-[#0F382C]';
+    }
+  };
 
-      {/* Filter and Search Box */}
-      <div className="bg-white rounded-3xl border border-[#E8DCC9] p-6 sm:p-8 shadow-xs space-y-6">
-        {/* Search */}
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder={t('search_placeholder')}
-            className="w-full pl-11 pr-4 py-3.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] text-[#1E1E1E] font-readex"
-          />
-          <Search className="w-4 h-4 text-[#A58455] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
+  // Resolve matching course for the last-played track so "Continue" loads the full playlist queue
+  const lastPlayedCourse = useMemo(() => {
+    if (!lastPlayed) return null;
+    return (
+      audios.find(
+        (c) =>
+          c.id === lastPlayed.track.courseId ||
+          c.id === lastPlayed.track.id ||
+          (c.lessons || []).some((l) => l.id === lastPlayed.track.id)
+      ) || null
+    );
+  }, [lastPlayed, audios]);
 
-        {/* Level Filters (Crucial Audience Badges) */}
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
-          <span className="text-xs text-[#8C6D3B] font-readex font-bold flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5" />
-            <span>{t('level_filter')}</span>
+  const isLastPlayedActive = Boolean(
+    lastPlayed && currentTrack && currentTrack.id === lastPlayed.track.id
+  );
+  const displayLastPosition = isLastPlayedActive
+    ? currentTime
+    : lastPlayed?.position || 0;
+  const displayLastDuration = isLastPlayedActive
+    ? duration || lastPlayed?.duration || parseDurationToSeconds(lastPlayed?.track.duration)
+    : lastPlayed?.duration || parseDurationToSeconds(lastPlayed?.track.duration);
+  const lastPlayedProgressPct =
+    displayLastDuration > 0
+      ? Math.min(100, Math.max(0, (displayLastPosition / displayLastDuration) * 100))
+      : 0;
+
+  const handleResumeLastPlayed = () => {
+    if (!lastPlayed) return;
+    if (lastPlayedCourse && (lastPlayedCourse.lessons?.length || 0) > 0) {
+      resumeLastPlayed(buildCourseTracks(lastPlayedCourse));
+    } else {
+      resumeLastPlayed();
+    }
+  };
+
+  const handleJumpToLastCourse = () => {
+    if (!lastPlayedCourse) return;
+    const idx = audios.findIndex((a) => a.id === lastPlayedCourse.id);
+    if (idx === -1) return;
+    resetFilters();
+    setExpandedCourseId(lastPlayedCourse.id);
+    onSelectCourse?.(lastPlayedCourse.id);
+    const targetPage = Math.floor(idx / effectivePageSize) + 1;
+    setCurrentPage(targetPage);
+    setTimeout(() => {
+      document
+        .getElementById(`audio-course-${lastPlayedCourse.id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  };
+
+  const renderLessonPlaylist = (course: AudioCourse, courseTracks: ActiveTrack[]) => {
+    const lessons = course.lessons || [];
+    if (lessons.length === 0) return null;
+
+    return (
+      <div className="bg-[#FDFBF7] border-t border-[#E8DCC9] p-4 sm:p-5 space-y-1.5">
+        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2">
+          <span className="font-semibold flex items-center gap-1.5">
+            <ListMusic className="w-3.5 h-3.5" />
+            <span>
+              {t('lessons_playlist')} ({lessons.length})
+            </span>
           </span>
-          <button
-            onClick={() => setSelectedLevel('all')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-readex font-medium transition ${
-              selectedLevel === 'all'
-                ? 'bg-[#0F382C] text-white shadow-xs font-bold'
-                : 'bg-[#F4EFE6] text-[#0F382C] hover:bg-[#C5A880]/20'
-            }`}
-          >
-            {t('all_levels')}
-          </button>
-          <button
-            onClick={() => setSelectedLevel('beginner')}
-            className={`px-3 py-1 rounded-lg text-xs font-readex font-medium border transition ${
-              selectedLevel === 'beginner'
-                ? 'bg-emerald-800 text-white border-emerald-800 font-bold'
-                : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-            }`}
-          >
-            {t('beginner')}
-          </button>
-          <button
-            onClick={() => setSelectedLevel('intermediate')}
-            className={`px-3 py-1 rounded-lg text-xs font-readex font-medium border transition ${
-              selectedLevel === 'intermediate'
-                ? 'bg-amber-800 text-white border-amber-800 font-bold'
-                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-            }`}
-          >
-            {t('intermediate')}
-          </button>
-          <button
-            onClick={() => setSelectedLevel('advanced')}
-            className={`px-3 py-1 rounded-lg text-xs font-readex font-medium border transition ${
-              selectedLevel === 'advanced'
-                ? 'bg-purple-800 text-white border-purple-800 font-bold'
-                : 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
-            }`}
-          >
-            {t('advanced')}
-          </button>
         </div>
 
-        {/* Categories Bar */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#C5A880]/20 text-xs font-readex">
-          <span className="text-[#A58455] font-medium">{t('science_filter')}</span>
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className={`px-2.5 py-1 rounded-lg text-xs transition ${
-              selectedCategory === 'all'
-                ? 'bg-[#0F382C] text-white font-bold'
-                : 'bg-[#FDFBF7] text-[#1E1E1E] hover:bg-[#F4EFE6]'
-            }`}
-          >
-            {t('all_categories')}
-          </button>
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-2.5 py-1 rounded-lg text-xs transition ${
-                selectedCategory === cat
-                  ? 'bg-[#0F382C] text-white font-bold'
-                  : 'bg-[#FDFBF7] text-[#1E1E1E] hover:bg-[#F4EFE6]'
-              }`}
-            >
-              {translateCategory(cat)}
-            </button>
-          ))}
+        <div className="divide-y divide-[#EADFCB]/80 rounded-xl border border-[#E8DCC9] bg-white overflow-hidden">
+          {lessons.map((lesson, idx) => {
+            const isThisLessonLoaded = currentTrack?.id === lesson.id;
+            const isThisLessonPlaying = isThisLessonLoaded && isPlaying;
+            const isSavedHere =
+              lastPlayed?.track.id === lesson.id && (lastPlayed?.position || 0) > 2;
+            const durText = getLessonDisplayDuration(lesson);
+
+            return (
+              <div
+                key={lesson.id}
+                className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-readex transition ${
+                  isThisLessonLoaded ? 'bg-[#F4EFE6]/90' : 'hover:bg-[#FDFBF7]'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-6 h-6 rounded-lg font-latin tabular-nums font-bold flex items-center justify-center text-[11px] shrink-0 ${
+                      isThisLessonLoaded
+                        ? 'bg-[#0F382C] text-[#DFC7A5]'
+                        : 'bg-[#F4EFE6] text-[#0F382C]'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-medium text-[#1E1E1E] block truncate sm:whitespace-normal">
+                      {lesson.title}
+                    </span>
+                    {isSavedHere && !isThisLessonPlaying && (
+                      <span className="text-[11px] text-[#8C6D3B] font-latin tabular-nums">
+                        {lang === 'ar' ? 'آخر موضع: ' : 'Saved at '}
+                        {formatDurationSeconds(lastPlayed!.position)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  {durText && (
+                    <span dir="ltr" className="text-[#8C6D3B] font-latin tabular-nums">
+                      {durText}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSavedHere && !isThisLessonLoaded) {
+                        resumeLastPlayed(courseTracks);
+                      } else {
+                        playQueue(courseTracks, idx);
+                      }
+                    }}
+                    className="w-8 h-8 rounded-lg bg-[#0F382C] text-[#FDFBF7] hover:bg-[#164E3D] transition flex items-center justify-center"
+                    title={isSavedHere ? (lang === 'ar' ? 'متابعة من آخر موضع' : 'Resume lesson') : t('play_this_lesson')}
+                  >
+                    {isThisLessonPlaying ? (
+                      <Pause className="w-3.5 h-3.5 fill-current" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
+    );
+  };
 
-      {/* Courses List */}
-      <div className="space-y-4">
-        {filteredAudios.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-[#C5A880]/30">
-            <Headphones className="w-12 h-12 text-[#C5A880] mx-auto mb-3 opacity-60" />
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C] mb-1">
-              {t('no_audios_found')}
-            </h3>
-            <p className="text-xs text-[#A58455] font-readex">
-              {t('no_audios_found_desc')}
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      {/* Compact Header Card */}
+      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-2xl px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden shadow-sm">
+        <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <h2 className="font-amiri font-bold text-2xl sm:text-3xl text-[#FDFBF7] text-balance">
+              {t('audios_header_title')}
+            </h2>
+            <p className="font-naskh text-[#DFC7A5]/90 text-xs sm:text-sm leading-relaxed">
+              {t('audios_header_desc')}
             </p>
           </div>
-        ) : (
-          paginatedAudios.map(course => {
+          <div className="flex items-center gap-2 text-xs font-readex text-[#DFC7A5] shrink-0 whitespace-nowrap tabular-nums">
+            <Headphones className="w-3.5 h-3.5" />
+            <span>
+              {audios.length} {lang === 'ar' ? 'دورة' : 'courses'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {totalLessonsCount} {lang === 'ar' ? 'درساً' : 'lessons'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Continue Listening (Last Played) Card */}
+      {lastPlayed && (
+        <div className="bg-white rounded-2xl border border-[#E0D4C1] px-4 py-4 sm:px-6 sm:py-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={handleResumeLastPlayed}
+                className="w-11 h-11 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center shrink-0 transition"
+                aria-label={isLastPlayedActive && isPlaying ? t('pause_audio') : (lang === 'ar' ? 'متابعة الاستماع' : 'Continue listening')}
+              >
+                {isLastPlayedActive && isPlaying ? (
+                  <Pause className="w-4.5 h-4.5 fill-current" />
+                ) : (
+                  <Play className="w-4.5 h-4.5 fill-current" />
+                )}
+              </button>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-readex text-[#8C6D3B] font-medium">
+                  <History className="w-3.5 h-3.5 shrink-0" />
+                  <span>{lang === 'ar' ? 'متابعة الاستماع' : 'Continue listening'}</span>
+                  {lastPlayed.track.series && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">{lastPlayed.track.series}</span>
+                    </>
+                  )}
+                </div>
+                <div className="font-amiri font-bold text-lg text-[#0F382C] truncate">
+                  {lastPlayed.track.title}
+                </div>
+
+                {/* Progress bar + saved time */}
+                <div className="flex items-center gap-3 pt-0.5" dir="ltr">
+                  <div className="flex-1 h-1.5 bg-[#F4EFE6] rounded-full overflow-hidden max-w-md">
+                    <div
+                      className="h-full bg-[#0F382C] rounded-full transition-transform origin-left"
+                      style={{
+                        transform: `scaleX(${lastPlayedProgressPct / 100})`,
+                      }}
+                    />
+                  </div>
+                  <span
+                    dir="ltr"
+                    className="text-[11px] font-latin tabular-nums text-[#8C6D3B] shrink-0"
+                  >
+                    {formatDurationSeconds(displayLastPosition) || '00:00'}
+                    {displayLastDuration > 0
+                      ? ` / ${formatDurationSeconds(displayLastDuration)}`
+                      : ''}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <button
+                type="button"
+                onClick={handleResumeLastPlayed}
+                className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap"
+              >
+                {isLastPlayedActive && isPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 fill-current text-[#DFC7A5]" />
+                    <span>{t('pause_audio')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current text-[#DFC7A5]" />
+                    <span>{lang === 'ar' ? 'استكمال' : 'Resume'}</span>
+                  </>
+                )}
+              </button>
+              {lastPlayedCourse && (
+                <button
+                  type="button"
+                  onClick={handleJumpToLastCourse}
+                  className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#FAF6EE] font-readex text-xs font-medium transition whitespace-nowrap"
+                >
+                  {lang === 'ar' ? 'عرض السلسلة' : 'Open course'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={clearLastPlayed}
+                className="p-2 rounded-xl text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#FAF6EE] transition"
+                title={lang === 'ar' ? 'إخفاء' : 'Dismiss'}
+                aria-label={lang === 'ar' ? 'إخفاء آخر استماع' : 'Dismiss last played'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clean Compact Search, Dropdown Filters & Display Options Toolbar */}
+      <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          {/* Search input */}
+          <div className="relative md:col-span-5">
+            <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={lang === 'ar' ? 'ابحث في الشروح والسلاسل...' : 'Search courses or series...'}
+              className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] text-[#1E1E1E] font-readex"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                aria-label={t('clear_btn')}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Level dropdown */}
+          <div className="relative md:col-span-2">
+            <Layers className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value)}
+              aria-label={t('level_filter')}
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+            >
+              <option value="all">{t('all_levels')}</option>
+              <option value="beginner">{t('beginner')}</option>
+              <option value="intermediate">{t('intermediate')}</option>
+              <option value="advanced">{t('advanced')}</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Category dropdown */}
+          <div className="relative md:col-span-3">
+            <BookOpen className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              aria-label={t('science_filter')}
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+            >
+              <option value="all">{t('all_categories')}</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {translateCategory(cat)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+
+          {/* Status dropdown */}
+          <div className="relative md:col-span-2">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label={t('filter_by_status')}
+              className="w-full px-3 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+            >
+              <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
+              <option value="مكتمل">{translateAudioStatus('مكتمل')}</option>
+              <option value="درس مستمر">{translateAudioStatus('درس مستمر')}</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+        </div>
+
+        {/* Bottom utility strip: result count + reset + per-page + view mode switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex">
+          <div className="flex items-center gap-3 text-[#8C6D3B]">
+            <span className="tabular-nums">
+              {lang === 'ar'
+                ? `${filteredAudios.length} من ${audios.length} دورة`
+                : `${filteredAudios.length} of ${audios.length} courses`}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>{lang === 'ar' ? 'إعادة الضبط' : 'Reset'}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {/* Items per page */}
+            <label className="inline-flex items-center gap-1.5 text-[#8C6D3B]">
+              <span>{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
+              <select
+                value={pageSize}
+                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer"
+              >
+                {PAGE_SIZE_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={999999}>{lang === 'ar' ? 'الكل' : 'All'}</option>
+              </select>
+            </label>
+
+            {/* View mode toggle: Cards / Table */}
+            <div
+              className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1]"
+              role="group"
+              aria-label={lang === 'ar' ? 'طريقة العرض' : 'Display mode'}
+            >
+              <button
+                type="button"
+                onClick={() => handleDisplayModeChange('cards')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                  displayMode === 'cards'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                }`}
+                aria-pressed={displayMode === 'cards'}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'ar' ? 'بطاقات' : 'Cards'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDisplayModeChange('table')}
+                className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                  displayMode === 'table'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                }`}
+                aria-pressed={displayMode === 'table'}
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'ar' ? 'جدول' : 'Table'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Courses Display */}
+      {filteredAudios.length === 0 ? (
+        <div className="bg-white rounded-2xl p-10 text-center border border-[#E8DCC9]">
+          <Headphones className="w-10 h-10 text-[#C5A880] mx-auto mb-2.5 opacity-60" />
+          <h3 className="font-amiri font-bold text-xl text-[#0F382C] mb-1">
+            {t('no_audios_found')}
+          </h3>
+          <p className="text-xs text-[#8C6D3B] font-readex mb-3">{t('no_audios_found_desc')}</p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-semibold hover:bg-[#164E3D] transition"
+            >
+              {lang === 'ar' ? 'عرض كافة الدورات' : 'Show all courses'}
+            </button>
+          )}
+        </div>
+      ) : displayMode === 'table' ? (
+        /* ================= TABLE VIEW ================= */
+        <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs font-readex">
+              <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B]">
+                <tr>
+                  <th className="py-3 px-3 text-center w-10">#</th>
+                  <th className="py-3 px-4 text-start">{lang === 'ar' ? 'الدورة / السلسلة' : 'Course / Series'}</th>
+                  <th className="py-3 px-3 text-start hidden sm:table-cell">{lang === 'ar' ? 'المستوى' : 'Level'}</th>
+                  <th className="py-3 px-3 text-start hidden lg:table-cell">{lang === 'ar' ? 'الفن' : 'Science'}</th>
+                  <th className="py-3 px-3 text-center">{lang === 'ar' ? 'الدروس' : 'Lessons'}</th>
+                  <th className="py-3 px-3 text-center hidden md:table-cell">{lang === 'ar' ? 'المدة' : 'Duration'}</th>
+                  <th className="py-3 px-3 text-start hidden xl:table-cell">{lang === 'ar' ? 'الحالة' : 'Status'}</th>
+                  <th className="py-3 px-4 text-center w-44">{lang === 'ar' ? 'تشغيل' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EADFCB]">
+                {paginatedAudios.map((course, idx) => {
+                  const lessons = course.lessons || [];
+                  const actualCount = lessons.length;
+                  const totalDuration = summarizeCourseDuration(lessons);
+                  const isThisCourseLoaded =
+                    currentTrack?.courseId === course.id ||
+                    currentTrack?.id === course.id ||
+                    lessons.some((l) => l.id === currentTrack?.id);
+                  const isExpanded = expandedCourseId === course.id;
+                  const courseTracks = buildCourseTracks(course);
+
+                  return (
+                    <React.Fragment key={course.id}>
+                      <tr
+                        id={`audio-course-${course.id}`}
+                        className={`transition ${
+                          isThisCourseLoaded
+                            ? 'bg-[#F4EFE6]/60'
+                            : initialCourseId === course.id
+                            ? 'bg-[#FAF6EE]'
+                            : 'hover:bg-[#FDFBF7]'
+                        }`}
+                      >
+                        <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B]">
+                          {startIndexOffset + idx + 1}
+                        </td>
+                        <td className="py-3 px-4 min-w-[200px]">
+                          <div className="font-amiri font-bold text-base text-[#0F382C] leading-snug">
+                            {course.title}
+                          </div>
+                          <div className="text-[11px] text-[#8C6D3B] truncate max-w-sm">
+                            {course.series}
+                            <span className="sm:hidden">
+                              {' '}· {translateLevel(course.level)}
+                            </span>
+                          </div>
+                        </td>
+                        <td className={`py-3 px-3 font-medium whitespace-nowrap hidden sm:table-cell ${getLevelTextClass(course.levelId || course.level)}`}>
+                          {translateLevel(course.level)}
+                        </td>
+                        <td className="py-3 px-3 text-[#2D332F] whitespace-nowrap hidden lg:table-cell">
+                          {translateCategory(course.category)}
+                        </td>
+                        <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C]">
+                          {actualCount}
+                          {course.expectedLessons && actualCount < course.expectedLessons ? (
+                            <span className="text-[#8C6D3B] font-normal">/{course.expectedLessons}</span>
+                          ) : null}
+                        </td>
+                        <td
+                          dir="ltr"
+                          className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] whitespace-nowrap hidden md:table-cell"
+                        >
+                          {totalDuration || '—'}
+                        </td>
+                        <td className="py-3 px-3 whitespace-nowrap hidden xl:table-cell">
+                          <span className="inline-flex items-center gap-1 text-[#2D332F]">
+                            {course.status === 'مكتمل' ? (
+                              <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
+                            ) : (
+                              <Radio className="w-3.5 h-3.5 text-amber-700" />
+                            )}
+                            <span>{translateAudioStatus(course.status)}</span>
+                          </span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex items-center justify-center gap-1.5">
+                            {actualCount > 0 || course.audioUrl ? (
+                              <button
+                                type="button"
+                                onClick={() => handlePlayCourse(course)}
+                                className="w-8 h-8 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center transition"
+                                title={isThisCourseLoaded && isPlaying ? t('pause_audio') : t('play_audio')}
+                              >
+                                {isThisCourseLoaded && isPlaying ? (
+                                  <Pause className="w-3.5 h-3.5 fill-current" />
+                                ) : (
+                                  <Play className="w-3.5 h-3.5 fill-current" />
+                                )}
+                              </button>
+                            ) : null}
+
+                            {actualCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => toggleCourseExpand(course.id)}
+                                className={`h-8 px-2.5 rounded-lg border text-[11px] font-medium flex items-center gap-1 transition whitespace-nowrap ${
+                                  isExpanded
+                                    ? 'bg-[#0F382C] text-white border-[#0F382C]'
+                                    : 'border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6]'
+                                }`}
+                                title={isExpanded ? t('hide_lessons') : t('view_lessons')}
+                              >
+                                <ListMusic className="w-3.5 h-3.5" />
+                                {isExpanded ? (
+                                  <ChevronUp className="w-3 h-3" />
+                                ) : (
+                                  <ChevronDown className="w-3 h-3" />
+                                )}
+                              </button>
+                            )}
+
+                            {course.matnPdfUrl && (
+                              <a
+                                href={course.matnPdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-8 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center justify-center transition"
+                                title={lang === 'ar' ? 'المتن PDF' : 'Matn PDF'}
+                              >
+                                <FileText className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => handleShareCourse(course)}
+                              className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                              title={t('share_course')}
+                            >
+                              {copiedCourseId === course.id ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Share2 className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      {isExpanded && actualCount > 0 && (
+                        <tr>
+                          <td colSpan={8} className="p-0">
+                            {renderLessonPlaylist(course, courseTracks)}
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        /* ================= COMPACT CARDS VIEW ================= */
+        <div className="space-y-3.5">
+          {paginatedAudios.map((course) => {
             const lessons = course.lessons || [];
             const actualLessonCount = lessons.length;
+            const totalDuration = summarizeCourseDuration(lessons);
             const isThisCoursePlaying =
               currentTrack?.courseId === course.id ||
               currentTrack?.id === course.id ||
-              lessons.some(l => l.id === currentTrack?.id);
+              lessons.some((l) => l.id === currentTrack?.id);
             const isExpanded = expandedCourseId === course.id;
             const courseTracks = buildCourseTracks(course);
 
@@ -324,136 +890,106 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <div
                 id={`audio-course-${course.id}`}
                 key={course.id}
-                className={`bg-white rounded-3xl border shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition-all duration-300 overflow-hidden ${
-                  initialCourseId === course.id ? 'border-[#0F382C] ring-2 ring-[#C5A880]/60' : 'border-[#E8DCC9]'
+                className={`bg-white rounded-2xl border shadow-xs hover:border-[#0F382C]/40 transition overflow-hidden ${
+                  initialCourseId === course.id || isThisCoursePlaying
+                    ? 'border-[#0F382C]/60'
+                    : 'border-[#E8DCC9]'
                 }`}
               >
-                {/* Course Header */}
-                <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  {/* Info Column */}
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                      {/* Level Badge */}
-                      <span
-                        className={`text-xs px-3 py-1 rounded-full border font-readex font-semibold ${getLevelBadgeClass(
-                          course.levelId || course.level
-                        )}`}
-                      >
+                <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    {/* Unboxed quiet metadata line */}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-readex">
+                      <span className={`font-semibold ${getLevelTextClass(course.levelId || course.level)}`}>
                         {translateLevel(course.level)}
                       </span>
-
-                      {/* Category Badge */}
-                      <span className="text-xs px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] border border-[#E0D4C1] font-readex font-medium">
-                        {translateCategory(course.category)}
-                      </span>
-
-                      {/* Status Badge */}
-                      <span
-                        className={`text-xs px-2.5 py-1 rounded-lg font-readex flex items-center gap-1.5 font-semibold ${
-                          course.status === 'مكتمل'
-                            ? 'text-emerald-700 bg-emerald-50'
-                            : 'text-amber-700 bg-amber-50'
-                        }`}
-                      >
+                      <span aria-hidden="true" className="text-[#C5A880]">·</span>
+                      <span className="text-[#0F382C]">{translateCategory(course.category)}</span>
+                      <span aria-hidden="true" className="text-[#C5A880]">·</span>
+                      <span className="inline-flex items-center gap-1 text-[#8C6D3B]">
                         {course.status === 'مكتمل' ? (
-                          <CheckCircle className="w-3.5 h-3.5" />
+                          <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
                         ) : (
-                          <Radio className="w-3.5 h-3.5 animate-pulse" />
+                          <Radio className="w-3.5 h-3.5 text-amber-700" />
                         )}
                         <span>{translateAudioStatus(course.status)}</span>
                       </span>
                     </div>
 
-                    <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] mb-1.5">
+                    <h3 className="font-amiri font-bold text-xl sm:text-2xl text-[#0F382C]">
                       {course.title}
                     </h3>
-                    <p className="text-xs sm:text-sm font-readex text-[#8C6D3B] font-semibold mb-3">
-                      {course.series}
-                    </p>
-                    <p className="font-naskh text-sm sm:text-base text-[#2D332F] leading-[2.1] max-w-3xl">
-                      {course.description}
-                    </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-readex text-[#1E1E1E]/60 mt-3">
-                      <div className="flex items-center gap-1 font-semibold text-[#0F382C]">
-                        <ListMusic className="w-3.5 h-3.5 text-[#A58455]" />
-                        <span>{actualLessonCount} {t('recorded_lessons')}</span>
-                      </div>
-                      {course.expectedLessons && actualLessonCount < course.expectedLessons && (
-                        <div className="px-2.5 py-0.5 rounded-md bg-[#FAF6EE] border border-[#E8DCC9] text-[#8C6D3B] font-medium">
-                          {lang === 'ar'
-                            ? `إجمالي المنهج: ${course.expectedLessons} مجلساً`
-                            : `Syllabus: ${course.expectedLessons} sittings`}
-                        </div>
-                      )}
-                      {(() => {
-                        const totalDuration = summarizeCourseDuration(lessons);
-                        if (!totalDuration) return null;
-                        return (
-                          <div className="flex items-center gap-1" dir="ltr">
-                            <Clock className="w-3.5 h-3.5 text-[#A58455]" />
-                            <span className="font-latin tabular-nums">{totalDuration}</span>
-                          </div>
-                        );
-                      })()}
-                    </div>
-
-                    {course.matnTitle && (
-                      <div className="flex items-center gap-1.5 text-xs font-naskh text-[#8C6D3B] mt-2">
-                        <FileText className="w-3.5 h-3.5 shrink-0" />
-                        <span>{lang === 'ar' ? 'المتن المقرر:' : 'Text:'} {course.matnTitle}</span>
-                      </div>
+                    {course.description && (
+                      <p className="font-naskh text-xs sm:text-sm text-[#4A504C] leading-relaxed line-clamp-2 max-w-3xl">
+                        {course.description}
+                      </p>
                     )}
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-readex text-[#8C6D3B] pt-1">
+                      <span className="text-[#0F382C] font-medium tabular-nums">
+                        {actualLessonCount} {t('recorded_lessons')}
+                        {course.expectedLessons && actualLessonCount < course.expectedLessons
+                          ? ` / ${course.expectedLessons}`
+                          : ''}
+                      </span>
+                      {totalDuration && (
+                        <>
+                          <span aria-hidden="true" className="text-[#C5A880]">·</span>
+                          <span className="inline-flex items-center gap-1" dir="ltr">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span className="font-latin tabular-nums">{totalDuration}</span>
+                          </span>
+                        </>
+                      )}
+                      {course.matnTitle && (
+                        <>
+                          <span aria-hidden="true" className="text-[#C5A880]">·</span>
+                          <span className="inline-flex items-center gap-1">
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>{course.matnTitle}</span>
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Actions Column */}
-                  <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-center">
-                    {/* Play All Lectures in Course Queue */}
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
                     {actualLessonCount > 0 || course.audioUrl ? (
                       <button
+                        type="button"
                         onClick={() => handlePlayCourse(course)}
-                        className="px-4 py-2.5 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-bold flex items-center gap-2 shadow-md transition"
+                        className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap"
                       >
                         {isThisCoursePlaying && isPlaying ? (
                           <>
-                            <Pause className="w-4 h-4 fill-current text-[#DFC7A5]" />
+                            <Pause className="w-3.5 h-3.5 fill-current text-[#DFC7A5]" />
                             <span>{t('pause_audio')}</span>
                           </>
                         ) : (
                           <>
-                            <Play className="w-4 h-4 fill-current text-[#DFC7A5]" />
+                            <Play className="w-3.5 h-3.5 fill-current text-[#DFC7A5]" />
                             <span>{t('play_audio')}</span>
                           </>
                         )}
                       </button>
                     ) : (
-                      <span className="px-3.5 py-2 rounded-xl bg-[#FAF6EE] border border-[#E0D4C1] text-[#8C6D3B] font-readex text-xs font-semibold">
-                        {lang === 'ar' ? 'قريباً على الأرشيف الصوتي' : 'Pending Audio Upload'}
+                      <span className="text-xs font-readex text-[#8C6D3B] px-2">
+                        {lang === 'ar' ? 'قريباً' : 'Coming soon'}
                       </span>
                     )}
 
-                    {/* Matn PDF link when set */}
-                    {course.matnPdfUrl && (
-                      <a
-                        href={course.matnPdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-readex text-xs font-bold flex items-center gap-1.5 transition"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>{lang === 'ar' ? 'المتن PDF' : 'Matn PDF'}</span>
-                      </a>
-                    )}
-
-                    {/* Expand Playlist Button */}
                     {lessons.length > 0 && (
                       <button
+                        type="button"
                         onClick={() => toggleCourseExpand(course.id)}
-                        className="p-2.5 rounded-xl border border-[#C5A880]/40 text-[#0F382C] hover:bg-[#F4EFE6] transition text-xs font-readex flex items-center gap-1 font-semibold"
-                        title={lang === 'ar' ? 'عرض قائمة الأشرطة والدروس' : 'View recorded lesson playlist'}
+                        className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] transition text-xs font-readex flex items-center gap-1.5 font-medium whitespace-nowrap"
                       >
-                        <ListMusic className="w-4 h-4 text-[#A58455]" />
-                        <span>{isExpanded ? t('hide_lessons') : `${t('view_lessons')} (${actualLessonCount})`}</span>
+                        <ListMusic className="w-3.5 h-3.5 text-[#8C6D3B]" />
+                        <span>
+                          {isExpanded ? t('hide_lessons') : `${t('view_lessons')} (${actualLessonCount})`}
+                        </span>
                         {isExpanded ? (
                           <ChevronUp className="w-3.5 h-3.5" />
                         ) : (
@@ -462,98 +998,47 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                       </button>
                     )}
 
-                    {/* Share Course Link */}
+                    {course.matnPdfUrl && (
+                      <a
+                        href={course.matnPdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-readex text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>PDF</span>
+                      </a>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => handleShareCourse(course)}
-                      className="p-2.5 rounded-xl border border-[#C5A880]/40 text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition text-xs font-readex flex items-center gap-1.5 font-semibold"
+                      className="p-2 rounded-xl border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition"
                       title={t('share_course')}
                     >
                       {copiedCourseId === course.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-700">{t('link_copied')}</span>
-                        </>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
                       ) : (
-                        <>
-                          <Share2 className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">{t('share')}</span>
-                        </>
+                        <Share2 className="w-3.5 h-3.5" />
                       )}
                     </button>
                   </div>
                 </div>
 
-                {/* Expandable Lessons Playlist */}
-                {isExpanded && lessons.length > 0 && (
-                  <div className="bg-[#FDFBF7] border-t border-[#C5A880]/30 p-4 sm:p-6 space-y-2">
-                    <h4 className="text-xs font-readex font-bold text-[#A58455] mb-3 flex items-center gap-1">
-                      <ListMusic className="w-3.5 h-3.5" />
-                      <span>{t('lessons_playlist')} ({actualLessonCount})</span>
-                    </h4>
-
-                    {lessons.map((lesson, idx) => {
-                      const isThisLessonLoaded = currentTrack?.id === lesson.id;
-                      const isThisLessonPlaying = isThisLessonLoaded && isPlaying;
-
-                      return (
-                        <div
-                          key={lesson.id}
-                          className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition text-xs font-readex ${
-                            isThisLessonLoaded
-                              ? 'bg-[#F4EFE6]/80 border-[#0F382C]/50 shadow-2xs'
-                              : 'bg-white border-[#C5A880]/20 hover:border-[#0F382C]/40'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span
-                              className={`w-6 h-6 rounded-full font-bold flex items-center justify-center text-[11px] shrink-0 ${
-                                isThisLessonLoaded
-                                  ? 'bg-[#0F382C] text-[#DFC7A5]'
-                                  : 'bg-[#F4EFE6] text-[#0F382C]'
-                              }`}
-                            >
-                              {idx + 1}
-                            </span>
-                            <span className="font-medium text-[#1E1E1E] truncate sm:whitespace-normal">
-                              {lesson.title}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-3 shrink-0">
-                            {getLessonDisplayDuration(lesson) && (
-                              <span dir="ltr" className="text-[#A58455] font-latin tabular-nums">
-                                {getLessonDisplayDuration(lesson)}
-                              </span>
-                            )}
-                            <button
-                              onClick={() => playQueue(courseTracks, idx)}
-                              className="p-2 rounded-full bg-[#0F382C] text-white hover:bg-[#164E3D] transition shadow-sm"
-                              title={t('play_this_lesson')}
-                            >
-                              {isThisLessonPlaying ? (
-                                <Pause className="w-3.5 h-3.5 fill-current" />
-                              ) : (
-                                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                {isExpanded && renderLessonPlaylist(course, courseTracks)}
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
-      {/* Pagination */}
+      {/* Pagination with Items-Per-Page */}
       <Pagination
         currentPage={currentPage}
         totalItems={filteredAudios.length}
-        pageSize={AUDIOS_PAGE_SIZE}
+        pageSize={pageSize}
+        pageSizeOptions={PAGE_SIZE_OPTIONS}
+        onPageSizeChange={handlePageSizeChange}
         onPageChange={(page) => {
           setCurrentPage(page);
           window.scrollTo({ top: 0, behavior: 'smooth' });

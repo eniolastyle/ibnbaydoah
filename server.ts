@@ -12,6 +12,11 @@ import {
   getSampleCoursesManifest,
   previewOrImportCourses,
 } from './server/courseImport.ts';
+import {
+  buildCurrentPoemsExport,
+  getSamplePoemsManifest,
+  previewOrImportPoems,
+} from './server/poemImport.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -52,6 +57,7 @@ function isAdminOnlyApiPath(req: express.Request): boolean {
   if (
     p.startsWith('/api/auth') ||
     p.startsWith('/api/audio-import') ||
+    p.startsWith('/api/poetry-import') ||
     p.startsWith('/api/admin') ||
     p === '/api/reset'
   ) {
@@ -968,6 +974,47 @@ app.post(
       res.status(400).json({
         success: false,
         message: (err as Error).message || 'Failed importing courses JSON',
+      });
+    }
+  }
+);
+
+// ==================== BULK POETRY IMPORT (JSON MANIFEST) ====================
+
+app.get('/api/poetry-import/sample', requireAdmin, (_req, res) => {
+  res.json({
+    success: true,
+    data: getSamplePoemsManifest(),
+  });
+});
+
+app.get('/api/poetry-import/export', requireAdmin, async (_req, res) => {
+  try {
+    const data = await buildCurrentPoemsExport();
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed exporting poems JSON' });
+  }
+});
+
+app.post(
+  '/api/poetry-import/poems',
+  requireAdmin,
+  express.json({ limit: '10mb' }),
+  async (req, res) => {
+    try {
+      const dryRun = req.query.dryRun === 'true' || req.body?.dryRun === true;
+      const payload =
+        req.body && typeof req.body === 'object' && 'manifest' in req.body
+          ? (req.body as { manifest: unknown }).manifest
+          : req.body;
+      const result = await previewOrImportPoems(payload, dryRun);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      res.status(400).json({
+        success: false,
+        message: (err as Error).message || 'Failed importing poems JSON',
       });
     }
   }

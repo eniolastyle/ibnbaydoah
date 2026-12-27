@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { asc, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 import {
   getPg,
   hasPostgresConfig,
@@ -10,6 +10,7 @@ import {
   SEED_DB_PATH,
 } from './index.ts';
 import * as schema from './schema.ts';
+import { formatDurationSeconds } from '../utils/audioDuration.ts';
 import type {
   Article,
   AudioCourse,
@@ -45,6 +46,34 @@ interface JsonDbShape {
   schedule: ScheduleData;
   questions: StudentQuestion[];
   adminAuth?: AdminAuthData;
+}
+
+function computeTotalDuration(
+  lessons: Array<{ duration?: string; durationSeconds?: number | null }>,
+  fallbackDuration?: string
+): string {
+  let total = 0;
+  let count = 0;
+  for (const l of lessons) {
+    if (
+      typeof l.durationSeconds === 'number' &&
+      Number.isFinite(l.durationSeconds) &&
+      l.durationSeconds > 0
+    ) {
+      total += l.durationSeconds;
+      count++;
+      continue;
+    }
+    const m = (l.duration || '').match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+    if (m) {
+      total += Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+      count++;
+    }
+  }
+  if (count > 0 && total > 0) {
+    return formatDurationSeconds(total);
+  }
+  return fallbackDuration ?? '';
 }
 
 class DataStore {
@@ -653,9 +682,17 @@ class DataStore {
     const pg = getPg();
     if (!pg) {
       const cache = this.jsonCache || this.loadJsonFallback();
-      cache.audios.unshift(normalized);
+      const nowIso = new Date().toISOString();
+      const withTimestamps: AudioCourse = {
+        ...normalized,
+        lessons: lessons.map((l) => ({
+          ...l,
+          createdAt: l.createdAt || nowIso,
+        })),
+      };
+      cache.audios.unshift(withTimestamps);
       this.saveJsonFallback();
-      return normalized;
+      return withTimestamps;
     }
 
     const sortOrder = await this.getMinSortOrder('audio_courses');
@@ -703,27 +740,84 @@ class DataStore {
       const cache = this.jsonCache || this.loadJsonFallback();
       const idx = cache.audios.findIndex((a) => a.id === id);
       if (idx === -1) return null;
+
       const existing = cache.audios[idx];
-      const existingLessonMap = new Map((existing.lessons || []).map((l) => [l.id, l]));
-      const lessons = Array.isArray(patch.lessons)
-        ? patch.lessons.map((l) => {
-            const prev = existingLessonMap.get(l.id);
-            return {
-              ...prev,
-              ...l,
-              audioPath: l.audioPath ?? prev?.audioPath,
-              durationSeconds: l.durationSeconds ?? prev?.durationSeconds,
-              sizeBytes: l.sizeBytes ?? prev?.sizeBytes,
-              source: l.source ?? prev?.source ?? 'import',
-            };
-          })
-        : existing.lessons || [];
+      const existingLessons = existing.lessons || [];
+      const hasIncomingLessons = Array.isArray(patch.lessons);
+
+      let lessons: AudioLesson[] = existingLessons;
+      if (hasIncomingLessons) {
+        const incoming = patch.lessons!;
+        const seenPathsInCourse = new Set<string>();
+        const otherCoursePaths = new Set<string>();
+
+        for (const other of cache.audios) {
+          if (other.id === id) continue;
+          for (const ol of other.lessons || []) {
+            if (ol.audioPath) otherCoursePaths.add(ol.audioPath);
+          }
+        }
+
+        const nextLessons: AudioLesson[] = [];
+        for (let pos = 0; pos < incoming.length; pos++) {
+          const l = incoming[pos];
+          const prev = existingLessons[pos];
+          const nextAudioPath =
+            l.audioPath !== undefined ? l.audioPath || undefined : prev?.audioPath;
+
+          if (nextAudioPath) {
+            if (otherCoursePaths.has(nextAudioPath)) {
+              throw new Error(
+                `duplicate key value violates unique constraint "uq_audio_lessons_audio_path" (audio_path "${nextAudioPath}" already belongs to another course)`
+              );
+            }
+            if (seenPathsInCourse.has(nextAudioPath)) {
+              throw new Error(
+                `duplicate key value violates unique constraint "uq_audio_lessons_audio_path" (duplicate audio_path "${nextAudioPath}" within course "${id}")`
+              );
+            }
+            seenPathsInCourse.add(nextAudioPath);
+          }
+
+          const preservedDurationSeconds =
+            l.durationSeconds !== undefined && l.durationSeconds !== null
+              ? l.durationSeconds
+              : prev?.durationSeconds;
+          const preservedSizeBytes =
+            l.sizeBytes !== undefined && l.sizeBytes !== null
+              ? l.sizeBytes
+              : prev?.sizeBytes;
+          const preservedDuration =
+            l.duration && l.duration.trim().length > 0
+              ? l.duration
+              : prev?.duration ?? '';
+
+          nextLessons.push({
+            id: prev?.id || l.id || `l-${id}-${pos + 1}`,
+            title: l.title,
+            duration: preservedDuration,
+            durationSeconds: preservedDurationSeconds,
+            audioUrl: l.audioUrl || prev?.audioUrl || '',
+            audioPath: nextAudioPath,
+            sizeBytes: preservedSizeBytes,
+            source: (l.source || prev?.source || 'import') as AudioLesson['source'],
+            createdAt: prev?.createdAt || l.createdAt || new Date().toISOString(),
+          });
+        }
+        lessons = nextLessons;
+      }
+
       const primaryUrl = lessons[0]?.audioUrl || patch.audioUrl || existing.audioUrl || '';
+      const nextDuration = computeTotalDuration(
+        lessons,
+        patch.duration && patch.duration.trim().length > 0 ? patch.duration : existing.duration
+      );
       cache.audios[idx] = {
         ...existing,
         ...patch,
         id,
         slug: patch.slug ?? existing.slug ?? id,
+        duration: nextDuration,
         lessons,
         totalLessons: lessons.length,
         audioUrl: primaryUrl,
@@ -732,42 +826,200 @@ class DataStore {
       return cache.audios[idx];
     }
 
-    const existingRows = await pg.db
-      .select()
-      .from(schema.audioCourses)
-      .where(eq(schema.audioCourses.id, id))
-      .limit(1);
-    if (existingRows.length === 0) return null;
+    return await pg.db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select()
+        .from(schema.audioCourses)
+        .where(eq(schema.audioCourses.id, id))
+        .limit(1);
+      if (existingRows.length === 0) return null;
 
-    const cur = existingRows[0];
-    const currentLessons = await pg.db
-      .select()
-      .from(schema.audioLessons)
-      .where(eq(schema.audioLessons.courseId, id))
-      .orderBy(asc(schema.audioLessons.sortOrder));
+      const cur = existingRows[0];
+      const currentLessons = await tx
+        .select()
+        .from(schema.audioLessons)
+        .where(eq(schema.audioLessons.courseId, id))
+        .orderBy(asc(schema.audioLessons.sortOrder));
 
-    const currentLessonMap = new Map(currentLessons.map((l) => [l.id, l]));
-    const lessons: AudioLesson[] = Array.isArray(patch.lessons)
-      ? patch.lessons.map((l) => {
-          const prev = currentLessonMap.get(l.id);
-          return {
-            id: l.id,
-            title: l.title,
-            duration: l.duration ?? prev?.duration ?? '',
-            durationSeconds:
-              l.durationSeconds !== undefined
+      const hasIncomingLessons = Array.isArray(patch.lessons);
+      const existingByPos = new Map(currentLessons.map((l) => [l.sortOrder, l]));
+
+      const preparedLessons = hasIncomingLessons
+        ? patch.lessons!.map((l, pos) => {
+            const prev = existingByPos.get(pos);
+            const nextAudioPath =
+              l.audioPath !== undefined ? l.audioPath || null : prev?.audioPath ?? null;
+            const nextDurationSeconds =
+              l.durationSeconds !== undefined && l.durationSeconds !== null
                 ? l.durationSeconds
-                : prev?.durationSeconds ?? undefined,
-            audioUrl: l.audioUrl || prev?.audioUrl || '',
-            audioPath:
-              l.audioPath !== undefined ? l.audioPath : prev?.audioPath ?? undefined,
-            sizeBytes:
-              l.sizeBytes !== undefined ? l.sizeBytes : prev?.sizeBytes ?? undefined,
-            source: (l.source || prev?.source || 'import') as AudioLesson['source'],
-            createdAt: prev?.createdAt ? prev.createdAt.toISOString() : undefined,
-          };
+                : prev?.durationSeconds ?? null;
+            const nextSizeBytes =
+              l.sizeBytes !== undefined && l.sizeBytes !== null
+                ? l.sizeBytes
+                : prev?.sizeBytes ?? null;
+            const nextDuration =
+              l.duration && l.duration.trim().length > 0
+                ? l.duration
+                : prev?.duration ?? '';
+
+            return {
+              pos,
+              prev,
+              id: prev?.id || l.id || `l-${id}-${pos + 1}`,
+              title: l.title,
+              duration: nextDuration,
+              durationSeconds: nextDurationSeconds,
+              audioUrl: l.audioUrl || prev?.audioUrl || '',
+              audioPath: nextAudioPath,
+              sizeBytes: nextSizeBytes,
+              source: (l.source || prev?.source || 'import') as AudioLesson['source'],
+            };
+          })
+        : null;
+
+      const primaryUrl = preparedLessons
+        ? preparedLessons[0]?.audioUrl || patch.audioUrl || cur.audioUrl || ''
+        : currentLessons[0]?.audioUrl || patch.audioUrl || cur.audioUrl || '';
+
+      const updatedMeta = {
+        slug: patch.slug ?? cur.slug ?? id,
+        title: patch.title ?? cur.title,
+        series: patch.series ?? cur.series,
+        category: patch.category ?? (cur.category as AudioCourse['category']),
+        level: patch.level ?? cur.level,
+        levelId: patch.levelId ?? (cur.levelId as AudioCourse['levelId']),
+        status: patch.status ?? (cur.status as AudioCourse['status']),
+        totalLessons: preparedLessons ? preparedLessons.length : currentLessons.length,
+        expectedLessons:
+          patch.expectedLessons !== undefined
+            ? patch.expectedLessons
+            : cur.expectedLessons ?? undefined,
+        duration: computeTotalDuration(
+          preparedLessons || currentLessons,
+          patch.duration && patch.duration.trim().length > 0 ? patch.duration : cur.duration
+        ),
+        description: patch.description ?? cur.description,
+        audioUrl: primaryUrl,
+        matnTitle: patch.matnTitle !== undefined ? patch.matnTitle : cur.matnTitle ?? undefined,
+        matnPdfUrl: patch.matnPdfUrl !== undefined ? patch.matnPdfUrl : cur.matnPdfUrl ?? undefined,
+      };
+
+      await tx
+        .update(schema.audioCourses)
+        .set({
+          slug: updatedMeta.slug || id,
+          title: updatedMeta.title,
+          series: updatedMeta.series,
+          category: updatedMeta.category,
+          level: updatedMeta.level,
+          levelId: updatedMeta.levelId,
+          status: updatedMeta.status,
+          totalLessons: updatedMeta.totalLessons,
+          expectedLessons: updatedMeta.expectedLessons ?? null,
+          duration: updatedMeta.duration,
+          description: updatedMeta.description,
+          audioUrl: updatedMeta.audioUrl,
+          matnTitle: updatedMeta.matnTitle ?? null,
+          matnPdfUrl: updatedMeta.matnPdfUrl ?? null,
         })
-      : currentLessons.map((l) => ({
+        .where(eq(schema.audioCourses.id, id));
+
+      let resultLessons: AudioLesson[];
+
+      if (preparedLessons) {
+        // 1. Delete lessons that are no longer in the file (sort_order >= new length)
+        await tx
+          .delete(schema.audioLessons)
+          .where(
+            and(
+              eq(schema.audioLessons.courseId, id),
+              gte(schema.audioLessons.sortOrder, preparedLessons.length)
+            )
+          );
+
+        // 2. Clear audio_path temporarily on existing rows whose path is changing so
+        //    swapping two paths within the same course never violates the unique index.
+        //    If a later step fails, the transaction rolls back these NULLs automatically.
+        for (const item of preparedLessons) {
+          if (item.prev && item.prev.audioPath !== null && item.prev.audioPath !== item.audioPath) {
+            await tx
+              .update(schema.audioLessons)
+              .set({ audioPath: null })
+              .where(
+                and(
+                  eq(schema.audioLessons.courseId, id),
+                  eq(schema.audioLessons.sortOrder, item.pos)
+                )
+              );
+          }
+        }
+
+        // 3. Update existing lessons in place (preserving id & created_at) and insert new ones
+        resultLessons = [];
+        for (const item of preparedLessons) {
+          if (item.prev) {
+            const [updatedRow] = await tx
+              .update(schema.audioLessons)
+              .set({
+                title: item.title,
+                duration: item.duration,
+                durationSeconds: item.durationSeconds,
+                audioUrl: item.audioUrl,
+                audioPath: item.audioPath,
+                sizeBytes: item.sizeBytes,
+                source: item.source,
+              })
+              .where(
+                and(
+                  eq(schema.audioLessons.courseId, id),
+                  eq(schema.audioLessons.sortOrder, item.pos)
+                )
+              )
+              .returning();
+
+            resultLessons.push({
+              id: updatedRow.id,
+              title: updatedRow.title,
+              duration: updatedRow.duration,
+              durationSeconds: updatedRow.durationSeconds ?? undefined,
+              audioUrl: updatedRow.audioUrl,
+              audioPath: updatedRow.audioPath ?? undefined,
+              sizeBytes: updatedRow.sizeBytes ?? undefined,
+              source: (updatedRow.source as AudioLesson['source']) || 'import',
+              createdAt: updatedRow.createdAt ? updatedRow.createdAt.toISOString() : undefined,
+            });
+          } else {
+            const [insertedRow] = await tx
+              .insert(schema.audioLessons)
+              .values({
+                id: item.id,
+                courseId: id,
+                sortOrder: item.pos,
+                title: item.title,
+                duration: item.duration,
+                durationSeconds: item.durationSeconds,
+                audioUrl: item.audioUrl,
+                audioPath: item.audioPath,
+                sizeBytes: item.sizeBytes,
+                source: item.source,
+              })
+              .returning();
+
+            resultLessons.push({
+              id: insertedRow.id,
+              title: insertedRow.title,
+              duration: insertedRow.duration,
+              durationSeconds: insertedRow.durationSeconds ?? undefined,
+              audioUrl: insertedRow.audioUrl,
+              audioPath: insertedRow.audioPath ?? undefined,
+              sizeBytes: insertedRow.sizeBytes ?? undefined,
+              source: (insertedRow.source as AudioLesson['source']) || 'import',
+              createdAt: insertedRow.createdAt ? insertedRow.createdAt.toISOString() : undefined,
+            });
+          }
+        }
+      } else {
+        resultLessons = currentLessons.map((l) => ({
           id: l.id,
           title: l.title,
           duration: l.duration,
@@ -778,71 +1030,14 @@ class DataStore {
           source: (l.source as AudioLesson['source']) || 'import',
           createdAt: l.createdAt ? l.createdAt.toISOString() : undefined,
         }));
-
-    const primaryUrl = lessons[0]?.audioUrl || patch.audioUrl || cur.audioUrl || '';
-
-    const updated: AudioCourse = {
-      id,
-      slug: patch.slug ?? cur.slug ?? id,
-      title: patch.title ?? cur.title,
-      series: patch.series ?? cur.series,
-      category: patch.category ?? (cur.category as AudioCourse['category']),
-      level: patch.level ?? cur.level,
-      levelId: patch.levelId ?? (cur.levelId as AudioCourse['levelId']),
-      status: patch.status ?? (cur.status as AudioCourse['status']),
-      totalLessons: lessons.length,
-      expectedLessons:
-        patch.expectedLessons !== undefined
-          ? patch.expectedLessons
-          : cur.expectedLessons ?? undefined,
-      duration: patch.duration ?? cur.duration,
-      description: patch.description ?? cur.description,
-      audioUrl: primaryUrl,
-      matnTitle: patch.matnTitle !== undefined ? patch.matnTitle : cur.matnTitle ?? undefined,
-      matnPdfUrl: patch.matnPdfUrl !== undefined ? patch.matnPdfUrl : cur.matnPdfUrl ?? undefined,
-      lessons,
-    };
-
-    await pg.db
-      .update(schema.audioCourses)
-      .set({
-        slug: updated.slug || id,
-        title: updated.title,
-        series: updated.series,
-        category: updated.category,
-        level: updated.level,
-        levelId: updated.levelId,
-        status: updated.status,
-        totalLessons: lessons.length,
-        expectedLessons: updated.expectedLessons ?? null,
-        duration: updated.duration,
-        description: updated.description,
-        audioUrl: primaryUrl,
-        matnTitle: updated.matnTitle ?? null,
-        matnPdfUrl: updated.matnPdfUrl ?? null,
-      })
-      .where(eq(schema.audioCourses.id, id));
-
-    if (Array.isArray(patch.lessons)) {
-      await pg.db.delete(schema.audioLessons).where(eq(schema.audioLessons.courseId, id));
-      for (let idx = 0; idx < lessons.length; idx++) {
-        const l = lessons[idx];
-        await pg.db.insert(schema.audioLessons).values({
-          id: l.id || `l-${id}-${idx + 1}`,
-          courseId: id,
-          sortOrder: idx,
-          title: l.title,
-          duration: l.duration || '',
-          durationSeconds: l.durationSeconds ?? null,
-          audioUrl: l.audioUrl,
-          audioPath: l.audioPath ?? null,
-          sizeBytes: l.sizeBytes ?? null,
-          source: l.source || 'import',
-        });
       }
-    }
 
-    return updated;
+      return {
+        id,
+        ...updatedMeta,
+        lessons: resultLessons,
+      };
+    });
   }
 
   async deleteAudio(id: string): Promise<void> {
@@ -993,23 +1188,143 @@ class DataStore {
   }
 
   async upsertPoemsBatch(items: Poem[]): Promise<{ created: number; updated: number }> {
-    let created = 0;
-    let updated = 0;
-    const existing = await this.getPoems();
-    const byId = new Map(existing.map((p) => [p.id, p]));
-    const byTitle = new Map(existing.map((p) => [p.title.trim(), p]));
+    const pg = getPg();
+    if (!pg) {
+      const cache = this.jsonCache || this.loadJsonFallback();
+      const nextPoems = cache.poems.map((p) => ({
+        ...p,
+        verses: Array.isArray(p.verses) ? p.verses.map((v) => ({ ...v })) : [],
+      }));
+      const indexById = new Map(nextPoems.map((p, idx) => [p.id, idx]));
+      let created = 0;
+      let updated = 0;
 
-    for (const item of items) {
-      const match = byId.get(item.id) || byTitle.get(item.title.trim());
-      if (match) {
-        await this.updatePoem(match.id, { ...item, id: match.id });
-        updated++;
-      } else {
-        await this.createPoem(item);
-        created++;
+      for (const item of items) {
+        const normalizedVerses = Array.isArray(item.verses)
+          ? item.verses.map((v, i) => ({
+              number: Number.isInteger(v.number) && v.number > 0 ? v.number : i + 1,
+              sadr: String(v.sadr ?? '').trim(),
+              ajuz: String(v.ajuz ?? '').trim(),
+            }))
+          : [];
+        const totalVerses = Math.max(
+          normalizedVerses.length,
+          Number.isInteger(item.totalVerses) && item.totalVerses > 0 ? item.totalVerses : 0
+        );
+        const existingIdx = indexById.get(item.id);
+        if (existingIdx !== undefined) {
+          const cur = nextPoems[existingIdx];
+          nextPoems[existingIdx] = {
+            ...cur,
+            id: cur.id,
+            title: item.title,
+            meter: item.meter,
+            year: item.year,
+            category: item.category,
+            summary: item.summary,
+            featured: item.featured !== undefined ? Boolean(item.featured) : Boolean(cur.featured),
+            verses: normalizedVerses,
+            totalVerses,
+          };
+          updated++;
+        } else {
+          const createdPoem: Poem = {
+            id: item.id,
+            title: item.title,
+            meter: item.meter,
+            year: item.year,
+            category: item.category,
+            summary: item.summary,
+            featured: Boolean(item.featured),
+            verses: normalizedVerses,
+            totalVerses,
+          };
+          nextPoems.unshift(createdPoem);
+          // Rebuild index map after unshift so subsequent items in same batch stay accurate
+          indexById.clear();
+          nextPoems.forEach((p, idx) => indexById.set(p.id, idx));
+          created++;
+        }
       }
+
+      cache.poems = nextPoems;
+      this.saveJsonFallback();
+      return { created, updated };
     }
-    return { created, updated };
+
+    return await pg.db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select({
+          id: schema.poems.id,
+          sortOrder: schema.poems.sortOrder,
+          featured: schema.poems.featured,
+        })
+        .from(schema.poems);
+
+      const existingById = new Map(existingRows.map((r) => [r.id, r]));
+      let minSort = existingRows.reduce(
+        (min, r) => (r.sortOrder < min ? r.sortOrder : min),
+        0
+      );
+
+      let created = 0;
+      let updated = 0;
+
+      for (const item of items) {
+        const normalizedVerses = Array.isArray(item.verses)
+          ? item.verses.map((v, i) => ({
+              number: Number.isInteger(v.number) && v.number > 0 ? v.number : i + 1,
+              sadr: String(v.sadr ?? '').trim(),
+              ajuz: String(v.ajuz ?? '').trim(),
+            }))
+          : [];
+        const totalVerses = Math.max(
+          normalizedVerses.length,
+          Number.isInteger(item.totalVerses) && item.totalVerses > 0 ? item.totalVerses : 0
+        );
+
+        const match = existingById.get(item.id);
+        if (match) {
+          await tx
+            .update(schema.poems)
+            .set({
+              title: item.title,
+              meter: item.meter,
+              totalVerses,
+              year: item.year,
+              category: item.category,
+              summary: item.summary,
+              verses: normalizedVerses,
+              featured:
+                item.featured !== undefined ? Boolean(item.featured) : Boolean(match.featured),
+            })
+            .where(eq(schema.poems.id, match.id));
+          updated++;
+        } else {
+          minSort -= 1;
+          await tx.insert(schema.poems).values({
+            id: item.id,
+            sortOrder: minSort,
+            title: item.title,
+            meter: item.meter,
+            totalVerses,
+            year: item.year,
+            category: item.category,
+            summary: item.summary,
+            verses: normalizedVerses,
+            featured: Boolean(item.featured),
+          });
+          existingById.set(item.id, {
+            id: item.id,
+            sortOrder: minSort,
+            featured: Boolean(item.featured),
+          });
+          created++;
+        }
+      }
+
+      return { created, updated };
+    });
   }
 
   // ==================== ARTICLES ====================

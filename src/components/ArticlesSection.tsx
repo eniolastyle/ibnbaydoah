@@ -19,7 +19,12 @@ import {
   Sliders,
   MessageCircle,
   Sparkles,
-  TrendingUp
+  ChevronDown,
+  X,
+  ArrowUpDown,
+  RotateCcw,
+  LayoutGrid,
+  Table2
 } from 'lucide-react';
 
 interface ArticlesSectionProps {
@@ -86,7 +91,49 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
   const viewedInMountRef = useRef<Set<string>>(new Set());
   const articleBodyRef = useRef<HTMLDivElement | null>(null);
-  const PAGE_SIZE = 4;
+  const PAGE_SIZE_OPTIONS = [4, 8, 16];
+  const ARTICLES_PAGE_SIZE_KEY = 'ibn_baydoah_articles_page_size';
+  const ARTICLES_DISPLAY_MODE_KEY = 'ibn_baydoah_articles_display_mode';
+  const [pageSize, setPageSize] = useState<number>(() => {
+    if (typeof window === 'undefined') return 4;
+    try {
+      const saved = Number(localStorage.getItem(ARTICLES_PAGE_SIZE_KEY));
+      if (Number.isFinite(saved) && saved > 0) return saved;
+    } catch {
+      // ignore
+    }
+    return 4;
+  });
+
+  const [displayMode, setDisplayMode] = useState<'cards' | 'table'>(() => {
+    if (typeof window === 'undefined') return 'cards';
+    try {
+      const saved = localStorage.getItem(ARTICLES_DISPLAY_MODE_KEY);
+      if (saved === 'table' || saved === 'cards') return saved;
+    } catch {
+      // ignore
+    }
+    return 'cards';
+  });
+
+  const handleDisplayModeChange = (next: 'cards' | 'table') => {
+    setDisplayMode(next);
+    try {
+      localStorage.setItem(ARTICLES_DISPLAY_MODE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handlePageSizeChange = (next: number) => {
+    setPageSize(next);
+    setCurrentPage(1);
+    try {
+      localStorage.setItem(ARTICLES_PAGE_SIZE_KEY, String(next));
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     setCurrentPage(1);
@@ -267,11 +314,32 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
     return filtered;
   }, [articles, selectedType, showSavedOnly, savedIds, selectedTag, searchQuery, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / PAGE_SIZE));
+  const savedCount = savedIds.filter(id => articles.some(a => a.id === id)).length;
+  const hasActiveFilters =
+    selectedType !== 'all' ||
+    showSavedOnly ||
+    Boolean(selectedTag) ||
+    sortBy !== 'latest' ||
+    searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setSelectedType('all');
+    setShowSavedOnly(false);
+    setSelectedTag(null);
+    setSortBy('latest');
+    setSearchQuery('');
+  };
+
+  const effectivePageSize =
+    pageSize <= 0 || pageSize >= filteredArticles.length
+      ? Math.max(filteredArticles.length, 1)
+      : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / effectivePageSize));
   const safePage = Math.min(currentPage, totalPages);
+  const startOffset = (safePage - 1) * effectivePageSize;
   const paginatedArticles = filteredArticles.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
+    startOffset,
+    startOffset + effectivePageSize
   );
 
   const relatedArticles = useMemo(() => {
@@ -302,19 +370,15 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
   };
 
   return (
-    <div className="space-y-10 sm:space-y-16">
+    <div className="space-y-5 sm:space-y-7">
       {/* Header Banner */}
-      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-xl">
-        <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 text-[#DFC7A5] text-xs font-readex">
-            <FileText className="w-3.5 h-3.5" />
-            <span className="font-semibold">{t('articles_header_badge')}</span>
-          </div>
-          <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#FDFBF7]">
+      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-2xl px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden shadow-sm">
+        <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
+        <div className="relative z-10 max-w-2xl space-y-1">
+          <h2 className="font-amiri font-bold text-2xl sm:text-3xl text-[#FDFBF7]">
             {t('articles_header_title')}
           </h2>
-          <p className="font-naskh text-[#DFC7A5]/90 text-sm sm:text-base leading-[2.1]">
+          <p className="font-naskh text-[#DFC7A5]/90 text-xs sm:text-sm leading-relaxed">
             {t('articles_header_desc')}
           </p>
         </div>
@@ -581,147 +645,317 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
         </div>
       ) : (
         <>
-          {/* Filters Bar */}
-          <div className="bg-white rounded-3xl border border-[#E8DCC9] p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
+          {/* Compact Filters Bar */}
+          <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+              {/* Search */}
+              <div className="relative md:col-span-5">
+                <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder={t('search_articles_placeholder')}
-                  className="w-full pl-11 pr-4 py-3.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] font-readex text-[#1E1E1E]"
+                  className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E]"
                 />
-                <Search className="w-4 h-4 text-[#A58455] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                    aria-label={t('clear_btn')}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Sort Toggle */}
-              <div className="flex items-center gap-1 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] p-1 font-readex text-xs shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSortBy('latest')}
-                  className={`px-3 py-2 rounded-lg transition ${
-                    sortBy === 'latest'
-                      ? 'bg-[#0F382C] text-white font-bold shadow-2xs'
-                      : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                  }`}
-                >
-                  {t('sort_latest')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSortBy('popular')}
-                  className={`px-3 py-2 rounded-lg flex items-center gap-1.5 transition ${
-                    sortBy === 'popular'
-                      ? 'bg-[#0F382C] text-white font-bold shadow-2xs'
-                      : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
-                  }`}
-                >
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{t('sort_popular')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Type & Saved selector */}
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-readex">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[#8C6D3B] font-bold">{t('article_type_filter')}</span>
-                <button
-                  onClick={() => {
-                    setSelectedType('all');
+              {/* Type dropdown */}
+              <div className="relative md:col-span-3">
+                <FileText className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  value={selectedType}
+                  onChange={e => {
+                    setSelectedType(e.target.value);
                     setShowSavedOnly(false);
                   }}
-                  className={`px-3.5 py-2 rounded-xl transition ${
-                    selectedType === 'all' && !showSavedOnly
-                      ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                      : 'bg-[#F4EFE6] text-[#0F382C] hover:bg-[#C5A880]/20 font-medium'
-                  }`}
+                  aria-label={t('article_type_filter')}
+                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
                 >
-                  {t('all_articles')} ({articles.length})
-                </button>
-                {(['خواطر ابن بيضاء', 'بحث أكاديمي', 'مقال عقدي', 'مقال لغوي'] as const).map(typeKey => (
-                  <button
-                    key={typeKey}
-                    onClick={() => {
-                      setSelectedType(typeKey);
-                      setShowSavedOnly(false);
-                    }}
-                    className={`px-3.5 py-2 rounded-xl transition ${
-                      selectedType === typeKey && !showSavedOnly
-                        ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                        : 'bg-[#F4EFE6] text-[#0F382C] hover:bg-[#C5A880]/20 font-medium'
-                    }`}
-                  >
-                    {translateArticleType(typeKey)}
-                  </button>
-                ))}
+                  <option value="all">{t('all_articles')} ({articles.length})</option>
+                  {(['خواطر ابن بيضاء', 'بحث أكاديمي', 'مقال عقدي', 'مقال لغوي'] as const).map(typeKey => (
+                    <option key={typeKey} value={typeKey}>
+                      {translateArticleType(typeKey)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
-              {/* Saved Reading List Pill */}
+              {/* Sort dropdown */}
+              <div className="relative md:col-span-2">
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value as 'latest' | 'popular')}
+                  aria-label={t('sort_latest')}
+                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+                >
+                  <option value="latest">{t('sort_latest')}</option>
+                  <option value="popular">{t('sort_popular')}</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              {/* Saved toggle */}
               <button
                 type="button"
                 onClick={() => setShowSavedOnly(prev => !prev)}
-                className={`px-3.5 py-2 rounded-xl border flex items-center gap-1.5 transition ${
+                aria-pressed={showSavedOnly}
+                className={`md:col-span-2 px-3 py-2.5 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-readex transition whitespace-nowrap ${
                   showSavedOnly
-                    ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15] font-bold shadow-xs'
+                    ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15] font-bold'
                     : 'bg-[#FDFBF7] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] font-medium'
                 }`}
               >
                 <Bookmark
-                  className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-[#C5A880] text-[#8C5B15]' : 'text-[#A58455]'}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${showSavedOnly ? 'fill-[#C5A880] text-[#8C5B15]' : 'text-[#8C6D3B]'}`}
                 />
                 <span>
-                  {t('saved_only')} ({savedIds.filter(id => articles.some(a => a.id === id)).length})
+                  {t('saved_only')} ({savedCount})
                 </span>
               </button>
             </div>
 
-            {selectedTag && (
-              <div className="flex items-center gap-2 text-xs font-readex pt-2 border-t border-[#E8DCC9]">
-                <span className="text-[#8C6D3B]">
-                  {lang === 'ar' ? 'تصفية حسب الوسم:' : 'Filtered by tag:'}
+            {/* Utility strip: count + active tag + reset + per-page */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex">
+              <div className="flex flex-wrap items-center gap-3 text-[#8C6D3B]">
+                <span className="tabular-nums">
+                  {lang === 'ar'
+                    ? `${filteredArticles.length} من ${articles.length} مقال`
+                    : `${filteredArticles.length} of ${articles.length} articles`}
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-[#0F382C] text-white font-bold">
-                  #{selectedTag}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTag(null)}
-                  className="text-red-700 hover:underline font-semibold"
-                >
-                  {t('clear_btn')}
-                </button>
+                {selectedTag && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag(null)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F382C] text-white text-[11px] font-medium"
+                  >
+                    <span>#{selectedTag}</span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>{lang === 'ar' ? 'إعادة الضبط' : 'Reset'}</span>
+                  </button>
+                )}
               </div>
-            )}
+
+              <div className="flex items-center gap-2.5">
+                <label className="inline-flex items-center gap-1.5 text-[#8C6D3B]">
+                  <span>{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
+                  <select
+                    value={pageSize}
+                    onChange={e => handlePageSizeChange(Number(e.target.value))}
+                    className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer"
+                  >
+                    {PAGE_SIZE_OPTIONS.map(opt => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                    <option value={999999}>{lang === 'ar' ? 'الكل' : 'All'}</option>
+                  </select>
+                </label>
+
+                <div
+                  className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1]"
+                  role="group"
+                  aria-label={lang === 'ar' ? 'طريقة العرض' : 'Display mode'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleDisplayModeChange('cards')}
+                    className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                      displayMode === 'cards'
+                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                        : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                    }`}
+                    aria-pressed={displayMode === 'cards'}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{lang === 'ar' ? 'بطاقات' : 'Cards'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDisplayModeChange('table')}
+                    className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
+                      displayMode === 'table'
+                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
+                        : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                    }`}
+                    aria-pressed={displayMode === 'table'}
+                  >
+                    <Table2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{lang === 'ar' ? 'جدول' : 'Table'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Articles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-            {paginatedArticles.length === 0 ? (
-              <div className="col-span-full bg-white rounded-3xl p-14 text-center border border-[#E8DCC9] shadow-xs space-y-2">
-                <FileText className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
-                <p className="font-amiri font-bold text-2xl text-[#0F382C]">
-                  {showSavedOnly
-                    ? lang === 'ar'
-                      ? 'قائمة المحفوظات فارغة حالياً'
-                      : 'Your saved reading list is empty'
-                    : lang === 'ar'
-                    ? 'لا توجد مقالات أو خواطر مطابقة للبحث'
-                    : 'No matching reflections or papers found'}
-                </p>
-                <p className="text-xs font-readex text-[#8C6D3B]">
-                  {showSavedOnly
-                    ? lang === 'ar'
-                      ? 'اضغط على أيقونة الحفظ في أي مقال لإضافته إلى قائمة القراءة لاحقاً.'
-                      : 'Tap the bookmark icon on any article to save it for later reading.'
-                    : lang === 'ar'
-                    ? 'جرّب مسح المرشحات أو البحث بكلمات أخرى.'
-                    : 'Try clearing active filters or searching another keyword.'}
-                </p>
+          {/* Empty State / Table View / Articles Grid */}
+          {paginatedArticles.length === 0 ? (
+            <div className="bg-white rounded-2xl p-12 text-center border border-[#E8DCC9] shadow-xs space-y-2">
+              <FileText className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
+              <p className="font-amiri font-bold text-2xl text-[#0F382C]">
+                {showSavedOnly
+                  ? lang === 'ar'
+                    ? 'قائمة المحفوظات فارغة حالياً'
+                    : 'Your saved reading list is empty'
+                  : lang === 'ar'
+                  ? 'لا توجد مقالات أو خواطر مطابقة للبحث'
+                  : 'No matching reflections or papers found'}
+              </p>
+              <p className="text-xs font-readex text-[#8C6D3B]">
+                {showSavedOnly
+                  ? lang === 'ar'
+                    ? 'اضغط على أيقونة الحفظ في أي مقال لإضافته إلى قائمة القراءة لاحقاً.'
+                    : 'Tap the bookmark icon on any article to save it for later reading.'
+                  : lang === 'ar'
+                  ? 'جرّب مسح المرشحات أو البحث بكلمات أخرى.'
+                  : 'Try clearing active filters or searching another keyword.'}
+              </p>
+            </div>
+          ) : displayMode === 'table' ? (
+            <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs font-readex">
+                  <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B]">
+                    <tr>
+                      <th className="py-3 px-3 text-center w-10">#</th>
+                      <th className="py-3 px-4 text-start">{lang === 'ar' ? 'العنوان / الملخص' : 'Title'}</th>
+                      <th className="py-3 px-3 text-start hidden sm:table-cell">{lang === 'ar' ? 'النوع' : 'Type'}</th>
+                      <th className="py-3 px-3 text-center hidden lg:table-cell">{lang === 'ar' ? 'المدة' : 'Read'}</th>
+                      <th className="py-3 px-3 text-center hidden md:table-cell">{t('views_label')}</th>
+                      <th className="py-3 px-3 text-center hidden md:table-cell">{lang === 'ar' ? 'التاريخ' : 'Date'}</th>
+                      <th className="py-3 px-4 text-center w-40">{lang === 'ar' ? 'إجراءات' : 'Actions'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EADFCB]">
+                    {paginatedArticles.map((art, idx) => {
+                      const isKhatira = art.type === 'خواطر ابن بيضاء';
+                      const isSaved = savedIds.includes(art.id);
+                      const mins = estimateReadingMinutes(art.content);
+                      return (
+                        <tr
+                          key={art.id}
+                          onClick={() => handleOpenArticle(art)}
+                          className="hover:bg-[#FDFBF7] transition cursor-pointer group"
+                        >
+                          <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B]">
+                            {startOffset + idx + 1}
+                          </td>
+                          <td className="py-3 px-4 min-w-[200px]">
+                            <div className="font-amiri font-bold text-base text-[#0F382C] group-hover:text-[#164E3D]">
+                              {art.title}
+                            </div>
+                            <div className="text-[11px] text-[#8C6D3B] truncate max-w-md font-naskh">
+                              {art.summary || art.content.slice(0, 100)}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap hidden sm:table-cell">
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                                isKhatira
+                                  ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                  : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                              }`}
+                            >
+                              {translateArticleType(art.type)}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden lg:table-cell">
+                            {mins} {t('min_read')}
+                          </td>
+                          <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C] hidden md:table-cell">
+                            {art.views || 1}
+                          </td>
+                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden md:table-cell">
+                            {art.date}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center justify-center gap-1">
+                              <button
+                                type="button"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  handleOpenArticle(art);
+                                }}
+                                className="h-8 px-2.5 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-[11px] font-semibold transition whitespace-nowrap"
+                              >
+                                {lang === 'ar' ? 'قراءة' : 'Read'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={e => toggleSaveArticle(art.id, e)}
+                                className={`w-8 h-8 rounded-lg border flex items-center justify-center transition ${
+                                  isSaved
+                                    ? 'border-[#C5A880] bg-[#FAF3E3] text-[#8C5B15]'
+                                    : 'border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6]'
+                                }`}
+                                title={isSaved ? t('saved_article') : t('save_article')}
+                                aria-label={isSaved ? t('saved_article') : t('save_article')}
+                              >
+                                <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#C5A880]' : ''}`} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={e => handleShareArticle(art, e)}
+                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                                title={t('share_article')}
+                                aria-label={t('share_article')}
+                              >
+                                {copiedLinkId === art.id ? (
+                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : (
+                                  <Share2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  handleCopyContent(art);
+                                }}
+                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                                title={t('copy_full_article')}
+                                aria-label={t('copy_full_article')}
+                              >
+                                {copiedId === art.id ? (
+                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            ) : (
-              paginatedArticles.map(art => {
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+              {paginatedArticles.map(art => {
                 const isKhatira = art.type === 'خواطر ابن بيضاء';
                 const isSaved = savedIds.includes(art.id);
                 const mins = estimateReadingMinutes(art.content);
@@ -845,14 +1079,14 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
 
           <Pagination
             currentPage={safePage}
             totalItems={filteredArticles.length}
-            pageSize={PAGE_SIZE}
+            pageSize={effectivePageSize}
             onPageChange={(page) => {
               setCurrentPage(page);
               window.scrollTo({ top: 0, behavior: 'smooth' });

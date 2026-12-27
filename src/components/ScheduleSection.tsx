@@ -13,7 +13,8 @@ import {
   Bell,
   CheckCircle,
   HelpCircle,
-  Search
+  Search,
+  X
 } from 'lucide-react';
 
 interface ScheduleSectionProps {
@@ -164,19 +165,15 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       ];
 
   return (
-    <div className="space-y-12 sm:space-y-20">
+    <div className="space-y-6 sm:space-y-10">
       {/* Schedule Banner */}
-      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-xl">
-        <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 text-[#DFC7A5] text-xs font-readex">
-            <MapPin className="w-3.5 h-3.5" />
-            <span className="font-semibold">{t('schedule_header_badge')}</span>
-          </div>
-          <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#FDFBF7]">
+      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-2xl px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden shadow-sm">
+        <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
+        <div className="relative z-10 max-w-2xl space-y-1">
+          <h2 className="font-amiri font-bold text-2xl sm:text-3xl text-[#FDFBF7]">
             {t('schedule_header_title')}
           </h2>
-          <p className="font-naskh text-[#DFC7A5]/90 text-sm sm:text-base leading-[2.1]">
+          <p className="font-naskh text-[#DFC7A5]/90 text-xs sm:text-sm leading-relaxed">
             {t('schedule_header_desc')}
           </p>
         </div>
@@ -461,14 +458,24 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               {t('faq_title')}
             </h4>
             <div className="relative w-full sm:max-w-xs">
+              <Search className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={questionSearch}
                 onChange={e => setQuestionSearch(e.target.value)}
                 placeholder={t('search_questions_placeholder')}
-                className="w-full pl-8 pr-8 py-2 text-xs rounded-xl border border-[#C5A880]/40 font-readex"
+                className="w-full ps-9 pe-8 py-2 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E]"
               />
-              <Search className="w-3.5 h-3.5 text-[#A58455] absolute top-2.5 right-2.5 rtl:right-2.5 ltr:left-2.5 ltr:right-auto" />
+              {questionSearch && (
+                <button
+                  type="button"
+                  onClick={() => setQuestionSearch('')}
+                  className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                  aria-label={t('clear_btn')}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
