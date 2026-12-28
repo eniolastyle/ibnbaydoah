@@ -38,8 +38,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ibn_baydoah_theme');
+          var isDark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#081511');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <style>
       html, body { background-color: #FDFBF7; margin: 0; }
+      html.dark, html.dark body { background-color: #081511; color: #F3ECE0; }
       #pwa-splash {
         position: fixed;
         inset: 0;
@@ -55,6 +70,11 @@
         text-align: center;
         padding: 24px;
         z-index: 9999;
+      }
+      html.dark #pwa-splash {
+        background-color: #081511;
+        background-image: radial-gradient(rgba(197, 168, 128, 0.16) 0.9px, transparent 0.9px);
+        color: #F3ECE0;
       }
       #pwa-splash .splash-seal {
         width: 84px;
@@ -72,11 +92,17 @@
         margin: 0 0 6px;
         color: #0F382C;
       }
+      html.dark #pwa-splash .splash-title {
+        color: #DFC7A5;
+      }
       #pwa-splash .splash-sub {
         font-family: 'Readex Pro', sans-serif;
         font-size: 0.78rem;
         color: #8C6D3B;
         margin: 0 0 20px;
+      }
+      html.dark #pwa-splash .splash-sub {
+        color: #A4B3AC;
       }
       #pwa-splash .splash-spinner {
         width: 28px;
@@ -86,12 +112,15 @@
         border-radius: 50%;
         animation: pwa-spin 0.85s linear infinite;
       }
+      html.dark #pwa-splash .splash-spinner {
+        border-top-color: #DFC7A5;
+      }
       @keyframes pwa-spin {
         to { transform: rotate(360deg); }
       }
     </style>
   </head>
-  <body class="bg-[#FDFBF7] text-[#1E1E1E] antialiased selection:bg-[#C5A880]/30 selection:text-[#0F382C]">
+  <body class="bg-[#FDFBF7] dark:bg-[#081511] text-[#1E1E1E] dark:text-[#F3ECE0] antialiased selection:bg-[#C5A880]/30 selection:text-[#0F382C] dark:selection:text-[#FDFBF7]">
     <div id="root">
       <div id="pwa-splash" role="status" aria-live="polite">
         <img class="splash-seal" src="/pwa-192x192.png" alt="ابن بيضاء" />

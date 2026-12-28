@@ -104,29 +104,29 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
         aria-label={lang === 'ar' ? 'تثبيت التطبيق' : 'Install app'}
         className={`fixed z-40 inset-x-3 sm:inset-x-auto sm:end-5 sm:w-[360px] ${bottomOffsetClass} transition-all duration-300`}
       >
-        <div className="bg-[#FDFBF7]/98 backdrop-blur-md rounded-2xl border border-[#C5A880]/70 shadow-[0_12px_36px_rgba(15,56,44,0.16)] p-3.5 sm:p-4 font-readex flex items-start gap-3">
+        <div className="bg-[#FDFBF7]/98 dark:bg-[#0D211B]/95 backdrop-blur-md rounded-2xl border border-[#C5A880]/70 dark:border-[#C5A880]/40 shadow-[0_12px_36px_rgba(15,56,44,0.16)] p-3.5 sm:p-4 font-readex flex items-start gap-3">
           <img
             src="/pwa-192x192.png"
             alt={lang === 'ar' ? 'أيقونة منصة ابن بيضاء' : 'Ibn Baydoah Platform icon'}
-            className="w-11 h-11 rounded-xl border border-[#E8DCC9] shrink-0 object-cover bg-[#0F382C]"
+            className="w-11 h-11 rounded-xl border border-[#E8DCC9] shrink-0 object-cover bg-[#0F382C] dark:border-[#22473B] dark:bg-[#195442]"
           />
 
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-amiri font-bold text-base leading-snug text-[#0F382C]">
+              <h3 className="font-amiri font-bold text-base leading-snug text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'ثبّت منصة ابن بيضاء' : 'Install Ibn Baydoah App'}
               </h3>
               <button
                 type="button"
                 onClick={handleDismiss}
                 aria-label={lang === 'ar' ? 'إغلاق' : 'Dismiss'}
-                className="p-1 -m-1 rounded-lg text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition shrink-0"
+                className="p-1 -m-1 rounded-lg text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition shrink-0 dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-[#5A635E] mt-0.5">
+            <p className="text-[11px] leading-relaxed text-[#5A635E] mt-0.5 dark:text-[#A4B3AC]">
               {lang === 'ar'
                 ? 'أضف المنصة إلى شاشتك الرئيسية للوصول السريع إلى الدروس والمؤلفات كتطبيق مستقل.'
                 : 'Add to your home screen for quick, app-like access to lessons and books.'}
@@ -136,7 +136,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
               <button
                 type="button"
                 onClick={handleInstall}
-                className="px-3.5 py-1.5 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-xs transition"
+                className="px-3.5 py-1.5 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-xs transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Download className="w-3.5 h-3.5 text-[#DFC7A5]" />
                 <span>
@@ -153,7 +153,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="px-3 py-1.5 rounded-xl text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] text-xs font-semibold transition"
+                className="px-3 py-1.5 rounded-xl text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] text-xs font-semibold transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
               >
                 {lang === 'ar' ? 'لاحقاً' : 'Not now'}
               </button>
@@ -173,33 +173,33 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-3xl bg-[#FDFBF7] border-2 border-[#C5A880] p-6 shadow-2xl space-y-4 font-readex"
+              className="w-full max-w-sm rounded-3xl bg-[#FDFBF7] border-2 border-[#C5A880] p-6 shadow-2xl space-y-4 font-readex dark:bg-[#081511]"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+                <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'تثبيت المنصة على الآيفون والآيباد' : 'Install on iPhone & iPad'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label={lang === 'ar' ? 'إغلاق' : 'Close'}
-                  className="w-7 h-7 rounded-full bg-[#F4EFE6] text-[#0F382C] flex items-center justify-center"
+                  className="w-7 h-7 rounded-full bg-[#F4EFE6] text-[#0F382C] flex items-center justify-center dark:bg-[#122B23] dark:text-[#F3ECE0]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <ol className="space-y-3 text-xs text-[#2D332F] leading-relaxed">
-                <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E8DCC9]">
-                  <Share className="w-4 h-4 text-[#0F382C] shrink-0 mt-0.5" />
+              <ol className="space-y-3 text-xs text-[#2D332F] leading-relaxed dark:text-[#D5DBD6]">
+                <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E8DCC9] dark:bg-[#0D211B] dark:border-[#22473B]">
+                  <Share className="w-4 h-4 text-[#0F382C] shrink-0 mt-0.5 dark:text-[#F3ECE0]" />
                   <span>
                     {lang === 'ar'
                       ? '1. اضغط على زر «مشاركة» (Share) في شريط متصفح Safari.'
                       : '1. Tap the Share button in the Safari browser toolbar.'}
                   </span>
                 </li>
-                <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E8DCC9]">
-                  <PlusSquare className="w-4 h-4 text-[#0F382C] shrink-0 mt-0.5" />
+                <li className="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-[#E8DCC9] dark:bg-[#0D211B] dark:border-[#22473B]">
+                  <PlusSquare className="w-4 h-4 text-[#0F382C] shrink-0 mt-0.5 dark:text-[#F3ECE0]" />
                   <span>
                     {lang === 'ar'
                       ? '2. مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).'
@@ -211,7 +211,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="w-full py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] transition"
+                className="w-full py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {lang === 'ar' ? 'حسناً' : 'Got it'}
               </button>

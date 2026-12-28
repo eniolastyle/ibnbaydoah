@@ -265,16 +265,16 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     switch (levelId) {
       case 'beginner':
       case 'مبتدئ':
-        return 'text-emerald-800';
+        return 'text-emerald-800 dark:text-emerald-200';
       case 'intermediate':
       case 'متوسط':
-        return 'text-amber-800';
+        return 'text-amber-800 dark:text-amber-200';
       case 'advanced':
       case 'متقدم / مفصل':
       case 'متقدم':
-        return 'text-purple-800';
+        return 'text-purple-800 dark:text-purple-200';
       default:
-        return 'text-[#0F382C]';
+        return 'text-[#0F382C] dark:text-[#F3ECE0]';
     }
   };
 
@@ -335,8 +335,8 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
     if (lessons.length === 0) return null;
 
     return (
-      <div className="bg-[#FDFBF7] border-t border-[#E8DCC9] p-4 sm:p-5 space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2">
+      <div className="bg-[#FDFBF7] border-t border-[#E8DCC9] p-4 sm:p-5 space-y-1.5 dark:bg-[#081511] dark:border-[#22473B]">
+        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2 dark:text-[#DFC7A5]">
           <span className="font-semibold flex items-center gap-1.5">
             <ListMusic className="w-3.5 h-3.5" />
             <span>
@@ -345,7 +345,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
           </span>
         </div>
 
-        <div className="divide-y divide-[#EADFCB]/80 rounded-xl border border-[#E8DCC9] bg-white overflow-hidden">
+        <div className="divide-y divide-[#EADFCB]/80 rounded-xl border border-[#E8DCC9] bg-white overflow-hidden dark:bg-[#0D211B] dark:border-[#22473B]">
           {lessons.map((lesson, idx) => {
             const isThisLessonLoaded = currentTrack?.id === lesson.id;
             const isThisLessonPlaying = isThisLessonLoaded && isPlaying;
@@ -357,25 +357,25 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <div
                 key={lesson.id}
                 className={`flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs font-readex transition ${
-                  isThisLessonLoaded ? 'bg-[#F4EFE6]/90' : 'hover:bg-[#FDFBF7]'
+                  isThisLessonLoaded ? 'bg-[#F4EFE6]/90' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     className={`w-6 h-6 rounded-lg font-latin tabular-nums font-bold flex items-center justify-center text-[11px] shrink-0 ${
                       isThisLessonLoaded
-                        ? 'bg-[#0F382C] text-[#DFC7A5]'
-                        : 'bg-[#F4EFE6] text-[#0F382C]'
+                        ? 'bg-[#0F382C] text-[#DFC7A5] dark:bg-[#195442]'
+                        : 'bg-[#F4EFE6] text-[#0F382C] dark:bg-[#122B23] dark:text-[#F3ECE0]'
                     }`}
                   >
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <span className="font-medium text-[#1E1E1E] block truncate sm:whitespace-normal">
+                    <span className="font-medium text-[#1E1E1E] block truncate sm:whitespace-normal dark:text-[#F3ECE0]">
                       {lesson.title}
                     </span>
                     {isSavedHere && !isThisLessonPlaying && (
-                      <span className="text-[11px] text-[#8C6D3B] font-latin tabular-nums">
+                      <span className="text-[11px] text-[#8C6D3B] font-latin tabular-nums dark:text-[#DFC7A5]">
                         {lang === 'ar' ? 'آخر موضع: ' : 'Saved at '}
                         {formatDurationSeconds(lastPlayed!.position)}
                       </span>
@@ -385,7 +385,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
                 <div className="flex items-center gap-3 shrink-0">
                   {durText && (
-                    <span dir="ltr" className="text-[#8C6D3B] font-latin tabular-nums">
+                    <span dir="ltr" className="text-[#8C6D3B] font-latin tabular-nums dark:text-[#DFC7A5]">
                       {durText}
                     </span>
                   )}
@@ -398,7 +398,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         playQueue(courseTracks, idx);
                       }
                     }}
-                    className="w-8 h-8 rounded-lg bg-[#0F382C] text-[#FDFBF7] hover:bg-[#164E3D] transition flex items-center justify-center"
+                    className="w-8 h-8 rounded-lg bg-[#0F382C] text-[#FDFBF7] hover:bg-[#164E3D] transition flex items-center justify-center dark:bg-[#195442] dark:hover:bg-[#216B54]"
                     title={isSavedHere ? (lang === 'ar' ? 'متابعة من آخر موضع' : 'Resume lesson') : t('play_this_lesson')}
                   >
                     {isThisLessonPlaying ? (
@@ -445,13 +445,13 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
       {/* Continue Listening (Last Played) Card */}
       {lastPlayed && (
-        <div className="bg-white rounded-2xl border border-[#E0D4C1] px-4 py-4 sm:px-6 sm:py-4 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#E0D4C1] px-4 py-4 sm:px-6 sm:py-4 shadow-xs dark:bg-[#0D211B] dark:border-[#264D40]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3 min-w-0 flex-1">
               <button
                 type="button"
                 onClick={handleResumeLastPlayed}
-                className="w-11 h-11 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center shrink-0 transition"
+                className="w-11 h-11 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center shrink-0 transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
                 aria-label={isLastPlayedActive && isPlaying ? t('pause_audio') : (lang === 'ar' ? 'متابعة الاستماع' : 'Continue listening')}
               >
                 {isLastPlayedActive && isPlaying ? (
@@ -462,7 +462,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               </button>
 
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-readex text-[#8C6D3B] font-medium">
+                <div className="flex items-center gap-1.5 text-[11px] font-readex text-[#8C6D3B] font-medium dark:text-[#DFC7A5]">
                   <History className="w-3.5 h-3.5 shrink-0" />
                   <span>{lang === 'ar' ? 'متابعة الاستماع' : 'Continue listening'}</span>
                   {lastPlayed.track.series && (
@@ -472,15 +472,15 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                     </>
                   )}
                 </div>
-                <div className="font-amiri font-bold text-lg text-[#0F382C] truncate">
+                <div className="font-amiri font-bold text-lg text-[#0F382C] truncate dark:text-[#F3ECE0]">
                   {lastPlayed.track.title}
                 </div>
 
                 {/* Progress bar + saved time */}
                 <div className="flex items-center gap-3 pt-0.5" dir="ltr">
-                  <div className="flex-1 h-1.5 bg-[#F4EFE6] rounded-full overflow-hidden max-w-md">
+                  <div className="flex-1 h-1.5 bg-[#F4EFE6] rounded-full overflow-hidden max-w-md dark:bg-[#122B23]">
                     <div
-                      className="h-full bg-[#0F382C] rounded-full transition-transform origin-left"
+                      className="h-full bg-[#0F382C] rounded-full transition-transform origin-left dark:bg-[#195442]"
                       style={{
                         transform: `scaleX(${lastPlayedProgressPct / 100})`,
                       }}
@@ -488,7 +488,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                   </div>
                   <span
                     dir="ltr"
-                    className="text-[11px] font-latin tabular-nums text-[#8C6D3B] shrink-0"
+                    className="text-[11px] font-latin tabular-nums text-[#8C6D3B] shrink-0 dark:text-[#DFC7A5]"
                   >
                     {formatDurationSeconds(displayLastPosition) || '00:00'}
                     {displayLastDuration > 0
@@ -503,7 +503,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <button
                 type="button"
                 onClick={handleResumeLastPlayed}
-                className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap"
+                className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {isLastPlayedActive && isPlaying ? (
                   <>
@@ -521,7 +521,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                 <button
                   type="button"
                   onClick={handleJumpToLastCourse}
-                  className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#FAF6EE] font-readex text-xs font-medium transition whitespace-nowrap"
+                  className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#FAF6EE] font-readex text-xs font-medium transition whitespace-nowrap dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]"
                 >
                   {lang === 'ar' ? 'عرض السلسلة' : 'Open course'}
                 </button>
@@ -529,7 +529,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <button
                 type="button"
                 onClick={clearLastPlayed}
-                className="p-2 rounded-xl text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#FAF6EE] transition"
+                className="p-2 rounded-xl text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#FAF6EE] transition dark:hover:bg-[#16362C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                 title={lang === 'ar' ? 'إخفاء' : 'Dismiss'}
                 aria-label={lang === 'ar' ? 'إخفاء آخر استماع' : 'Dismiss last played'}
               >
@@ -541,23 +541,23 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
       )}
 
       {/* Clean Compact Search, Dropdown Filters & Display Options Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3">
+      <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3 dark:bg-[#0D211B] dark:border-[#22473B]">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           {/* Search input */}
           <div className="relative md:col-span-5">
-            <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === 'ar' ? 'ابحث في الشروح والسلاسل...' : 'Search courses or series...'}
-              className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] text-[#1E1E1E] font-readex"
+              className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] text-[#1E1E1E] font-readex dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                 aria-label={t('clear_btn')}
               >
                 <X className="w-3.5 h-3.5" />
@@ -567,29 +567,29 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
           {/* Level dropdown */}
           <div className="relative md:col-span-2">
-            <Layers className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Layers className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
             <select
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value)}
               aria-label={t('level_filter')}
-              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
             >
               <option value="all">{t('all_levels')}</option>
               <option value="beginner">{t('beginner')}</option>
               <option value="intermediate">{t('intermediate')}</option>
               <option value="advanced">{t('advanced')}</option>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
           </div>
 
           {/* Category dropdown */}
           <div className="relative md:col-span-3">
-            <BookOpen className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <BookOpen className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               aria-label={t('science_filter')}
-              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+              className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
             >
               <option value="all">{t('all_categories')}</option>
               {categories.map((cat) => (
@@ -598,7 +598,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
           </div>
 
           {/* Status dropdown */}
@@ -607,19 +607,19 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label={t('filter_by_status')}
-              className="w-full px-3 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+              className="w-full px-3 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
             >
               <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All statuses'}</option>
               <option value="مكتمل">{translateAudioStatus('مكتمل')}</option>
               <option value="درس مستمر">{translateAudioStatus('درس مستمر')}</option>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
           </div>
         </div>
 
         {/* Bottom utility strip: result count + reset + per-page + view mode switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex">
-          <div className="flex items-center gap-3 text-[#8C6D3B]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex dark:border-[#204236]/80">
+          <div className="flex items-center gap-3 text-[#8C6D3B] dark:text-[#DFC7A5]">
             <span className="tabular-nums">
               {lang === 'ar'
                 ? `${filteredAudios.length} من ${audios.length} دورة`
@@ -629,7 +629,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium"
+                className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium dark:text-[#F3ECE0]"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>{lang === 'ar' ? 'إعادة الضبط' : 'Reset'}</span>
@@ -639,12 +639,12 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
           <div className="flex items-center gap-2.5">
             {/* Items per page */}
-            <label className="inline-flex items-center gap-1.5 text-[#8C6D3B]">
+            <label className="inline-flex items-center gap-1.5 text-[#8C6D3B] dark:text-[#DFC7A5]">
               <span>{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
               <select
                 value={pageSize}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer"
+                className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 {PAGE_SIZE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -657,7 +657,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
             {/* View mode toggle: Cards / Table */}
             <div
-              className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1]"
+              className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] dark:bg-[#122B23] dark:border-[#264D40]"
               role="group"
               aria-label={lang === 'ar' ? 'طريقة العرض' : 'Display mode'}
             >
@@ -666,8 +666,8 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                 onClick={() => handleDisplayModeChange('cards')}
                 className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
                   displayMode === 'cards'
-                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
-                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                 }`}
                 aria-pressed={displayMode === 'cards'}
               >
@@ -679,8 +679,8 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                 onClick={() => handleDisplayModeChange('table')}
                 className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
                   displayMode === 'table'
-                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
-                    : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                    ? 'bg-white text-[#0F382C] shadow-2xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]'
+                    : 'text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                 }`}
                 aria-pressed={displayMode === 'table'}
               >
@@ -694,17 +694,17 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
 
       {/* Courses Display */}
       {filteredAudios.length === 0 ? (
-        <div className="bg-white rounded-2xl p-10 text-center border border-[#E8DCC9]">
+        <div className="bg-white rounded-2xl p-10 text-center border border-[#E8DCC9] dark:bg-[#0D211B] dark:border-[#22473B]">
           <Headphones className="w-10 h-10 text-[#C5A880] mx-auto mb-2.5 opacity-60" />
-          <h3 className="font-amiri font-bold text-xl text-[#0F382C] mb-1">
+          <h3 className="font-amiri font-bold text-xl text-[#0F382C] mb-1 dark:text-[#F3ECE0]">
             {t('no_audios_found')}
           </h3>
-          <p className="text-xs text-[#8C6D3B] font-readex mb-3">{t('no_audios_found_desc')}</p>
+          <p className="text-xs text-[#8C6D3B] font-readex mb-3 dark:text-[#DFC7A5]">{t('no_audios_found_desc')}</p>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-semibold hover:bg-[#164E3D] transition"
+              className="px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-semibold hover:bg-[#164E3D] transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {lang === 'ar' ? 'عرض كافة الدورات' : 'Show all courses'}
             </button>
@@ -712,10 +712,10 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
         </div>
       ) : displayMode === 'table' ? (
         /* ================= TABLE VIEW ================= */
-        <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs dark:bg-[#0D211B] dark:border-[#22473B]">
           <div className="overflow-x-auto">
             <table className="w-full text-xs font-readex">
-              <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B]">
+              <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B] dark:bg-[#10261F] dark:border-[#22473B] dark:text-[#DFC7A5]">
                 <tr>
                   <th className="py-3 px-3 text-center w-10">#</th>
                   <th className="py-3 px-4 text-start">{lang === 'ar' ? 'الدورة / السلسلة' : 'Course / Series'}</th>
@@ -727,7 +727,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                   <th className="py-3 px-4 text-center w-44">{lang === 'ar' ? 'تشغيل' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADFCB]">
+              <tbody className="divide-y divide-[#EADFCB] dark:divide-[#204236]">
                 {paginatedAudios.map((course, idx) => {
                   const lessons = course.lessons || [];
                   const actualCount = lessons.length;
@@ -745,20 +745,20 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         id={`audio-course-${course.id}`}
                         className={`transition ${
                           isThisCourseLoaded
-                            ? 'bg-[#F4EFE6]/60'
+                            ? 'bg-[#F4EFE6]/60 dark:bg-[#132E25]'
                             : initialCourseId === course.id
-                            ? 'bg-[#FAF6EE]'
-                            : 'hover:bg-[#FDFBF7]'
+                            ? 'bg-[#FAF6EE] dark:bg-[#10261F]'
+                            : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'
                         }`}
                       >
-                        <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B]">
+                        <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] dark:text-[#DFC7A5]">
                           {startIndexOffset + idx + 1}
                         </td>
                         <td className="py-3 px-4 min-w-[200px]">
-                          <div className="font-amiri font-bold text-base text-[#0F382C] leading-snug">
+                          <div className="font-amiri font-bold text-base text-[#0F382C] leading-snug dark:text-[#F3ECE0]">
                             {course.title}
                           </div>
-                          <div className="text-[11px] text-[#8C6D3B] truncate max-w-sm">
+                          <div className="text-[11px] text-[#8C6D3B] truncate max-w-sm dark:text-[#DFC7A5]">
                             {course.series}
                             <span className="sm:hidden">
                               {' '}· {translateLevel(course.level)}
@@ -768,27 +768,27 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         <td className={`py-3 px-3 font-medium whitespace-nowrap hidden sm:table-cell ${getLevelTextClass(course.levelId || course.level)}`}>
                           {translateLevel(course.level)}
                         </td>
-                        <td className="py-3 px-3 text-[#2D332F] whitespace-nowrap hidden lg:table-cell">
+                        <td className="py-3 px-3 text-[#2D332F] whitespace-nowrap hidden lg:table-cell dark:text-[#D5DBD6]">
                           {translateCategory(course.category)}
                         </td>
-                        <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C]">
+                        <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C] dark:text-[#F3ECE0]">
                           {actualCount}
                           {course.expectedLessons && actualCount < course.expectedLessons ? (
-                            <span className="text-[#8C6D3B] font-normal">/{course.expectedLessons}</span>
+                            <span className="text-[#8C6D3B] font-normal dark:text-[#DFC7A5]">/{course.expectedLessons}</span>
                           ) : null}
                         </td>
                         <td
                           dir="ltr"
-                          className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] whitespace-nowrap hidden md:table-cell"
+                          className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] whitespace-nowrap hidden md:table-cell dark:text-[#DFC7A5]"
                         >
                           {totalDuration || '—'}
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap hidden xl:table-cell">
-                          <span className="inline-flex items-center gap-1 text-[#2D332F]">
+                          <span className="inline-flex items-center gap-1 text-[#2D332F] dark:text-[#D5DBD6]">
                             {course.status === 'مكتمل' ? (
-                              <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
+                              <CheckCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                             ) : (
-                              <Radio className="w-3.5 h-3.5 text-amber-700" />
+                              <Radio className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
                             )}
                             <span>{translateAudioStatus(course.status)}</span>
                           </span>
@@ -799,7 +799,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handlePlayCourse(course)}
-                                className="w-8 h-8 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center transition"
+                                className="w-8 h-8 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#DFC7A5] flex items-center justify-center transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
                                 title={isThisCourseLoaded && isPlaying ? t('pause_audio') : t('play_audio')}
                               >
                                 {isThisCourseLoaded && isPlaying ? (
@@ -816,8 +816,8 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                                 onClick={() => toggleCourseExpand(course.id)}
                                 className={`h-8 px-2.5 rounded-lg border text-[11px] font-medium flex items-center gap-1 transition whitespace-nowrap ${
                                   isExpanded
-                                    ? 'bg-[#0F382C] text-white border-[#0F382C]'
-                                    : 'border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6]'
+                                    ? 'bg-[#0F382C] text-white border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                                    : 'border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                                 }`}
                                 title={isExpanded ? t('hide_lessons') : t('view_lessons')}
                               >
@@ -835,7 +835,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                                 href={course.matnPdfUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-8 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center justify-center transition"
+                                className="w-8 h-8 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center justify-center transition dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200"
                                 title={lang === 'ar' ? 'المتن PDF' : 'Matn PDF'}
                               >
                                 <FileText className="w-3.5 h-3.5" />
@@ -845,11 +845,11 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                             <button
                               type="button"
                               onClick={() => handleShareCourse(course)}
-                              className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                              className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                               title={t('share_course')}
                             >
                               {copiedCourseId === course.id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                               ) : (
                                 <Share2 className="w-3.5 h-3.5" />
                               )}
@@ -890,10 +890,10 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
               <div
                 id={`audio-course-${course.id}`}
                 key={course.id}
-                className={`bg-white rounded-2xl border shadow-xs hover:border-[#0F382C]/40 transition overflow-hidden ${
+                className={`bg-white rounded-2xl border shadow-xs hover:border-[#0F382C]/40 transition overflow-hidden dark:bg-[#0D211B] dark:hover:border-[#C5A880]/50 ${
                   initialCourseId === course.id || isThisCoursePlaying
                     ? 'border-[#0F382C]/60'
-                    : 'border-[#E8DCC9]'
+                    : 'border-[#E8DCC9] dark:border-[#22473B]'
                 }`}
               >
                 <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -904,30 +904,30 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         {translateLevel(course.level)}
                       </span>
                       <span aria-hidden="true" className="text-[#C5A880]">·</span>
-                      <span className="text-[#0F382C]">{translateCategory(course.category)}</span>
+                      <span className="text-[#0F382C] dark:text-[#F3ECE0]">{translateCategory(course.category)}</span>
                       <span aria-hidden="true" className="text-[#C5A880]">·</span>
-                      <span className="inline-flex items-center gap-1 text-[#8C6D3B]">
+                      <span className="inline-flex items-center gap-1 text-[#8C6D3B] dark:text-[#DFC7A5]">
                         {course.status === 'مكتمل' ? (
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-700" />
+                          <CheckCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                         ) : (
-                          <Radio className="w-3.5 h-3.5 text-amber-700" />
+                          <Radio className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
                         )}
                         <span>{translateAudioStatus(course.status)}</span>
                       </span>
                     </div>
 
-                    <h3 className="font-amiri font-bold text-xl sm:text-2xl text-[#0F382C]">
+                    <h3 className="font-amiri font-bold text-xl sm:text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
                       {course.title}
                     </h3>
 
                     {course.description && (
-                      <p className="font-naskh text-xs sm:text-sm text-[#4A504C] leading-relaxed line-clamp-2 max-w-3xl">
+                      <p className="font-naskh text-xs sm:text-sm text-[#4A504C] dark:text-[#C9D3CE] leading-relaxed line-clamp-2 max-w-3xl">
                         {course.description}
                       </p>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-readex text-[#8C6D3B] pt-1">
-                      <span className="text-[#0F382C] font-medium tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-readex text-[#8C6D3B] pt-1 dark:text-[#DFC7A5]">
+                      <span className="text-[#0F382C] font-medium tabular-nums dark:text-[#F3ECE0]">
                         {actualLessonCount} {t('recorded_lessons')}
                         {course.expectedLessons && actualLessonCount < course.expectedLessons
                           ? ` / ${course.expectedLessons}`
@@ -960,7 +960,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                       <button
                         type="button"
                         onClick={() => handlePlayCourse(course)}
-                        className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap"
+                        className="px-4 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] font-readex text-xs font-semibold flex items-center gap-2 transition whitespace-nowrap dark:bg-[#195442] dark:hover:bg-[#216B54]"
                       >
                         {isThisCoursePlaying && isPlaying ? (
                           <>
@@ -975,7 +975,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         )}
                       </button>
                     ) : (
-                      <span className="text-xs font-readex text-[#8C6D3B] px-2">
+                      <span className="text-xs font-readex text-[#8C6D3B] px-2 dark:text-[#DFC7A5]">
                         {lang === 'ar' ? 'قريباً' : 'Coming soon'}
                       </span>
                     )}
@@ -984,9 +984,9 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleCourseExpand(course.id)}
-                        className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] transition text-xs font-readex flex items-center gap-1.5 font-medium whitespace-nowrap"
+                        className="px-3 py-2 rounded-xl border border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] transition text-xs font-readex flex items-center gap-1.5 font-medium whitespace-nowrap dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                       >
-                        <ListMusic className="w-3.5 h-3.5 text-[#8C6D3B]" />
+                        <ListMusic className="w-3.5 h-3.5 text-[#8C6D3B] dark:text-[#DFC7A5]" />
                         <span>
                           {isExpanded ? t('hide_lessons') : `${t('view_lessons')} (${actualLessonCount})`}
                         </span>
@@ -1003,7 +1003,7 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                         href={course.matnPdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-readex text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap"
+                        className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-readex text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>PDF</span>
@@ -1013,11 +1013,11 @@ export const AudioLecturesHub: React.FC<AudioLecturesHubProps> = ({
                     <button
                       type="button"
                       onClick={() => handleShareCourse(course)}
-                      className="p-2 rounded-xl border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition"
+                      className="p-2 rounded-xl border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                       title={t('share_course')}
                     >
                       {copiedCourseId === course.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       ) : (
                         <Share2 className="w-3.5 h-3.5" />
                       )}

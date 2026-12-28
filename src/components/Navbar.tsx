@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { IslamicSeal } from './IslamicSeal';
 import { PWAInstallButton } from './PWAInstallButton';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import {
   BookOpen,
   Headphones,
@@ -14,7 +15,9 @@ import {
   Languages,
   Search,
   Sparkles,
-  MapPin
+  MapPin,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -31,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   duaHeader = 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ'
 }) => {
   const { lang, toggleLanguage } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [drawerTop, setDrawerTop] = useState(104);
 
@@ -129,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-50 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DCC9] shadow-xs"
+        className="sticky top-0 z-50 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#E8DCC9] shadow-xs dark:bg-[#0A1C16]/95 dark:border-[#22473B]"
       >
         {/* 1. Serene Top Du'ā Ribbon - Single-line, perfectly balanced */}
         <div className="bg-[#0B2C23] text-[#DFC7A5] pt-safe-ribbon px-3 sm:px-4 border-b border-[#C5A880]/20 text-center relative overflow-hidden">
@@ -157,10 +161,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="flex flex-col min-w-0">
-                <span className="font-amiri font-bold text-base sm:text-xl text-[#0F382C] tracking-tight group-hover:text-[#185341] transition truncate">
+                <span className="font-amiri font-bold text-base sm:text-xl text-[#0F382C] tracking-tight group-hover:text-[#185341] transition truncate dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'أَبُو سَعِيدٍ ابْنُ بَيْضَاءَ' : 'Ibn Baydoah'}
                 </span>
-                <span className="hidden sm:inline text-[11px] text-[#9A7947] font-readex font-medium truncate max-w-[220px] lg:max-w-none">
+                <span className="hidden sm:inline text-[11px] text-[#9A7947] font-readex font-medium truncate max-w-[220px] lg:max-w-none dark:text-[#DFC7A5]">
                   {lang === 'ar' ? 'طالب علم وباحث في العلوم الشرعية واللغوية' : 'Classical Islamic & Linguistic Studies'}
                 </span>
               </div>
@@ -176,8 +180,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleNavClick(item.id)}
                     className={`px-3.5 py-2 rounded-xl text-xs xl:text-sm font-readex transition-all duration-200 whitespace-nowrap ${
                       isActive
-                        ? 'bg-[#0F382C] text-white shadow-xs font-semibold'
-                        : 'text-[#2D312E] hover:text-[#0F382C] hover:bg-[#F2ECE1] font-medium'
+                        ? 'bg-[#0F382C] text-white shadow-xs font-semibold dark:bg-[#195442]'
+                        : 'text-[#2D312E] hover:text-[#0F382C] hover:bg-[#F2ECE1] font-medium dark:hover:bg-[#173A2F] dark:text-[#D5DBD6] dark:hover:text-[#FDFBF7]'
                     }`}
                   >
                     {lang === 'ar' ? item.labelAr : item.labelEn}
@@ -193,11 +197,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick('contact')}
                 className={`hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-readex font-semibold transition border shadow-xs ${
                   activeTab === 'contact'
-                    ? 'bg-[#0F382C] text-white border-[#0F382C]'
-                    : 'bg-[#C5A880]/15 text-[#0F382C] border-[#C5A880]/40 hover:bg-[#C5A880]/25'
+                    ? 'bg-[#0F382C] text-white border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                    : 'bg-[#C5A880]/15 text-[#0F382C] border-[#C5A880]/40 hover:bg-[#C5A880]/25 dark:text-[#F3ECE0]'
                 }`}
               >
-                <MessageSquare className="w-3.5 h-3.5 text-[#A58455]" />
+                <MessageSquare className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'طرح سؤال' : 'Ask Question'}</span>
               </button>
 
@@ -208,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     onOpenSearch();
                   }}
-                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl text-[#0F382C] hover:bg-[#F2ECE1] border border-[#E0D4C1] transition"
+                  className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl text-[#0F382C] hover:bg-[#F2ECE1] border border-[#E0D4C1] transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                   title={lang === 'ar' ? 'بحث شامل في المنصة' : 'Search platform'}
                   aria-label="Search"
                 >
@@ -216,14 +220,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
+              {/* Theme Switcher */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F2ECE1] transition shadow-xs dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
+                title={isDark ? (lang === 'ar' ? 'الوضع النهاري' : 'Light mode') : (lang === 'ar' ? 'الوضع الليلي' : 'Dark mode')}
+                aria-label={isDark ? (lang === 'ar' ? 'تفعيل الوضع النهاري' : 'Switch to light mode') : (lang === 'ar' ? 'تفعيل الوضع الليلي' : 'Switch to dark mode')}
+              >
+                {isDark ? <Sun className="w-4 h-4 text-[#DFC7A5]" /> : <Moon className="w-4 h-4 text-[#0F382C] dark:text-[#F3ECE0]" />}
+              </button>
+
               {/* Language Switcher */}
               <button
                 onClick={toggleLanguage}
-                className="h-9 sm:h-10 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl border border-[#E0D4C1] bg-white text-xs font-readex text-[#0F382C] hover:bg-[#F2ECE1] transition shadow-xs"
+                className="h-9 sm:h-10 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-xl border border-[#E0D4C1] bg-white text-xs font-readex text-[#0F382C] hover:bg-[#F2ECE1] transition shadow-xs dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                 title="تغيير اللغة / Switch Language"
                 aria-label="Toggle language"
               >
-                <Languages className="w-3.5 h-3.5 text-[#A58455]" />
+                <Languages className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                 <span className="font-bold text-[11px] sm:text-xs">{lang === 'ar' ? 'EN' : 'عربي'}</span>
               </button>
 
@@ -234,7 +249,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 ref={menuToggleRef}
                 onClick={() => setMobileMenuOpen(prev => !prev)}
-                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-[#0F382C] hover:bg-[#F2ECE1] border border-[#E0D4C1] transition"
+                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-[#0F382C] hover:bg-[#F2ECE1] border border-[#E0D4C1] transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                 title={lang === 'ar' ? 'القائمة الرئيسية' : 'Main Menu'}
                 aria-label="Toggle mobile menu"
                 aria-expanded={mobileMenuOpen}
@@ -257,10 +272,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             ref={mobileMenuRef}
             onClick={e => e.stopPropagation()}
             style={{ maxHeight: `calc(100vh - ${drawerTop}px)` }}
-            className="bg-[#FDFBF7] border-b border-[#E8DCC9] shadow-2xl px-5 pt-3 pb-8 space-y-4 overflow-y-auto animate-fadeIn"
+            className="bg-[#FDFBF7] border-b border-[#E8DCC9] shadow-2xl px-5 pt-3 pb-8 space-y-4 overflow-y-auto animate-fadeIn dark:bg-[#081511] dark:border-[#22473B]"
           >
             <div className="space-y-1">
-              <p className="text-[11px] font-readex uppercase tracking-wider text-[#A58455] px-2 py-1 font-semibold">
+              <p className="text-[11px] font-readex uppercase tracking-wider text-[#A58455] px-2 py-1 font-semibold dark:text-[#DFC7A5]">
                 {lang === 'ar' ? 'أقسام المنصة العلمية' : 'Platform Sections'}
               </p>
               {navItems.map((item) => {
@@ -272,11 +287,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => handleNavClick(item.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-readex transition ${
                       isActive
-                        ? 'bg-[#0F382C] text-white font-bold shadow-xs'
-                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6] font-medium'
+                        ? 'bg-[#0F382C] text-white font-bold shadow-xs dark:bg-[#195442]'
+                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6] font-medium dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]'
                     }`}
                   >
-                    <IconComponent className={`w-4 h-4 ${isActive ? 'text-[#DFC7A5]' : 'text-[#A58455]'}`} />
+                    <IconComponent className={`w-4 h-4 ${isActive ? 'text-[#DFC7A5]' : 'text-[#A58455] dark:text-[#DFC7A5]'}`} />
                     <span>{lang === 'ar' ? item.labelAr : item.labelEn}</span>
                   </button>
                 );
@@ -284,10 +299,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Quick Actions in Mobile Drawer */}
-            <div className="pt-3 border-t border-[#E8DCC9] space-y-2">
+            <div className="pt-3 border-t border-[#E8DCC9] space-y-2 dark:border-[#22473B]">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-[#E0D4C1] text-[#0F382C] text-xs font-readex font-semibold hover:bg-[#F4EFE6] transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
+              >
+                {isDark ? <Sun className="w-4 h-4 text-[#DFC7A5]" /> : <Moon className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5]" />}
+                <span>
+                  {isDark
+                    ? (lang === 'ar' ? 'التبديل للوضع النهاري' : 'Switch to Light Mode')
+                    : (lang === 'ar' ? 'التبديل للوضع الليلي' : 'Switch to Dark Mode')}
+                </span>
+              </button>
+
               <button
                 onClick={() => handleNavClick('contact')}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold shadow-xs hover:bg-[#164E3D] transition"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold shadow-xs hover:bg-[#164E3D] transition dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <MessageSquare className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'طرح سؤال أو استفتاء شرعي' : 'Ask Scholarly Question / Inquiry'}</span>
@@ -297,8 +325,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Quick Scholar Location Note */}
-            <div className="pt-2 text-center text-[11px] text-[#7A6440] font-readex flex items-center justify-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#A58455]" />
+            <div className="pt-2 text-center text-[11px] text-[#7A6440] font-readex flex items-center justify-center gap-1.5 dark:text-[#D4BC96]">
+              <MapPin className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
               <span>{lang === 'ar' ? 'مركز الإمام سيبويه، إلورن - نيجيريا' : 'Markaz Sībawayh, Ilorin, Nigeria'}</span>
             </div>
           </div>

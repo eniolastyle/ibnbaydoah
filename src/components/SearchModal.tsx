@@ -87,29 +87,29 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border-2 border-[#C5A880] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+      <div className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border-2 border-[#C5A880] shadow-2xl overflow-hidden flex flex-col max-h-[80vh] dark:bg-[#081511]">
         {/* Search Input Bar */}
-        <div className="p-4 sm:p-5 border-b border-[#C5A880]/30 flex items-center gap-3 bg-white">
-          <Search className="w-5 h-5 text-[#A58455]" />
+        <div className="p-4 sm:p-5 border-b border-[#C5A880]/30 flex items-center gap-3 bg-white dark:bg-[#0D211B]">
+          <Search className="w-5 h-5 text-[#A58455] dark:text-[#DFC7A5]" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={t('search_modal_placeholder')}
-            className="flex-1 bg-transparent text-sm sm:text-base font-readex focus:outline-none text-[#1E1E1E]"
+            className="flex-1 bg-transparent text-sm sm:text-base font-readex focus:outline-none text-[#1E1E1E] dark:text-[#F3ECE0]"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="text-xs text-[#A58455] hover:text-[#0F382C] font-readex"
+              className="text-xs text-[#A58455] hover:text-[#0F382C] font-readex dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
             >
               {t('clear_btn')}
             </button>
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F4EFE6] hover:bg-[#C5A880]/30 text-[#0F382C] flex items-center justify-center font-bold"
+            className="w-8 h-8 rounded-full bg-[#F4EFE6] hover:bg-[#C5A880]/30 text-[#0F382C] flex items-center justify-center font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
           >
             ✕
           </button>
@@ -118,11 +118,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         {/* Results Container */}
         <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
           {!q ? (
-            <div className="text-center py-8 text-[#A58455] font-readex text-xs">
+            <div className="text-center py-8 text-[#A58455] font-readex text-xs dark:text-[#DFC7A5]">
               {t('search_empty_hint')}
             </div>
           ) : totalMatches === 0 ? (
-            <div className="text-center py-8 text-[#A58455] font-readex text-xs">
+            <div className="text-center py-8 text-[#A58455] font-readex text-xs dark:text-[#DFC7A5]">
               {t('search_no_results')} «{query}»
             </div>
           ) : (
@@ -130,7 +130,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Books Results */}
               {matchedBooks.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5">
+                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5 dark:text-[#DFC7A5]">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{t('search_books_section')} ({matchedBooks.length})</span>
                   </h4>
@@ -142,17 +142,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectResult('library', b.id);
                           onClose();
                         }}
-                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition"
+                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F]"
                       >
                         <div>
-                          <span className="font-amiri font-bold text-base text-[#0F382C] block">
+                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0]">
                             {b.title}
                           </span>
-                          <span className="text-[#A58455] text-[11px]">
+                          <span className="text-[#A58455] text-[11px] dark:text-[#DFC7A5]">
                             {translateCategory(b.category)} • {translateStatus(b.status)}
                           </span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180" />
+                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180 dark:text-[#DFC7A5]" />
                       </div>
                     ))}
                   </div>
@@ -162,7 +162,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Audios Results */}
               {matchedAudios.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5">
+                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5 dark:text-[#DFC7A5]">
                     <Headphones className="w-3.5 h-3.5" />
                     <span>{t('search_audios_section')} ({matchedAudios.length})</span>
                   </h4>
@@ -174,17 +174,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectResult('audios', a.id);
                           onClose();
                         }}
-                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition"
+                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F]"
                       >
                         <div>
-                          <span className="font-amiri font-bold text-base text-[#0F382C] block">
+                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0]">
                             {a.title}
                           </span>
-                          <span className="text-[#A58455] text-[11px]">
+                          <span className="text-[#A58455] text-[11px] dark:text-[#DFC7A5]">
                             {a.series} • {translateLevel(a.level)}
                           </span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180" />
+                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180 dark:text-[#DFC7A5]" />
                       </div>
                     ))}
                   </div>
@@ -194,7 +194,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Poems Results */}
               {matchedPoems.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5">
+                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5 dark:text-[#DFC7A5]">
                     <Feather className="w-3.5 h-3.5" />
                     <span>{t('search_poetry_section')} ({matchedPoems.length})</span>
                   </h4>
@@ -206,17 +206,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectResult('poetry', p.id);
                           onClose();
                         }}
-                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition"
+                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F]"
                       >
                         <div>
-                          <span className="font-amiri font-bold text-base text-[#0F382C] block">
+                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0]">
                             {p.title}
                           </span>
-                          <span className="text-[#A58455] text-[11px]">
+                          <span className="text-[#A58455] text-[11px] dark:text-[#DFC7A5]">
                             {translateMeter(p.meter)} • {p.totalVerses} {t('verses_count')}
                           </span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180" />
+                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180 dark:text-[#DFC7A5]" />
                       </div>
                     ))}
                   </div>
@@ -226,7 +226,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Articles Results */}
               {matchedArticles.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5">
+                  <h4 className="text-xs font-readex font-bold text-[#A58455] flex items-center gap-1.5 dark:text-[#DFC7A5]">
                     <FileText className="w-3.5 h-3.5" />
                     <span>{t('search_articles_section')} ({matchedArticles.length})</span>
                   </h4>
@@ -238,17 +238,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           onSelectResult('articles', art.id);
                           onClose();
                         }}
-                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition"
+                        className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F]"
                       >
                         <div>
-                          <span className="font-amiri font-bold text-base text-[#0F382C] block">
+                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0]">
                             {art.title}
                           </span>
-                          <span className="text-[#A58455] text-[11px]">
+                          <span className="text-[#A58455] text-[11px] dark:text-[#DFC7A5]">
                             {translateArticleType(art.type)} • {art.date}
                           </span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180" />
+                        <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180 dark:text-[#DFC7A5]" />
                       </div>
                     ))}
                   </div>

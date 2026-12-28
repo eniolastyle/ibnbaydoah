@@ -260,7 +260,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
     poem.verses.length > 0 ? Math.round((memorizedCount / poem.verses.length) * 100) : 0;
 
   return (
-    <div className="bg-[#FDFBF7] rounded-2xl border border-[#DFD2BC] shadow-sm overflow-hidden">
+    <div className="bg-[#FDFBF7] rounded-2xl border border-[#DFD2BC] shadow-sm overflow-hidden dark:bg-[#081511]">
       {/* Compact Editorial Header */}
       <div className="bg-[#0F382C] text-[#FDFBF7] px-5 py-5 sm:px-7 sm:py-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-arabesque-dark opacity-25 pointer-events-none" />
@@ -349,11 +349,11 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
       </div>
 
       {/* Creative Display & Reading Toolbar */}
-      <div className="bg-[#F4EFE6] border-b border-[#E0D4C1] px-4 py-3 sm:px-6 space-y-2.5 font-readex">
+      <div className="bg-[#F4EFE6] border-b border-[#E0D4C1] px-4 py-3 sm:px-6 space-y-2.5 font-readex dark:bg-[#122B23] dark:border-[#264D40]">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Display Mode Segmented Switcher */}
           <div
-            className="inline-flex items-center rounded-xl bg-white p-1 border border-[#E0D4C1]"
+            className="inline-flex items-center rounded-xl bg-white p-1 border border-[#E0D4C1] dark:bg-[#0D211B] dark:border-[#264D40]"
             role="group"
             aria-label={lang === 'ar' ? 'وضع القراءة' : 'Reading mode'}
           >
@@ -362,8 +362,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               onClick={() => setAndSaveMode('sheet')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
                 readerMode === 'sheet'
-                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold'
-                  : 'text-[#0F382C] hover:bg-[#FAF6EE]'
+                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold dark:bg-[#195442]'
+                  : 'text-[#0F382C] hover:bg-[#FAF6EE] dark:hover:bg-[#16362C] dark:text-[#F3ECE0]'
               }`}
               aria-pressed={readerMode === 'sheet'}
             >
@@ -375,8 +375,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               onClick={() => setAndSaveMode('cards')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
                 readerMode === 'cards'
-                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold'
-                  : 'text-[#0F382C] hover:bg-[#FAF6EE]'
+                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold dark:bg-[#195442]'
+                  : 'text-[#0F382C] hover:bg-[#FAF6EE] dark:hover:bg-[#16362C] dark:text-[#F3ECE0]'
               }`}
               aria-pressed={readerMode === 'cards'}
             >
@@ -388,8 +388,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               onClick={() => setAndSaveMode('memorize')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition whitespace-nowrap ${
                 readerMode === 'memorize'
-                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold'
-                  : 'text-[#0F382C] hover:bg-[#FAF6EE]'
+                  ? 'bg-[#0F382C] text-[#FDFBF7] font-semibold dark:bg-[#195442]'
+                  : 'text-[#0F382C] hover:bg-[#FAF6EE] dark:hover:bg-[#16362C] dark:text-[#F3ECE0]'
               }`}
               aria-pressed={readerMode === 'memorize'}
             >
@@ -400,19 +400,19 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
 
           {/* Search Verses */}
           <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('search_verses_placeholder')}
-              className="w-full ps-8 pe-8 py-1.5 text-xs bg-white rounded-xl border border-[#E0D4C1] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 text-[#1E1E1E]"
+              className="w-full ps-8 pe-8 py-1.5 text-xs bg-white rounded-xl border border-[#E0D4C1] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 text-[#1E1E1E] dark:bg-[#0D211B] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8C6D3B] hover:text-[#0F382C]"
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                 aria-label={t('clear_btn')}
               >
                 <X className="w-3.5 h-3.5" />
@@ -427,8 +427,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               onClick={toggleTashkeel}
               className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap ${
                 showTashkeel
-                  ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C]'
-                  : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE]'
+                  ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                  : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE] dark:bg-[#0D211B] dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]'
               }`}
               title={lang === 'ar' ? 'إظهار / إخفاء التشكيل' : 'Toggle diacritics (Tashkeel)'}
             >
@@ -441,8 +441,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                 onClick={toggleNumbers}
                 className={`p-1.5 rounded-lg border text-xs transition ${
                   showNumbers
-                    ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C]'
-                    : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE]'
+                    ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                    : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE] dark:bg-[#0D211B] dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]'
                 }`}
                 title={lang === 'ar' ? 'إظهار / إخفاء أرقام الأبيات' : 'Toggle verse numbers'}
                 aria-label={lang === 'ar' ? 'إظهار / إخفاء أرقام الأبيات' : 'Toggle verse numbers'}
@@ -451,7 +451,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               </button>
             )}
 
-            <div className="inline-flex rounded-lg border border-[#E0D4C1] bg-white p-0.5">
+            <div className="inline-flex rounded-lg border border-[#E0D4C1] bg-white p-0.5 dark:bg-[#0D211B] dark:border-[#264D40]">
               {(['normal', 'large', 'xlarge'] as FontScale[]).map((sz) => (
                 <button
                   key={sz}
@@ -459,8 +459,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   onClick={() => setAndSaveFontSize(sz)}
                   className={`px-2 py-1 text-[11px] rounded font-medium transition ${
                     fontSize === sz
-                      ? 'bg-[#0F382C] text-white font-semibold'
-                      : 'text-[#0F382C] hover:bg-[#F4EFE6]'
+                      ? 'bg-[#0F382C] text-white font-semibold dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]'
                   }`}
                 >
                   {sz === 'normal' ? t('font_normal') : sz === 'large' ? t('font_large') : t('font_grand')}
@@ -474,7 +474,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
         {readerMode === 'memorize' && (
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#E0D4C1]/80 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[#8C6D3B] font-medium me-1">
+              <span className="text-[#8C6D3B] font-medium me-1 dark:text-[#DFC7A5]">
                 {lang === 'ar' ? 'إخفاء:' : 'Hide:'}
               </span>
               {(
@@ -493,8 +493,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   }}
                   className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition ${
                     hideTarget === opt.id
-                      ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C]'
-                      : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE]'
+                      ? 'bg-[#0F382C] text-[#FDFBF7] border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                      : 'bg-white text-[#0F382C] border-[#E0D4C1] hover:bg-[#FAF6EE] dark:bg-[#0D211B] dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
                   {lang === 'ar' ? opt.ar : opt.en}
@@ -503,7 +503,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               <button
                 type="button"
                 onClick={isAllRevealed ? hideAll : revealAll}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E0D4C1] text-[#0F382C] hover:bg-[#FAF6EE] ms-1"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E0D4C1] text-[#0F382C] hover:bg-[#FAF6EE] ms-1 dark:bg-[#0D211B] dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 {isAllRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 <span>
@@ -519,8 +519,8 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
             </div>
 
             {/* Quiet Hifz progress */}
-            <div className="flex items-center gap-2 text-[#0F382C] tabular-nums">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+            <div className="flex items-center gap-2 text-[#0F382C] tabular-nums dark:text-[#F3ECE0]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
               <span className="font-medium">
                 {lang === 'ar'
                   ? `المحفوظ: ${memorizedCount} / ${poem.verses.length} (${memorizedPct}%)`
@@ -534,22 +534,22 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
       {/* Main Content Area */}
       <div className="p-4 sm:p-8 max-w-5xl mx-auto">
         {filteredVerses.length === 0 ? (
-          <div className="text-center py-12 text-[#8C6D3B] font-naskh">
+          <div className="text-center py-12 text-[#8C6D3B] font-naskh dark:text-[#DFC7A5]">
             {t('no_verses_found')}
           </div>
         ) : readerMode === 'sheet' ? (
           /* ================= 1. UNIFIED MANUSCRIPT / DIWAN SHEET (ALL VERSES ON ONE CARD) ================= */
-          <div className="bg-[#FBF8F1] rounded-2xl border border-[#D4C2A3] p-2 sm:p-3 shadow-xs">
-            <div className="rounded-xl border border-[#D4C2A3]/70 px-4 py-7 sm:px-10 sm:py-10 bg-[#FCF9F3]">
+          <div className="bg-[#FBF8F1] dark:bg-[#0B1E18] rounded-2xl border border-[#D4C2A3] dark:border-[#2A5144] p-2 sm:p-3 shadow-xs">
+            <div className="rounded-xl border border-[#D4C2A3]/70 dark:border-[#C5A880]/25 px-4 py-7 sm:px-10 sm:py-10 bg-[#FCF9F3] dark:bg-[#0D211B]">
               {/* Classical Diwan Title Cartouche */}
               <div className="text-center pb-6 mb-6 border-b border-[#E3D5BE] space-y-1.5">
-                <div className="font-amiri text-sm text-[#8C6D3B]">
+                <div className="font-amiri text-sm text-[#8C6D3B] dark:text-[#DFC7A5]">
                   بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ
                 </div>
-                <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C]">
+                <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] dark:text-[#F3ECE0]">
                   {poem.title}
                 </h3>
-                <div className="text-xs font-readex text-[#8C6D3B]">
+                <div className="text-xs font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
                   {translateMeter(poem.meter)}
                   <span className="mx-2 text-[#C5A880]">·</span>
                   <span className="tabular-nums">
@@ -567,24 +567,24 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   return (
                     <div
                       key={verseKey}
-                      className="group relative py-2.5 sm:py-3 px-2 sm:px-4 rounded-lg hover:bg-[#F4EFE4]/80 transition border-b border-[#EDE2CF]/70 last:border-b-0"
+                      className="group relative py-2.5 sm:py-3 px-2 sm:px-4 rounded-lg hover:bg-[#F4EFE4]/80 dark:hover:bg-[#132E25] transition border-b border-[#EDE2CF]/70 dark:border-[#204236] last:border-b-0"
                     >
                       <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-y-1 md:gap-x-5">
                         {/* Verse Margin Number */}
                         {showNumbers ? (
                           <div className="flex md:block items-center justify-between md:w-8 text-center">
-                            <span className="inline-block font-amiri text-xs sm:text-sm font-bold tabular-nums text-[#9B7D4E]">
+                            <span className="inline-block font-amiri text-xs sm:text-sm font-bold tabular-nums text-[#9B7D4E] dark:text-[#DFC7A5]">
                               {verse.number}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopyVerse(verse, verseKey)}
-                              className="md:hidden p-1 text-[#9B7D4E] hover:text-[#0F382C]"
+                              className="md:hidden p-1 text-[#9B7D4E] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                               title={t('copy_verse')}
                               aria-label={t('copy_verse')}
                             >
                               {isCopied ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -596,7 +596,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
 
                         {/* Al-Sadr (Right Hemistich) */}
                         <div
-                          className={`font-amiri font-medium text-[#1C1A16] text-center md:text-right select-text ${getFontSizeClass()}`}
+                          className={`font-amiri font-medium text-[#1C1A16] text-center md:text-right select-text dark:text-[#F3ECE0] ${getFontSizeClass()}`}
                         >
                           {formatText(verse.sadr)}
                         </div>
@@ -608,7 +608,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
 
                         {/* Al-'Ajuz (Left Hemistich) */}
                         <div
-                          className={`font-amiri font-medium text-[#1C1A16] text-center md:text-left select-text ${getFontSizeClass()}`}
+                          className={`font-amiri font-medium text-[#1C1A16] text-center md:text-left select-text dark:text-[#F3ECE0] ${getFontSizeClass()}`}
                         >
                           {formatText(verse.ajuz)}
                         </div>
@@ -617,12 +617,12 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                         <button
                           type="button"
                           onClick={() => handleCopyVerse(verse, verseKey)}
-                          className="hidden md:flex w-7 h-7 items-center justify-center rounded-md text-[#9B7D4E] hover:text-[#0F382C] hover:bg-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
+                          className="hidden md:flex w-7 h-7 items-center justify-center rounded-md text-[#9B7D4E] hover:text-[#0F382C] hover:bg-white opacity-0 group-hover:opacity-100 focus:opacity-100 transition dark:hover:bg-[#153128] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                           title={t('copy_verse')}
                           aria-label={t('copy_verse')}
                         >
                           {isCopied ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                            <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
@@ -634,16 +634,16 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
               </div>
 
               {/* Colophon */}
-              <div className="pt-6 mt-6 border-t border-[#E3D5BE] text-center font-amiri text-sm text-[#8C6D3B]">
+              <div className="pt-6 mt-6 border-t border-[#E3D5BE] text-center font-amiri text-sm text-[#8C6D3B] dark:text-[#DFC7A5]">
                 تَمَّتِ المَنْظُومَةُ بِحَمْدِ اللهِ
               </div>
             </div>
           </div>
         ) : readerMode === 'memorize' ? (
           /* ================= 2. MEMORIZATION (HIFZ) UNIFIED SHEET ================= */
-          <div className="bg-[#FBF8F1] rounded-2xl border border-[#D4C2A3] p-2 sm:p-3 shadow-xs">
-            <div className="rounded-xl border border-[#D4C2A3]/70 px-4 py-6 sm:px-8 sm:py-8 bg-[#FCF9F3]">
-              <div className="text-center text-xs font-readex text-[#8C6D3B] mb-5">
+          <div className="bg-[#FBF8F1] dark:bg-[#0B1E18] rounded-2xl border border-[#D4C2A3] dark:border-[#2A5144] p-2 sm:p-3 shadow-xs">
+            <div className="rounded-xl border border-[#D4C2A3]/70 dark:border-[#C5A880]/25 px-4 py-6 sm:px-8 sm:py-8 bg-[#FCF9F3] dark:bg-[#0D211B]">
+              <div className="text-center text-xs font-readex text-[#8C6D3B] mb-5 dark:text-[#DFC7A5]">
                 {lang === 'ar'
                   ? 'اضغط على أي شطر مخفي لإظهاره، وعلّم البيت عند إتقان حفظه.'
                   : 'Tap any hidden hemistich to reveal it, and check off verses once memorized.'}
@@ -670,7 +670,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                           <button
                             type="button"
                             onClick={() => toggleMemorizedVerse(verseKey)}
-                            className="text-emerald-700 hover:scale-110 transition"
+                            className="text-emerald-700 hover:scale-110 transition dark:text-emerald-300"
                             title={
                               isMemorized
                                 ? lang === 'ar'
@@ -688,7 +688,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                             )}
                           </button>
                           {showNumbers && (
-                            <span className="font-amiri text-xs sm:text-sm font-bold tabular-nums text-[#9B7D4E]">
+                            <span className="font-amiri text-xs sm:text-sm font-bold tabular-nums text-[#9B7D4E] dark:text-[#DFC7A5]">
                               {verse.number}
                             </span>
                           )}
@@ -703,14 +703,14 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                           }
                           className={`text-center md:text-right font-amiri font-medium rounded-lg px-3 py-1.5 transition ${getFontSizeClass()} ${
                             hideSadr
-                              ? 'bg-[#EFE6D5] text-transparent select-none hover:bg-[#E7DBC5] cursor-pointer relative'
+                              ? 'bg-[#EFE6D5] dark:bg-[#17382D] text-transparent select-none hover:bg-[#E7DBC5] dark:hover:bg-[#1E473A] cursor-pointer relative'
                               : hideTarget === 'sadr' || hideTarget === 'both'
-                              ? 'text-[#1C1A16] hover:bg-[#F4EFE4] cursor-pointer'
-                              : 'text-[#1C1A16] cursor-default'
+                              ? 'text-[#1C1A16] hover:bg-[#F4EFE4] cursor-pointer dark:text-[#F3ECE0]'
+                              : 'text-[#1C1A16] cursor-default dark:text-[#F3ECE0]'
                           }`}
                         >
                           {hideSadr && (
-                            <span className="absolute inset-0 flex items-center justify-center text-xs font-readex text-[#8C6D3B] select-none">
+                            <span className="absolute inset-0 flex items-center justify-center text-xs font-readex text-[#8C6D3B] select-none dark:text-[#DFC7A5]">
                               {lang === 'ar' ? 'اضغط لإظهار الصدر' : 'Tap to reveal'}
                             </span>
                           )}
@@ -731,14 +731,14 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                           }
                           className={`text-center md:text-left font-amiri font-medium rounded-lg px-3 py-1.5 transition ${getFontSizeClass()} ${
                             hideAjuz
-                              ? 'bg-[#EFE6D5] text-transparent select-none hover:bg-[#E7DBC5] cursor-pointer relative'
+                              ? 'bg-[#EFE6D5] dark:bg-[#17382D] text-transparent select-none hover:bg-[#E7DBC5] dark:hover:bg-[#1E473A] cursor-pointer relative'
                               : hideTarget === 'ajuz' || hideTarget === 'both'
-                              ? 'text-[#1C1A16] hover:bg-[#F4EFE4] cursor-pointer'
-                              : 'text-[#1C1A16] cursor-default'
+                              ? 'text-[#1C1A16] hover:bg-[#F4EFE4] cursor-pointer dark:text-[#F3ECE0]'
+                              : 'text-[#1C1A16] cursor-default dark:text-[#F3ECE0]'
                           }`}
                         >
                           {hideAjuz && (
-                            <span className="absolute inset-0 flex items-center justify-center text-xs font-readex text-[#8C6D3B] select-none">
+                            <span className="absolute inset-0 flex items-center justify-center text-xs font-readex text-[#8C6D3B] select-none dark:text-[#DFC7A5]">
                               {lang === 'ar' ? 'اضغط لإظهار العجز' : 'Tap to reveal'}
                             </span>
                           )}
@@ -765,12 +765,12 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   onClick={() => setFocusedVerse(isFocused ? null : verse.number)}
                   className={`group relative p-4 sm:p-5 rounded-xl border transition cursor-pointer ${
                     isFocused
-                      ? 'bg-[#0F382C]/5 border-[#0F382C]'
-                      : 'bg-white hover:bg-[#FCF9F2] border-[#E8DCC9] hover:border-[#C5A880]'
+                      ? 'bg-[#0F382C]/5 border-[#0F382C] dark:bg-[#1B5744]/20 dark:border-[#C5A880]/60'
+                      : 'bg-white hover:bg-[#FCF9F2] border-[#E8DCC9] hover:border-[#C5A880] dark:bg-[#0D211B] dark:border-[#22473B]'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2 text-xs text-[#8C6D3B]">
-                    <span className="font-amiri font-bold text-[#0F382C] tabular-nums">
+                  <div className="flex items-center justify-between mb-2 text-xs text-[#8C6D3B] dark:text-[#DFC7A5]">
+                    <span className="font-amiri font-bold text-[#0F382C] tabular-nums dark:text-[#F3ECE0]">
                       {t('verse_word')} {verse.number}
                     </span>
 
@@ -780,17 +780,17 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                         e.stopPropagation();
                         handleCopyVerse(verse, verseKey);
                       }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] text-[11px] font-readex transition border border-[#E0D4C1]"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] text-[11px] font-readex transition border border-[#E0D4C1] dark:bg-[#10261F] dark:hover:bg-[#1A4235] dark:border-[#264D40] dark:text-[#F3ECE0]"
                       title={t('copy_verse')}
                     >
                       {isCopied ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-700" />
-                          <span className="text-emerald-800 font-medium">{t('verse_copied')}</span>
+                          <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" />
+                          <span className="text-emerald-800 font-medium dark:text-emerald-200">{t('verse_copied')}</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-[#8C6D3B]" />
+                          <Copy className="w-3.5 h-3.5 text-[#8C6D3B] dark:text-[#DFC7A5]" />
                           <span>{t('copy_verse')}</span>
                         </>
                       )}
@@ -799,7 +799,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
 
                   <div
                     dir="rtl"
-                    className={`grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-5 font-amiri text-[#1C1A16] text-center ${getFontSizeClass()}`}
+                    className={`grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-5 font-amiri text-[#1C1A16] text-center dark:text-[#F3ECE0] ${getFontSizeClass()}`}
                   >
                     <div className="text-center md:text-right font-medium px-1 select-text">
                       {formatText(verse.sadr)}
@@ -829,7 +829,7 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
       </div>
 
       {/* Quiet Footer Info */}
-      <div className="bg-[#F4EFE6] border-t border-[#E0D4C1] px-4 py-3 text-center text-xs text-[#8C6D3B] font-readex">
+      <div className="bg-[#F4EFE6] border-t border-[#E0D4C1] px-4 py-3 text-center text-xs text-[#8C6D3B] font-readex dark:bg-[#122B23] dark:border-[#264D40] dark:text-[#DFC7A5]">
         <span>
           «{poem.title}» · {t('poem_by_author')}
         </span>

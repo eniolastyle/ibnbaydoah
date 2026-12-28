@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AudioProvider, useAudio } from './context/AudioContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { DEFAULT_AUDIO_BASE_URL } from './utils/audioUrl';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -30,7 +31,7 @@ import {
   isAdminHost,
   isLocalDevHost
 } from './utils/routing';
-import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye, ExternalLink, Languages } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye, ExternalLink, Languages, Sun, Moon } from 'lucide-react';
 import {
   Profile,
   Book,
@@ -73,6 +74,7 @@ const initialCategories = [
 
 function MainContent() {
   const { lang, t, toggleLanguage, translateCategory, translateStatus, translateMeter, translateArticleType } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
   const { currentTrack } = useAudio();
   const onAdminHost = useMemo(() => isAdminHost(), []);
   const allowAdminOnThisHost = useMemo(() => onAdminHost || isLocalDevHost(), [onAdminHost]);
@@ -373,8 +375,8 @@ function MainContent() {
   // Dedicated standalone Admin Portal on admin.ibnbaydoh.com.ng
   if (onAdminHost) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E]">
-        <header className="sticky top-0 z-40 bg-[#0F382C] text-[#FDFBF7] border-b border-[#C5A880]/40 shadow-sm pt-safe">
+      <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E] dark:bg-[#081511] dark:text-[#F3ECE0]">
+        <header className="sticky top-0 z-40 bg-[#0F382C] text-[#FDFBF7] border-b border-[#C5A880]/40 shadow-sm pt-safe dark:bg-[#195442]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <IslamicSeal size="sm" variant="gold" />
@@ -389,6 +391,15 @@ function MainContent() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-[#C5A880]/30 text-[#DFC7A5] transition"
+                title={isDark ? (lang === 'ar' ? 'الوضع النهاري' : 'Light mode') : (lang === 'ar' ? 'الوضع الليلي' : 'Dark mode')}
+                aria-label={isDark ? (lang === 'ar' ? 'تفعيل الوضع النهاري' : 'Switch to light mode') : (lang === 'ar' ? 'تفعيل الوضع الليلي' : 'Switch to dark mode')}
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
               <button
                 type="button"
                 onClick={toggleLanguage}
@@ -432,7 +443,7 @@ function MainContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E]">
+    <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1E1E1E] dark:bg-[#081511] dark:text-[#F3ECE0]">
       {/* Universal Top Navigation */}
       <Navbar
         activeTab={activeTab}
@@ -444,28 +455,28 @@ function MainContent() {
       {/* Main Body Pages View */}
       <main className="flex-1 pb-12 sm:pb-16 lg:pb-24">
         {activeTab !== 'home' && (
-          <div className="bg-[#FAF6EE]/90 border-b border-[#E8DCC9]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#FAF6EE]/90 dark:bg-[#0A1C16]/95 border-b border-[#E8DCC9] dark:border-[#22473B]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E0D4C1] hover:border-[#0F382C]/40 hover:bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-bold shadow-2xs transition shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E0D4C1] hover:border-[#0F382C]/40 hover:bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-bold shadow-2xs transition shrink-0 whitespace-nowrap dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:hover:border-[#C5A880]/50 dark:text-[#F3ECE0]"
                 >
-                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-0 ltr:rotate-180 text-[#A58455]" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-0 ltr:rotate-180 text-[#A58455] dark:text-[#DFC7A5]" />
                   <span>{t('back_btn')}</span>
                 </button>
 
                 <nav
                   aria-label="Breadcrumb"
-                  className="flex items-center gap-1.5 text-xs font-readex text-[#7A6440] min-w-0 flex-wrap"
+                  className="flex items-center gap-1.5 text-xs font-readex text-[#7A6440] min-w-0 flex-wrap dark:text-[#D4BC96]"
                 >
                   <button
                     type="button"
                     onClick={() => navigateTo('home', null)}
-                    className="inline-flex items-center gap-1 hover:text-[#0F382C] font-medium transition"
+                    className="inline-flex items-center gap-1 hover:text-[#0F382C] font-medium transition whitespace-nowrap dark:hover:text-[#FDFBF7]"
                   >
-                    <Home className="w-3.5 h-3.5 text-[#A58455]" />
+                    <Home className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                     <span>{t('home')}</span>
                   </button>
 
@@ -474,10 +485,10 @@ function MainContent() {
                   <button
                     type="button"
                     onClick={() => navigateTo(activeTab, null)}
-                    className={`truncate transition ${
+                    className={`truncate transition whitespace-nowrap ${
                       activeItemTitle
-                        ? 'hover:text-[#0F382C] font-medium'
-                        : 'text-[#0F382C] font-bold'
+                        ? 'hover:text-[#0F382C] font-medium dark:hover:text-[#FDFBF7]'
+                        : 'text-[#0F382C] font-bold dark:text-[#F3ECE0]'
                     }`}
                   >
                     {sectionLabelMap[activeTab]}
@@ -486,7 +497,7 @@ function MainContent() {
                   {activeItemTitle && (
                     <>
                       <ChevronLeft className="w-3.5 h-3.5 text-[#C5A880] ltr:rotate-180 shrink-0" />
-                      <span className="text-[#0F382C] font-bold truncate max-w-[200px] sm:max-w-xs">
+                      <span className="text-[#0F382C] font-bold truncate max-w-[180px] sm:max-w-xs dark:text-[#F3ECE0]">
                         {activeItemTitle}
                       </span>
                     </>
@@ -497,17 +508,17 @@ function MainContent() {
               <button
                 type="button"
                 onClick={handleShareCurrentPage}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E0D4C1] hover:border-[#0F382C]/40 hover:bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-semibold shadow-2xs transition shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E0D4C1] hover:border-[#0F382C]/40 hover:bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-semibold shadow-2xs transition shrink-0 whitespace-nowrap dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:hover:border-[#C5A880]/50 dark:text-[#F3ECE0]"
                 title={getShareableUrl(route)}
               >
                 {pageLinkCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">{t('link_copied')}</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-emerald-700 dark:text-emerald-300">{t('link_copied')}</span>
                   </>
                 ) : (
                   <>
-                    <Share2 className="w-3.5 h-3.5 text-[#A58455]" />
+                    <Share2 className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                     <span>{t('share_page')}</span>
                   </>
                 )}
@@ -530,18 +541,18 @@ function MainContent() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-28">
               {/* Featured Books Preview on Home */}
               <section className="space-y-8">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCC9] pb-6">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCC9] pb-6 dark:border-[#22473B]">
                   <div>
-                    <span className="text-xs font-readex text-[#8C6D3B] font-bold block mb-1.5 uppercase tracking-wider">
+                    <span className="text-xs font-readex text-[#8C6D3B] font-bold block mb-1.5 uppercase tracking-wider dark:text-[#DFC7A5]">
                       {t('featured_books_sub')}
                     </span>
-                    <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C]">
+                    <h2 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] dark:text-[#F3ECE0]">
                       {t('featured_books_title')}
                     </h2>
                   </div>
                   <button
                     onClick={() => handleNavigate('library')}
-                    className="text-xs sm:text-sm font-readex text-[#0F382C] hover:text-[#164E3D] font-bold hover:underline"
+                    className="text-xs sm:text-sm font-readex text-[#0F382C] hover:text-[#164E3D] font-bold hover:underline dark:text-[#F3ECE0] dark:hover:text-[#DFC7A5]"
                   >
                     {t('view_all_books')} ({books.length}) ←
                   </button>
@@ -552,35 +563,35 @@ function MainContent() {
                     <div
                       key={book.id}
                       onClick={() => navigateTo('library', book.id)}
-                      className="p-7 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] hover:border-[#0F382C]/40 shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between group"
+                      className="p-7 sm:p-8 rounded-3xl bg-white border border-[#E8DCC9] hover:border-[#0F382C]/40 shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between group dark:bg-[#0D211B] dark:border-[#22473B] dark:hover:border-[#C5A880]/50"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-4">
-                          <span className="text-xs font-readex px-3 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] font-semibold">
+                          <span className="text-xs font-readex px-3 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] font-semibold dark:bg-[#122B23] dark:text-[#F3ECE0]">
                             {translateCategory(book.category)}
                           </span>
                           <div className="flex items-center gap-1.5">
                             {book.isPaid && (
-                              <span className="text-[11px] font-readex font-bold px-2 py-0.5 rounded bg-[#FAF3E3] text-[#8C5B15] border border-[#C5A880]">
+                              <span className="text-[11px] font-readex font-bold px-2 py-0.5 rounded bg-[#FAF3E3] text-[#8C5B15] border border-[#C5A880] dark:bg-[#1E2A1E] dark:text-[#E8C589]">
                                 {book.price ? `${t('paid_book')} • ${book.price}` : t('paid_book')}
                               </span>
                             )}
-                            <span className="text-xs font-readex font-bold text-[#8C6D3B]">
+                            <span className="text-xs font-readex font-bold text-[#8C6D3B] dark:text-[#DFC7A5]">
                               {translateStatus(book.status)}
                             </span>
                           </div>
                         </div>
-                        <h3 className="font-amiri font-bold text-2xl text-[#0F382C] mb-3 group-hover:text-[#164E3D] transition">
+                        <h3 className="font-amiri font-bold text-2xl text-[#0F382C] mb-3 group-hover:text-[#164E3D] transition dark:text-[#F3ECE0]">
                           {book.title}
                         </h3>
-                        <p className="font-naskh text-sm text-[#2D332F] leading-[2.1] line-clamp-3">
+                        <p className="font-naskh text-sm text-[#2D332F] leading-[2.1] line-clamp-3 dark:text-[#D5DBD6]">
                           {book.description}
                         </p>
                       </div>
 
-                      <div className="pt-5 border-t border-[#E8DCC9] flex items-center justify-between text-xs font-readex text-[#8C6D3B] mt-6">
+                      <div className="pt-5 border-t border-[#E8DCC9] flex items-center justify-between text-xs font-readex text-[#8C6D3B] mt-6 dark:border-[#22473B] dark:text-[#DFC7A5]">
                         <span>{book.pages} {t('pages')}</span>
-                        <span className="text-[#0F382C] font-bold group-hover:translate-x-[-3px] rtl:group-hover:translate-x-[-3px] ltr:group-hover:translate-x-[3px] transition-transform">
+                        <span className="text-[#0F382C] font-bold group-hover:translate-x-[-3px] rtl:group-hover:translate-x-[-3px] ltr:group-hover:translate-x-[3px] transition-transform dark:text-[#F3ECE0]">
                           {t('view_details')} →
                         </span>
                       </div>
@@ -590,7 +601,7 @@ function MainContent() {
               </section>
 
               {/* Teaching Circle Schedule Banner */}
-              <section className="bg-gradient-to-r from-[#0F382C] via-[#164E3D] to-[#0F382C] rounded-3xl p-8 sm:p-14 text-[#FDFBF7] shadow-xl relative overflow-hidden border border-[#0F382C]">
+              <section className="bg-gradient-to-r from-[#0F382C] via-[#164E3D] to-[#0F382C] rounded-3xl p-8 sm:p-14 text-[#FDFBF7] shadow-xl relative overflow-hidden border border-[#0F382C] dark:border-[#C5A880]/60">
                 <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
                   <div className="max-w-2xl space-y-2">
@@ -617,19 +628,19 @@ function MainContent() {
               {/* Sample Poems & Daily Reflections Previews */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-14">
                 {/* Poetry Highlight */}
-                <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E8DCC9] shadow-xs space-y-6">
-                  <div className="flex items-center justify-between border-b border-[#E8DCC9] pb-4">
+                <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E8DCC9] shadow-xs space-y-6 dark:bg-[#0D211B] dark:border-[#22473B]">
+                  <div className="flex items-center justify-between border-b border-[#E8DCC9] pb-4 dark:border-[#22473B]">
                     <div>
-                      <span className="text-xs text-[#8C6D3B] font-readex font-bold block mb-1">
+                      <span className="text-xs text-[#8C6D3B] font-readex font-bold block mb-1 dark:text-[#DFC7A5]">
                         {t('poetry_box_sub')}
                       </span>
-                      <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C]">
+                      <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] dark:text-[#F3ECE0]">
                         {t('poetry_box_title')}
                       </h3>
                     </div>
                     <button
                       onClick={() => handleNavigate('poetry')}
-                      className="text-xs sm:text-sm font-readex text-[#0F382C] hover:underline font-bold"
+                      className="text-xs sm:text-sm font-readex text-[#0F382C] hover:underline font-bold dark:text-[#F3ECE0]"
                     >
                       {t('poetry_box_btn')} ←
                     </button>
@@ -641,7 +652,7 @@ function MainContent() {
                     ).slice(0, 3);
                     if (featuredHomePoems.length === 0) {
                       return (
-                        <div className="p-6 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] text-center font-readex text-xs text-[#7A6440]">
+                        <div className="p-6 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] text-center font-readex text-xs text-[#7A6440] dark:bg-[#10261F] dark:border-[#22473B] dark:text-[#D4BC96]">
                           {lang === 'ar'
                             ? 'لا توجد منظومات منشورة في الديوان حالياً.'
                             : 'No didactic poems are currently published.'}
@@ -652,17 +663,17 @@ function MainContent() {
                       <div
                         key={poem.id}
                         onClick={() => navigateTo('poetry', poem.id)}
-                        className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] cursor-pointer hover:border-[#0F382C]/50 transition"
+                        className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] cursor-pointer hover:border-[#0F382C]/50 transition dark:bg-[#10261F] dark:border-[#22473B]"
                       >
-                        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2 font-medium">
+                        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2 font-medium dark:text-[#DFC7A5]">
                           <span>{translateMeter(poem.meter)}</span>
                           <span>{poem.totalVerses || poem.verses?.length || 0} {t('verses_count')}</span>
                         </div>
-                        <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-2">
+                        <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-2 dark:text-[#F3ECE0]">
                           {poem.title}
                         </h4>
                         {poem.verses?.[0] && (
-                          <div dir="rtl" className="p-4 bg-white rounded-xl border border-[#E8DCC9] text-center font-amiri text-sm sm:text-base text-[#0F382C] leading-loose shadow-2xs">
+                          <div dir="rtl" className="p-4 bg-white rounded-xl border border-[#E8DCC9] text-center font-amiri text-sm sm:text-base text-[#0F382C] leading-loose shadow-2xs dark:bg-[#0D211B] dark:border-[#22473B] dark:text-[#F3ECE0]">
                             {poem.verses[0].sadr} ۞ {poem.verses[0].ajuz}
                           </div>
                         )}
@@ -672,19 +683,19 @@ function MainContent() {
                 </div>
 
                 {/* Daily Reflections Highlight */}
-                <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E8DCC9] shadow-xs space-y-6">
-                  <div className="flex items-center justify-between border-b border-[#E8DCC9] pb-4">
+                <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E8DCC9] shadow-xs space-y-6 dark:bg-[#0D211B] dark:border-[#22473B]">
+                  <div className="flex items-center justify-between border-b border-[#E8DCC9] pb-4 dark:border-[#22473B]">
                     <div>
-                      <span className="text-xs text-[#8C6D3B] font-readex font-bold block mb-1">
+                      <span className="text-xs text-[#8C6D3B] font-readex font-bold block mb-1 dark:text-[#DFC7A5]">
                         {t('reflections_box_sub')}
                       </span>
-                      <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C]">
+                      <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] dark:text-[#F3ECE0]">
                         {t('reflections_box_title')}
                       </h3>
                     </div>
                     <button
                       onClick={() => handleNavigate('articles')}
-                      className="text-xs sm:text-sm font-readex text-[#0F382C] hover:underline font-bold"
+                      className="text-xs sm:text-sm font-readex text-[#0F382C] hover:underline font-bold dark:text-[#F3ECE0]"
                     >
                       {t('reflections_box_btn')} ←
                     </button>
@@ -695,22 +706,22 @@ function MainContent() {
                       <div
                         key={art.id}
                         onClick={() => navigateTo('articles', art.id)}
-                        className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] hover:border-[#0F382C]/50 transition cursor-pointer"
+                        className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] hover:border-[#0F382C]/50 transition cursor-pointer dark:bg-[#10261F] dark:border-[#22473B]"
                       >
-                        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2 font-medium">
-                          <span className="font-semibold text-[#0F382C]">{translateArticleType(art.type)}</span>
+                        <div className="flex items-center justify-between text-xs font-readex text-[#8C6D3B] mb-2 font-medium dark:text-[#DFC7A5]">
+                          <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{translateArticleType(art.type)}</span>
                           <span className="flex items-center gap-3">
-                            <span className="flex items-center gap-1 text-[#0F382C]">
-                              <Eye className="w-3.5 h-3.5 text-[#A58455]" />
+                            <span className="flex items-center gap-1 text-[#0F382C] dark:text-[#F3ECE0]">
+                              <Eye className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                               <span>{art.views || 1}</span>
                             </span>
                             <span>{art.date}</span>
                           </span>
                         </div>
-                        <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-1.5">
+                        <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-1.5 dark:text-[#F3ECE0]">
                           {art.title}
                         </h4>
-                        <p className="font-naskh text-sm text-[#2D332F] leading-[2] line-clamp-2">
+                        <p className="font-naskh text-sm text-[#2D332F] leading-[2] line-clamp-2 dark:text-[#D5DBD6]">
                           {art.summary || art.content.slice(0, 140)}
                         </p>
                       </div>
@@ -861,10 +872,12 @@ function MainContent() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AudioProvider>
-        <MainContent />
-      </AudioProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AudioProvider>
+          <MainContent />
+        </AudioProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

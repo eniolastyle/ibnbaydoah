@@ -70,10 +70,10 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-[#E8DCC9] font-readex ${className}`}
+      className={`flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-[#E8DCC9] font-readex dark:border-[#22473B] ${className}`}
     >
       {/* Count indicator + Optional Per-Page Selector */}
-      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-[#8C6D3B] font-medium">
+      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-[#8C6D3B] font-medium dark:text-[#DFC7A5]">
         <span>
           {lang === 'ar'
             ? `عرض ${startItem}–${endItem} من أصل ${totalItems}`
@@ -81,14 +81,14 @@ export const Pagination: React.FC<PaginationProps> = ({
         </span>
 
         {onPageSizeChange && (
-          <label className="inline-flex items-center gap-1.5 bg-white border border-[#E0D4C1] rounded-xl px-2.5 py-1 text-[#0F382C]">
-            <span className="text-[11px] text-[#8C6D3B]">
+          <label className="inline-flex items-center gap-1.5 bg-white border border-[#E0D4C1] rounded-xl px-2.5 py-1 text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]">
+            <span className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
               {lang === 'ar' ? 'لكل صفحة:' : 'Per page:'}
             </span>
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-transparent font-latin font-bold text-xs text-[#0F382C] focus:outline-none cursor-pointer"
+              className="bg-transparent font-latin font-bold text-xs text-[#0F382C] focus:outline-none cursor-pointer dark:text-[#F3ECE0]"
             >
               {sizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -112,7 +112,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => handleSelect(safePage - 1)}
             disabled={safePage === 1}
             aria-label={lang === 'ar' ? 'الصفحة السابقة' : 'Previous page'}
-            className="min-w-[38px] h-9 px-2.5 rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F4EFE6] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1 text-xs font-semibold transition"
+            className="min-w-[38px] h-9 px-2.5 rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F4EFE6] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1 text-xs font-semibold transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
           >
             <PrevIcon className="w-4 h-4" />
             <span className="hidden xs:inline">{lang === 'ar' ? 'السابق' : 'Prev'}</span>
@@ -123,7 +123,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               return (
                 <span
                   key={item}
-                  className="px-2 text-xs text-[#A58455] select-none"
+                  className="px-2 text-xs text-[#A58455] select-none dark:text-[#DFC7A5]"
                 >
                   ...
                 </span>
@@ -139,8 +139,8 @@ export const Pagination: React.FC<PaginationProps> = ({
                 aria-current={isActive ? 'page' : undefined}
                 className={`min-w-[38px] h-9 px-2.5 rounded-xl text-xs font-latin font-bold transition ${
                   isActive
-                    ? 'bg-[#0F382C] text-white shadow-xs border border-[#0F382C]'
-                    : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F4EFE6]'
+                    ? 'bg-[#0F382C] text-white shadow-xs border border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                    : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F4EFE6] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                 }`}
               >
                 {item}
@@ -153,7 +153,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             onClick={() => handleSelect(safePage + 1)}
             disabled={safePage === totalPages}
             aria-label={lang === 'ar' ? 'الصفحة التالية' : 'Next page'}
-            className="min-w-[38px] h-9 px-2.5 rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F4EFE6] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1 text-xs font-semibold transition"
+            className="min-w-[38px] h-9 px-2.5 rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F4EFE6] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1 text-xs font-semibold transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
           >
             <span className="hidden xs:inline">{lang === 'ar' ? 'التالي' : 'Next'}</span>
             <NextIcon className="w-4 h-4" />

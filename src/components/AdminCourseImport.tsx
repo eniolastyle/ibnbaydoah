@@ -223,39 +223,39 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
     <div className="space-y-6 font-readex">
       {/* Top Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0F382C]">
+        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
+          <div className="w-10 h-10 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0F382C] dark:bg-[#122B23] dark:text-[#F3ECE0]">
             <Database className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-[#8C6D3B]">
+            <div className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
               {lang === 'ar' ? 'الدورات الحالية' : 'Current Courses'}
             </div>
-            <div className="font-amiri font-bold text-xl text-[#0F382C]">{audios.length}</div>
+            <div className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">{audios.length}</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0F382C]">
+        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
+          <div className="w-10 h-10 rounded-xl bg-[#F4EFE6] flex items-center justify-center text-[#0F382C] dark:bg-[#122B23] dark:text-[#F3ECE0]">
             <ListMusic className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-[#8C6D3B]">
+            <div className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
               {lang === 'ar' ? 'إجمالي الدروس المسجلة' : 'Total Tracks'}
             </div>
-            <div className="font-amiri font-bold text-xl text-[#0F382C]">{totalCurrentLessons}</div>
+            <div className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">{totalCurrentLessons}</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700">
+        <div className="bg-white rounded-2xl border border-[#EADFCB] p-4 flex items-center gap-3 shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 dark:bg-emerald-950/55 dark:text-emerald-300">
             <Globe className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-[11px] text-[#8C6D3B]">
+            <div className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
               {lang === 'ar' ? 'استضافة الصوتيات' : 'Audio Hosting'}
             </div>
-            <div className="font-latin text-xs font-bold text-[#0F382C] truncate" dir="ltr">
+            <div className="font-latin text-xs font-bold text-[#0F382C] truncate dark:text-[#F3ECE0]" dir="ltr">
               {(preview?.baseUrl || resolvedBaseUrl).replace(/^https?:\/\//i, '')}
             </div>
           </div>
@@ -263,17 +263,17 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
       </div>
 
       {/* Upload & Actions Card */}
-      <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-5">
+      <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-5 dark:bg-[#0D211B] dark:border-[#204236]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0F382C] text-[#DFC7A5] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#0F382C] text-[#DFC7A5] flex items-center justify-center shrink-0 dark:bg-[#195442]">
               <FileJson className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-amiri font-bold text-2xl text-[#0F382C]">
+              <h3 className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'استيراد الدورات الصوتية من ملف JSON' : 'Bulk Import Courses (JSON)'}
               </h3>
-              <p className="text-xs text-[#8C6D3B] mt-0.5">
+              <p className="text-xs text-[#8C6D3B] mt-0.5 dark:text-[#DFC7A5]">
                 {lang === 'ar'
                   ? 'ارفع ملف JSON الخاص بك لمراجعة الدورات وتحديثها حسب معرّف الدورة (id) دون تكرار. تُحفظ المدد من الحقل durationSeconds في الملف.'
                   : 'Upload your private JSON file to preview and upsert courses strictly by id without duplicates. Track durations are stored from durationSeconds in the file.'}
@@ -285,33 +285,33 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
             <button
               type="button"
               onClick={handleDownloadSample}
-              className="px-3.5 py-2 rounded-xl bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 transition"
+              className="px-3.5 py-2 rounded-xl bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 transition dark:bg-[#10261F] dark:hover:bg-[#1A4235] dark:border-[#264D40] dark:text-[#F3ECE0]"
             >
-              <Download className="w-3.5 h-3.5 text-[#8C6D3B]" />
+              <Download className="w-3.5 h-3.5 text-[#8C6D3B] dark:text-[#DFC7A5]" />
               <span>{lang === 'ar' ? 'تحميل نموذج JSON' : 'Sample JSON'}</span>
             </button>
             <button
               type="button"
               onClick={handleExportCurrent}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF6EE] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 transition"
+              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF6EE] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 transition dark:bg-[#0D211B] dark:hover:bg-[#16362C] dark:border-[#264D40] dark:text-[#F3ECE0]"
             >
-              <Download className="w-3.5 h-3.5 text-[#0F382C]" />
+              <Download className="w-3.5 h-3.5 text-[#0F382C] dark:text-[#F3ECE0]" />
               <span>{lang === 'ar' ? 'تصدير الدورات الحالية' : 'Export Current'}</span>
             </button>
           </div>
         </div>
 
         {/* File Picker Dropzone */}
-        <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-[#C5A880]/60 bg-[#FDFBF7] hover:bg-[#FAF6EE] cursor-pointer transition text-center">
-          <Upload className="w-7 h-7 text-[#8C6D3B]" />
-          <div className="text-sm font-bold text-[#0F382C]">
+        <label className="flex flex-col items-center justify-center gap-2 p-6 rounded-2xl border-2 border-dashed border-[#C5A880]/60 bg-[#FDFBF7] hover:bg-[#FAF6EE] cursor-pointer transition text-center dark:bg-[#081511] dark:hover:bg-[#16362C]">
+          <Upload className="w-7 h-7 text-[#8C6D3B] dark:text-[#DFC7A5]" />
+          <div className="text-sm font-bold text-[#0F382C] dark:text-[#F3ECE0]">
             {fileName
               ? fileName
               : lang === 'ar'
               ? 'اضغط لاختيار ملف JSON (courses.json)'
               : 'Click to select a JSON file (courses.json)'}
           </div>
-          <div className="text-[11px] text-[#8C6D3B]">
+          <div className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
             {lang === 'ar'
               ? 'الحد الأقصى 5 ميجابايت · حتى 500 دورة'
               : 'Max 5 MB · Up to 500 courses · Relative paths use baseUrl'}
@@ -326,7 +326,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
 
         {/* Optional Paste Box */}
         <div className="space-y-2">
-          <label className="block text-xs font-bold text-[#0F382C]">
+          <label className="block text-xs font-bold text-[#0F382C] dark:text-[#F3ECE0]">
             {lang === 'ar' ? 'أو الصق محتوى JSON مباشرة' : 'Or paste JSON directly'}
           </label>
           <textarea
@@ -339,14 +339,14 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
               setParseError('');
             }}
             placeholder={`{\n  "baseUrl": "${resolvedBaseUrl}",\n  "courses": [ ... ]\n}`}
-            className="w-full p-3.5 rounded-2xl border border-[#E0D4C1] bg-[#FDFBF7] font-mono text-xs text-[#0F382C] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20"
+            className="w-full p-3.5 rounded-2xl border border-[#E0D4C1] bg-[#FDFBF7] font-mono text-xs text-[#0F382C] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
           />
           <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               disabled={!rawJson.trim() || isValidating}
               onClick={() => runValidation(rawJson)}
-              className="px-4 py-2 rounded-xl bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[#FAF6EE] hover:bg-[#EFE7D8] text-[#0F382C] border border-[#E0D4C1] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 dark:bg-[#10261F] dark:hover:bg-[#1A4235] dark:border-[#264D40] dark:text-[#F3ECE0]"
             >
               {isValidating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
               <span>{lang === 'ar' ? 'معاينة وتحقق' : 'Validate & Preview'}</span>
@@ -355,7 +355,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
               type="button"
               disabled={!preview || preview.errorCount > 0 || preview.totalCourses === 0 || isImporting || preview.committed}
               onClick={handleConfirmImport}
-              className="px-5 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {isImporting ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -377,7 +377,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
 
         {/* Parse Error */}
         {parseError && (
-          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2">
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-200">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{parseError}</span>
           </div>
@@ -385,13 +385,13 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
 
         {/* Preview Summary */}
         {preview && (
-          <div className="space-y-4 pt-2 border-t border-[#EADFCB]">
+          <div className="space-y-4 pt-2 border-t border-[#EADFCB] dark:border-[#204236]">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
                 className={`px-3 py-1 rounded-full font-bold border ${
                   preview.committed
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1]'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
+                    : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] dark:bg-[#10261F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                 }`}
               >
                 {preview.committed
@@ -402,19 +402,19 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                   ? 'معاينة فقط — لم يُحفظ بعد'
                   : 'Preview Only — Not Saved Yet'}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200">
                 {lang === 'ar' ? `جديد: ${preview.createCount}` : `Create: ${preview.createCount}`}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
                 {lang === 'ar' ? `تحديث: ${preview.updateCount}` : `Update: ${preview.updateCount}`}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-[#F4EFE6] text-[#0F382C] border border-[#E0D4C1] font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-[#F4EFE6] text-[#0F382C] border border-[#E0D4C1] font-bold dark:bg-[#122B23] dark:border-[#264D40] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? `الدروس: ${preview.totalTracks}` : `Tracks: ${preview.totalTracks}`}
               </span>
             </div>
 
             {preview.errors.length > 0 && (
-              <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs space-y-1">
+              <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs space-y-1 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-200">
                 <div className="font-bold flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4" />
                   <span>
@@ -435,7 +435,7 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
             )}
 
             {preview.warnings.length > 0 && (
-              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
+              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1 dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
                 <div className="font-bold flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4" />
                   <span>
@@ -454,9 +454,9 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
             )}
 
             {preview.courses.length > 0 && (
-              <div className="overflow-x-auto rounded-2xl border border-[#EADFCB]">
+              <div className="overflow-x-auto rounded-2xl border border-[#EADFCB] dark:border-[#204236]">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#FAF6EE] text-[#8C6D3B]">
+                  <thead className="bg-[#FAF6EE] text-[#8C6D3B] dark:bg-[#10261F] dark:text-[#DFC7A5]">
                     <tr>
                       <th className="p-2.5 text-start">{lang === 'ar' ? 'المعرّف' : 'ID'}</th>
                       <th className="p-2.5 text-start">{lang === 'ar' ? 'العنوان' : 'Title'}</th>
@@ -465,28 +465,28 @@ export const AdminCourseImport: React.FC<AdminCourseImportProps> = ({
                       <th className="p-2.5 text-center">{lang === 'ar' ? 'الإجراء' : 'Action'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EADFCB] bg-white">
+                  <tbody className="divide-y divide-[#EADFCB] bg-white dark:bg-[#0D211B] dark:divide-[#204236]">
                     {preview.courses.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#FDFBF7]">
-                        <td className="p-2.5 font-latin text-[11px] text-[#0F382C]" dir="ltr">
+                      <tr key={c.id} className="hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]">
+                        <td className="p-2.5 font-latin text-[11px] text-[#0F382C] dark:text-[#F3ECE0]" dir="ltr">
                           {c.id}
                         </td>
                         <td className="p-2.5">
-                          <div className="font-amiri font-bold text-sm text-[#0F382C]">{c.title}</div>
+                          <div className="font-amiri font-bold text-sm text-[#0F382C] dark:text-[#F3ECE0]">{c.title}</div>
                           {c.sampleUrl && (
-                            <div className="font-latin text-[10px] text-[#8C6D3B] truncate max-w-xs" dir="ltr">
+                            <div className="font-latin text-[10px] text-[#8C6D3B] truncate max-w-xs dark:text-[#DFC7A5]" dir="ltr">
                               {c.sampleUrl}
                             </div>
                           )}
                         </td>
                         <td className="p-2.5 text-[11px]">{c.category}</td>
-                        <td className="p-2.5 text-center font-bold text-[#0F382C]">{c.trackCount}</td>
+                        <td className="p-2.5 text-center font-bold text-[#0F382C] dark:text-[#F3ECE0]">{c.trackCount}</td>
                         <td className="p-2.5 text-center">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               c.action === 'create'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'
                             }`}
                           >
                             {c.action === 'create'

@@ -35,7 +35,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, onNavigate, hasAudioPla
     lang === 'ar' ? profile.teaching_schedule : (profile.teachingScheduleEnglish || "Fri–Sun (After 'Asr – Maghrib)");
 
   return (
-    <footer className="bg-[#0F382C] text-[#FDFBF7] border-t border-[#C5A880]/30 relative overflow-hidden">
+    <footer className="bg-[#0F382C] dark:bg-[#06130F] text-[#FDFBF7] border-t border-[#C5A880]/30 dark:border-[#22473B] relative overflow-hidden">
       <div className="absolute inset-0 bg-arabesque-dark opacity-30 pointer-events-none" />
       <div className="h-0.5 bg-gradient-to-r from-[#C5A880]/20 via-[#DFC7A5] to-[#C5A880]/20" />
 

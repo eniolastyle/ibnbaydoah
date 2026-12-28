@@ -182,11 +182,11 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       {/* 1. In-Person Weekly Circles */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] flex items-center gap-2.5">
-            <Calendar className="w-6 h-6 text-[#A58455]" />
+          <h3 className="font-amiri font-bold text-2xl sm:text-3xl text-[#0F382C] flex items-center gap-2.5 dark:text-[#F3ECE0]">
+            <Calendar className="w-6 h-6 text-[#A58455] dark:text-[#DFC7A5]" />
             <span>{t('weekly_circles')}</span>
           </h3>
-          <span className="text-xs font-readex text-[#8C6D3B] bg-[#F4EFE6] px-3.5 py-1 rounded-full border border-[#E8DCC9] font-bold">
+          <span className="text-xs font-readex text-[#8C6D3B] bg-[#F4EFE6] px-3.5 py-1 rounded-full border border-[#E8DCC9] font-bold dark:bg-[#122B23] dark:border-[#22473B] dark:text-[#DFC7A5]">
             {t('in_person_and_stream')}
           </span>
         </div>
@@ -201,41 +201,41 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             return (
               <div
                 key={circle.id || index}
-                className="bg-white rounded-3xl border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/30 p-7 sm:p-8 transition-all duration-300 flex flex-col justify-between"
+                className="bg-white rounded-3xl border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/30 p-7 sm:p-8 transition-all duration-300 flex flex-col justify-between dark:bg-[#0D211B] dark:border-[#22473B] dark:hover:border-[#C5A880]/40"
               >
                 <div>
                   {/* Day Badge */}
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-amiri font-bold text-2xl text-[#0F382C] bg-[#FAF6EE] px-4 py-1.5 rounded-xl border border-[#E8DCC9]">
+                    <span className="font-amiri font-bold text-2xl text-[#0F382C] bg-[#FAF6EE] px-4 py-1.5 rounded-xl border border-[#E8DCC9] dark:bg-[#10261F] dark:border-[#22473B] dark:text-[#F3ECE0]">
                       {dayLabel}
                     </span>
-                    <span className="text-[11px] font-readex px-2.5 py-0.5 rounded bg-[#0F382C]/10 text-[#0F382C] font-semibold">
+                    <span className="text-[11px] font-readex px-2.5 py-0.5 rounded bg-[#0F382C]/10 text-[#0F382C] font-semibold dark:bg-[#1B5744]/35 dark:text-[#F3ECE0]">
                       {translateCategory(circle.category)}
                     </span>
                   </div>
 
                   {/* Subject & Book */}
-                  <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-3 leading-snug">
+                  <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-3 leading-snug dark:text-[#F3ECE0]">
                     {circle.subject}
                   </h4>
 
                   {/* Time & Location */}
-                  <div className="space-y-2 text-xs font-readex text-[#1E1E1E]/80 mb-4">
+                  <div className="space-y-2 text-xs font-readex text-[#1E1E1E]/80 mb-4 dark:text-[#D5DBD6]">
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-[#A58455] shrink-0" />
+                      <Clock className="w-4 h-4 text-[#A58455] shrink-0 dark:text-[#DFC7A5]" />
                       <span>{timeLabel}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-[#A58455] shrink-0" />
+                      <MapPin className="w-4 h-4 text-[#A58455] shrink-0 dark:text-[#DFC7A5]" />
                       <span>{locationLabel}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Tag indicator */}
-                <div className="pt-3 border-t border-[#C5A880]/20 flex items-center justify-between text-xs font-readex text-[#0F382C]">
-                  <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                    <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600" />
+                <div className="pt-3 border-t border-[#C5A880]/20 flex items-center justify-between text-xs font-readex text-[#0F382C] dark:text-[#F3ECE0]">
+                  <span className="flex items-center gap-1.5 text-emerald-700 font-semibold dark:text-emerald-300">
+                    <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600 dark:text-emerald-400" />
                     <span>{typeLabel}</span>
                   </span>
                 </div>
@@ -303,8 +303,8 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       {/* 3. Announcements Board */}
       {scheduleData.announcements && scheduleData.announcements.length > 0 && (
         <div className="space-y-4">
-          <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2">
-            <Bell className="w-6 h-6 text-[#A58455]" />
+          <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2 dark:text-[#F3ECE0]">
+            <Bell className="w-6 h-6 text-[#A58455] dark:text-[#DFC7A5]" />
             <span>{t('announcements')}</span>
           </h3>
 
@@ -320,18 +320,18 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               return (
                 <div
                   key={ann.id}
-                  className="bg-white rounded-2xl border border-[#C5A880]/30 p-5 shadow-sm space-y-2"
+                  className="bg-white rounded-2xl border border-[#C5A880]/30 p-5 shadow-sm space-y-2 dark:bg-[#0D211B]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-readex font-bold">
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-readex font-bold dark:bg-emerald-950/70 dark:text-emerald-200">
                       {badgeLabel}
                     </span>
-                    <span className="text-xs text-[#A58455] font-readex">{ann.date}</span>
+                    <span className="text-xs text-[#A58455] font-readex dark:text-[#DFC7A5]">{ann.date}</span>
                   </div>
-                  <h4 className="font-amiri font-bold text-xl text-[#0F382C]">
+                  <h4 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                     {ann.title}
                   </h4>
-                  <p className="font-naskh text-sm text-[#1E1E1E]/80 leading-relaxed">
+                  <p className="font-naskh text-sm text-[#1E1E1E]/80 leading-relaxed dark:text-[#D5DBD6]">
                     {ann.details}
                   </p>
                 </div>
@@ -342,16 +342,16 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       )}
 
       {/* 4. Student Question Box */}
-      <div className="bg-white rounded-3xl border border-[#E8DCC9] p-8 sm:p-12 shadow-sm space-y-8">
+      <div className="bg-white rounded-3xl border border-[#E8DCC9] p-8 sm:p-12 shadow-sm space-y-8 dark:bg-[#0D211B] dark:border-[#22473B]">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F382C]/10 text-[#0F382C] border border-[#E8DCC9] text-xs font-readex mb-3 font-semibold">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F382C]/10 text-[#0F382C] border border-[#E8DCC9] text-xs font-readex mb-3 font-semibold dark:bg-[#1B5744]/35 dark:border-[#22473B] dark:text-[#F3ECE0]">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>{t('question_box_badge')}</span>
           </div>
-          <h3 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C]">
+          <h3 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] dark:text-[#F3ECE0]">
             {t('question_box_title')}
           </h3>
-          <p className="font-naskh text-[#343C37] text-sm sm:text-base leading-[2] mt-2">
+          <p className="font-naskh text-[#343C37] text-sm sm:text-base leading-[2] mt-2 dark:text-[#CFD7D2]">
             {t('question_box_desc')}
           </p>
         </div>
@@ -373,7 +373,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2">
+              <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2 dark:text-[#F3ECE0]">
                 {t('your_name')}
               </label>
               <input
@@ -381,18 +381,18 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 value={studentName}
                 onChange={e => setStudentName(e.target.value)}
                 placeholder={t('student_name_placeholder')}
-                className="w-full px-4 py-3 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C]"
+                className="w-full px-4 py-3 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/35"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2">
+              <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2 dark:text-[#F3ECE0]">
                 {t('select_science')}
               </label>
               <select
                 value={questionCategory}
                 onChange={e => setQuestionCategory(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C]"
+                className="w-full px-4 py-3 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/35"
               >
                 {selectableCategories.map(cat => (
                   <option key={cat} value={cat}>{translateCategory(cat)}</option>
@@ -402,7 +402,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2">
+            <label className="block text-xs font-readex font-bold text-[#1E1E1E] mb-2 dark:text-[#F3ECE0]">
               {t('your_question')} *
             </label>
             <textarea
@@ -413,19 +413,19 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               required
               minLength={8}
               maxLength={2500}
-              className="w-full p-4 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] leading-relaxed"
+              className="w-full p-4 rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-xs sm:text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]/30 focus:border-[#0F382C] leading-relaxed dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/35"
             />
           </div>
 
           {submitError && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex">
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300">
               {submitError}
             </div>
           )}
 
           {submitSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-readex flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-readex flex items-center gap-2 dark:bg-emerald-950/55 dark:border-emerald-600/50 dark:text-emerald-200">
+              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 dark:text-emerald-400" />
               <span>{t('sent_successfully')} {t('sent_success_note')}</span>
             </div>
           )}
@@ -434,7 +434,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-3 rounded-xl bg-[#0F382C] text-white hover:bg-[#164E3D] font-readex text-xs font-bold flex items-center gap-2 shadow disabled:opacity-50"
+              className="px-6 py-3 rounded-xl bg-[#0F382C] text-white hover:bg-[#164E3D] font-readex text-xs font-bold flex items-center gap-2 shadow disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               <Send className="w-4 h-4 text-[#DFC7A5]" />
               <span>{isSubmitting ? t('submitting') : t('submit_question')}</span>
@@ -443,9 +443,9 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             <button
               type="button"
               onClick={sendQuestionViaWhatsApp}
-              className="px-5 py-3 rounded-xl bg-[#25D366]/15 text-[#0F382C] hover:bg-[#25D366]/25 border border-[#25D366]/40 font-readex text-xs font-bold flex items-center gap-2"
+              className="px-5 py-3 rounded-xl bg-[#25D366]/15 text-[#0F382C] hover:bg-[#25D366]/25 border border-[#25D366]/40 font-readex text-xs font-bold flex items-center gap-2 dark:text-[#F3ECE0]"
             >
-              <MessageCircle className="w-4 h-4 text-emerald-600" />
+              <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>{t('send_direct_whatsapp')}</span>
             </button>
           </div>
@@ -454,23 +454,23 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
         {/* Answered Questions Library */}
         <div className="pt-8 border-t border-[#C5A880]/30 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h4 className="font-amiri font-bold text-2xl text-[#0F382C]">
+            <h4 className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
               {t('faq_title')}
             </h4>
             <div className="relative w-full sm:max-w-xs">
-              <Search className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
               <input
                 type="text"
                 value={questionSearch}
                 onChange={e => setQuestionSearch(e.target.value)}
                 placeholder={t('search_questions_placeholder')}
-                className="w-full ps-9 pe-8 py-2 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E]"
+                className="w-full ps-9 pe-8 py-2 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E] dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
               />
               {questionSearch && (
                 <button
                   type="button"
                   onClick={() => setQuestionSearch('')}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                  className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   aria-label={t('clear_btn')}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -481,7 +481,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 
           <div className="space-y-4">
             {paginatedQuestions.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-[#C5A880]/30 text-center text-xs font-readex text-[#7A6440]">
+              <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-[#C5A880]/30 text-center text-xs font-readex text-[#7A6440] dark:bg-[#081511] dark:text-[#D4BC96]">
                 {lang === 'ar'
                   ? 'لا توجد فتاوى وأسئلة مجابة مطابقة حالياً.'
                   : 'No answered inquiries match your search yet.'}
@@ -490,25 +490,25 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               paginatedQuestions.map(item => (
                 <div
                   key={item.id}
-                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#C5A880]/30 space-y-3"
+                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#C5A880]/30 space-y-3 dark:bg-[#081511]"
                 >
                   <div className="flex items-center justify-between text-xs font-readex">
-                    <span className="font-bold text-[#0F382C] flex items-center gap-1.5">
+                    <span className="font-bold text-[#0F382C] flex items-center gap-1.5 dark:text-[#F3ECE0]">
                       <span className="w-2 h-2 rounded-full bg-[#A58455]" />
                       <span>{t('inquirer')}: {item.studentName}</span>
                     </span>
-                    <span className="text-[#A58455]">
+                    <span className="text-[#A58455] dark:text-[#DFC7A5]">
                       {translateCategory(item.category)} • {item.date}
                     </span>
                   </div>
 
-                  <div className="font-naskh text-sm font-semibold text-[#1E1E1E]">
+                  <div className="font-naskh text-sm font-semibold text-[#1E1E1E] dark:text-[#F3ECE0]">
                     «{item.question}»
                   </div>
 
                   {item.answer ? (
-                    <div className="p-4 rounded-xl bg-white border border-[#C5A880]/30 font-naskh text-sm leading-relaxed text-[#0F382C]">
-                      <span className="font-bold block mb-1 text-xs text-[#A58455] font-readex">
+                    <div className="p-4 rounded-xl bg-white border border-[#C5A880]/30 font-naskh text-sm leading-relaxed text-[#0F382C] dark:bg-[#0D211B] dark:text-[#F3ECE0]">
+                      <span className="font-bold block mb-1 text-xs text-[#A58455] font-readex dark:text-[#DFC7A5]">
                         {t('shaykh_answer')}
                       </span>
                       {item.answer}

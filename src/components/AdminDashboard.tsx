@@ -1403,15 +1403,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // ================= UNAUTHENTICATED LOGIN / SETUP =================
   if (!isAuthenticated) {
     return (
-      <div className="max-w-md mx-auto my-12 sm:my-16 bg-white rounded-3xl border border-[#EADFCB] p-7 sm:p-9 shadow-[0_4px_24px_-4px_rgba(15,56,44,0.08)]">
+      <div className="max-w-md mx-auto my-12 sm:my-16 bg-white rounded-3xl border border-[#EADFCB] p-7 sm:p-9 shadow-[0_4px_24px_-4px_rgba(15,56,44,0.08)] dark:bg-[#0D211B] dark:border-[#204236]">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#0F382C] border border-[#C5A880]/40 flex items-center justify-center mx-auto mb-3 shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-[#0F382C] border border-[#C5A880]/40 flex items-center justify-center mx-auto mb-3 shadow-xs dark:bg-[#195442]">
             <Lock className="w-6 h-6 text-[#DFC7A5]" />
           </div>
-          <h2 className="font-amiri font-bold text-2xl text-[#0F382C]">
+          <h2 className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
             {lang === 'ar' ? 'لوحة تحكم إدارة المنصة' : 'Admin Control Portal'}
           </h2>
-          <p className="text-xs text-[#9A7947] font-readex mt-1">
+          <p className="text-xs text-[#9A7947] font-readex mt-1 dark:text-[#DFC7A5]">
             {lang === 'ar'
               ? 'تسجيل الدخول لإدارة المؤلفات، الشروح، الحلقات والخواطر'
               : 'Sign in to manage treatises, audio playlists, schedule, and inquiries'}
@@ -1420,8 +1420,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         {!isConfigured ? (
           <form onSubmit={handleSetupPassword} className="space-y-4">
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-readex flex items-start gap-2">
-              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-readex flex items-start gap-2 dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
+              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 dark:text-amber-300" />
               <span>
                 {lang === 'ar'
                   ? 'يرجى تعيين كلمة مرور سرية قوية وخاصة بك لحماية لوحة الإدارة.'
@@ -1430,7 +1430,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1">
+              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1 dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'كلمة المرور الجديدة (8 أحرف كحد أدنى)' : 'New Master Password (min 8 characters)'}
               </label>
               <input
@@ -1440,12 +1440,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={setupPassword}
                 onChange={e => setSetupPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1">
+              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1 dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password'}
               </label>
               <input
@@ -1455,12 +1455,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={confirmSetupPassword}
                 onChange={e => setConfirmSetupPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
             {authError && (
-              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5">
+              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{authError}</span>
               </div>
@@ -1469,7 +1469,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="submit"
               disabled={isSettingUp}
-              className="w-full py-3 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white font-readex text-xs font-bold shadow-sm transition disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white font-readex text-xs font-bold shadow-sm transition disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {isSettingUp
                 ? (lang === 'ar' ? 'جاري الحفظ والتهيئة...' : 'Setting up...')
@@ -1479,7 +1479,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         ) : (
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1">
+              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1 dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'اسم المستخدم (Username)' : 'Username'}
               </label>
               <input
@@ -1488,12 +1488,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onChange={e => setUsername(e.target.value)}
                 placeholder="admin"
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1">
+              <label className="block text-xs font-readex font-medium text-[#1E1E1E] mb-1 dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'كلمة المرور السرية' : 'Password'}
               </label>
               <input
@@ -1502,12 +1502,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
             {authError && (
-              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5">
+              <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{authError}</span>
               </div>
@@ -1516,14 +1516,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full py-3 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white font-readex text-xs font-bold shadow-sm transition disabled:opacity-50"
+              className="w-full py-3 rounded-xl bg-[#0F382C] hover:bg-[#164E3D] text-white font-readex text-xs font-bold shadow-sm transition disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {isLoggingIn
                 ? (lang === 'ar' ? 'جاري التحقق...' : 'Verifying...')
                 : (lang === 'ar' ? 'دخول لوحة التحكم' : 'Sign In')}
             </button>
 
-            <div className="pt-2 text-center text-[11px] text-[#5A635E] font-readex">
+            <div className="pt-2 text-center text-[11px] text-[#5A635E] font-readex dark:text-[#A4B3AC]">
               {lang === 'ar'
                 ? 'محاولات الدخول محمية ومحددة زمنياً بواسطة التشفير الأمني'
                 : 'Protected with PBKDF2 hashing and anti-brute-force rate limiting'}
@@ -1672,12 +1672,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const emptyAudioCoursesCount = audios.filter(a => (a.lessons?.length || 0) === 0).length;
 
   const renderPageSizeControl = () => (
-    <label className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs font-readex text-[#0F382C] shrink-0">
-      <span className="text-[11px] text-[#8C6D3B]">{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
+    <label className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs font-readex text-[#0F382C] shrink-0 dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]">
+      <span className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
       <select
         value={pageSize}
         onChange={e => setPageSize(Number(e.target.value))}
-        className="bg-transparent font-latin font-bold text-xs text-[#0F382C] focus:outline-none cursor-pointer"
+        className="bg-transparent font-latin font-bold text-xs text-[#0F382C] focus:outline-none cursor-pointer dark:text-[#F3ECE0]"
       >
         {PAGE_SIZE_OPTIONS.map(opt => (
           <option key={opt} value={opt}>{opt}</option>
@@ -1693,7 +1693,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (selectedIds.size === 0) return null;
 
     return (
-      <div className="p-3.5 rounded-2xl bg-[#0F382C] text-[#FDFBF7] border border-[#C5A880]/40 shadow-sm space-y-3 font-readex text-xs">
+      <div className="p-3.5 rounded-2xl bg-[#0F382C] text-[#FDFBF7] border border-[#C5A880]/40 shadow-sm space-y-3 font-readex text-xs dark:bg-[#195442]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-[#C5A880] text-[#0F382C] font-bold">
@@ -1746,7 +1746,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkStatus}
               onChange={e => setBulkStatus(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الحالة --' : '-- Set Status --'}</option>
               <option value="مطبوع">{translateStatus('مطبوع')}</option>
@@ -1769,7 +1769,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkCategory}
               onChange={e => setBulkCategory(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الفن --' : '-- Set Discipline --'}</option>
               {categories.map(c => (
@@ -1833,7 +1833,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkStatus}
               onChange={e => setBulkStatus(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الحالة --' : '-- Set Status --'}</option>
               <option value="درس مستمر">{lang === 'ar' ? 'درس مستمر' : 'Ongoing'}</option>
@@ -1856,7 +1856,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkLevelId}
               onChange={e => setBulkLevelId(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير المستوى --' : '-- Set Level --'}</option>
               <option value="beginner">{t('beginner')}</option>
@@ -1881,7 +1881,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkCategory}
               onChange={e => setBulkCategory(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الفن --' : '-- Set Discipline --'}</option>
               {categories.map(c => (
@@ -1909,7 +1909,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkCategory}
               onChange={e => setBulkCategory(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الفن / التصنيف --' : '-- Set Category --'}</option>
               {categories.map(c => (
@@ -1955,7 +1955,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkArticleType}
               onChange={e => setBulkArticleType(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير النوع --' : '-- Set Type --'}</option>
               <option value="خواطر ابن بيضاء">{translateArticleType('خواطر ابن بيضاء')}</option>
@@ -1980,7 +1980,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <select
               value={bulkCategory}
               onChange={e => setBulkCategory(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold"
+              className="px-2.5 py-1.5 rounded-lg bg-white text-[#0F382C] text-xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]"
             >
               <option value="">{lang === 'ar' ? '-- تغيير الفن --' : '-- Set Discipline --'}</option>
               {categories.map(c => (
@@ -2020,7 +2020,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           if (el) el.indeterminate = someSelected;
         }}
         onChange={() => toggleSelectPage(pageItems)}
-        className="w-4 h-4 rounded border-[#C5A880] text-[#0F382C] cursor-pointer accent-[#0F382C]"
+        className="w-4 h-4 rounded border-[#C5A880] text-[#0F382C] cursor-pointer accent-[#0F382C] dark:text-[#F3ECE0]"
       />
     );
   };
@@ -2028,7 +2028,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="space-y-7 max-w-6xl mx-auto">
       {/* Top Admin Header */}
-      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md border border-[#0F382C]">
+      <div className="bg-[#0F382C] text-[#FDFBF7] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md border border-[#0F382C] dark:border-[#C5A880]/60 dark:bg-[#195442]">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <ShieldCheck className="w-5 h-5 text-[#DFC7A5]" />
@@ -2056,24 +2056,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-readex">
         <button
           onClick={() => setActiveTab('books')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'books' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'books' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">{lang === 'ar' ? 'المؤلفات' : 'Books'}</span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">{books.length}</span>
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">{lang === 'ar' ? 'المؤلفات' : 'Books'}</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">{books.length}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('audios')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'audios' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'audios' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">
             {lang === 'ar' ? 'السلاسل / الدروس' : 'Courses / Lessons'}
           </span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">
-            {audios.length} <span className="text-sm font-readex text-[#A58455]">({totalLessonsAcrossAudios})</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
+            {audios.length} <span className="text-sm font-readex text-[#A58455] dark:text-[#DFC7A5]">({totalLessonsAcrossAudios})</span>
           </span>
           {emptyAudioCoursesCount > 0 && (
-            <span className="block text-[10px] text-amber-700 font-medium mt-0.5">
+            <span className="block text-[10px] text-amber-700 font-medium mt-0.5 dark:text-amber-300">
               {emptyAudioCoursesCount} {lang === 'ar' ? 'بانتظار الرفع' : 'pending upload'}
             </span>
           )}
@@ -2081,37 +2081,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <button
           onClick={() => setActiveTab('poetry')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'poetry' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'poetry' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">{lang === 'ar' ? 'المنظومات' : 'Poems'}</span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">{poems.length}</span>
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">{lang === 'ar' ? 'المنظومات' : 'Poems'}</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">{poems.length}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('articles')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'articles' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'articles' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">{lang === 'ar' ? 'الخواطر والمقالات' : 'Articles'}</span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">{articles.length}</span>
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">{lang === 'ar' ? 'الخواطر والمقالات' : 'Articles'}</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">{articles.length}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('schedule')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'schedule' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'schedule' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">{lang === 'ar' ? 'الحلقات والإعلانات' : 'Circles & News'}</span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">
-            {scheduleData.weeklyCircles.length} <span className="text-sm font-readex text-[#A58455]">+ {scheduleData.announcements.length}</span>
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">{lang === 'ar' ? 'الحلقات والإعلانات' : 'Circles & News'}</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
+            {scheduleData.weeklyCircles.length} <span className="text-sm font-readex text-[#A58455] dark:text-[#DFC7A5]">+ {scheduleData.announcements.length}</span>
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('questions')}
-          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs ${activeTab === 'questions' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20' : 'border-[#EADFCB] hover:border-[#0F382C]/40'}`}
+          className={`p-3.5 rounded-2xl bg-white border text-start transition shadow-2xs dark:bg-[#0D211B] ${activeTab === 'questions' ? 'border-[#0F382C] ring-1 ring-[#0F382C]/20 dark:border-[#C5A880]/60' : 'border-[#EADFCB] hover:border-[#0F382C]/40 dark:border-[#204236] dark:hover:border-[#C5A880]/50'}`}
         >
-          <span className="text-[11px] text-[#8C6D3B] font-semibold block">{lang === 'ar' ? 'الأسئلة المعلقة' : 'Pending Q&A'}</span>
-          <span className="font-amiri font-bold text-2xl text-[#0F382C]">
-            {pendingQuestionsCount} <span className="text-sm font-readex text-[#A58455]">/ {questions.length}</span>
+          <span className="text-[11px] text-[#8C6D3B] font-semibold block dark:text-[#DFC7A5]">{lang === 'ar' ? 'الأسئلة المعلقة' : 'Pending Q&A'}</span>
+          <span className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
+            {pendingQuestionsCount} <span className="text-sm font-readex text-[#A58455] dark:text-[#DFC7A5]">/ {questions.length}</span>
           </span>
         </button>
       </div>
@@ -2121,15 +2121,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div
           className={`p-3.5 rounded-2xl border text-xs font-readex font-semibold flex items-center justify-between gap-2 ${
             actionBanner.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-red-50 border-red-200 text-red-700'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
+              : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300'
           }`}
         >
           <div className="flex items-center gap-2">
             {actionBanner.type === 'success' ? (
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <Check className="w-4 h-4 text-emerald-600 shrink-0 dark:text-emerald-400" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 dark:text-red-400" />
             )}
             <span>{actionBanner.text}</span>
           </div>
@@ -2140,13 +2140,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#EADFCB] pb-3.5 font-readex text-xs font-semibold">
+      <div className="flex flex-wrap gap-2 border-b border-[#EADFCB] pb-3.5 font-readex text-xs font-semibold dark:border-[#204236]">
         <button
           onClick={() => setActiveTab('books')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'books'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <BookOpen className="w-4 h-4" />
@@ -2157,8 +2157,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('audios')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'audios'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <Headphones className="w-4 h-4" />
@@ -2169,8 +2169,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('poetry')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'poetry'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <Feather className="w-4 h-4" />
@@ -2181,8 +2181,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('articles')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'articles'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -2193,8 +2193,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('schedule')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'schedule'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <Calendar className="w-4 h-4" />
@@ -2205,8 +2205,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('questions')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'questions'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <MessageSquare className="w-4 h-4" />
@@ -2217,8 +2217,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('profile')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'profile'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
           <User className="w-4 h-4" />
@@ -2229,11 +2229,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           onClick={() => setActiveTab('security')}
           className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition ${
             activeTab === 'security'
-              ? 'bg-[#0F382C] text-white shadow-xs'
-              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1]'
+              ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442]'
+              : 'bg-white text-[#0F382C] border border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
           }`}
         >
-          <KeyRound className="w-4 h-4 text-[#A58455]" />
+          <KeyRound className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5]" />
           <span>{lang === 'ar' ? 'الأمان' : 'Security'}</span>
         </button>
       </div>
@@ -2242,7 +2242,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'books' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
               {lang === 'ar' ? 'إدارة المؤلفات والكتب' : 'Manage Books & Treatises'}
             </h3>
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
@@ -2252,15 +2252,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في الكتب...' : 'Search books...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
-                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
 
               <select
                 value={filterCategory}
                 onChange={e => setFilterCategory(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الفنون' : 'All Disciplines'}</option>
                 {categories.map(c => (
@@ -2271,7 +2271,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterStatus}
                 onChange={e => setFilterStatus(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الحالات' : 'All Statuses'}</option>
                 <option value="مطبوع">{translateStatus('مطبوع')}</option>
@@ -2281,7 +2281,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterPricing}
                 onChange={e => setFilterPricing(e.target.value as 'all' | 'free' | 'paid')}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{t('all_pricing')}</option>
                 <option value="free">{t('free_book')}</option>
@@ -2291,7 +2291,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value as any)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="default">{lang === 'ar' ? 'الترتيب الافتراضي' : 'Default Order'}</option>
                 <option value="title">{lang === 'ar' ? 'حسب العنوان' : 'Title A-Z'}</option>
@@ -2304,7 +2304,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={resetCurrentTabFilters}
-                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C] flex items-center gap-1"
+                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C] flex items-center gap-1 dark:bg-[#122B23] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   title={lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -2313,7 +2313,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <button
                 onClick={openNewBook}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إضافة مؤلف' : 'Add Treatise'}</span>
@@ -2323,9 +2323,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {renderSelectAllBanner(paginatedBooks, filteredBooks)}
 
-          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
             <table className="w-full text-right text-xs font-readex rtl:text-right ltr:text-left">
-              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C]">
+              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C] dark:bg-[#122B23] dark:border-[#204236] dark:text-[#F3ECE0]">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
                     {renderSelectHeaderCheckbox(paginatedBooks)}
@@ -2338,10 +2338,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3.5 text-center font-bold">{lang === 'ar' ? 'الإجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADFCB]/60">
+              <tbody className="divide-y divide-[#EADFCB]/60 dark:divide-[#204236]/60">
                 {paginatedBooks.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-[#8C6D3B]">
+                    <td colSpan={7} className="p-8 text-center text-[#8C6D3B] dark:text-[#DFC7A5]">
                       {lang === 'ar' ? 'لا توجد مؤلفات مطابقة للبحث' : 'No matching treatises found'}
                     </td>
                   </tr>
@@ -2349,7 +2349,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   paginatedBooks.map(b => {
                     const isChecked = selectedIds.has(b.id);
                     return (
-                      <tr key={b.id} className={`transition ${isChecked ? 'bg-[#FAF5EB]' : 'hover:bg-[#FDFBF7]'}`}>
+                      <tr key={b.id} className={`transition ${isChecked ? 'bg-[#FAF5EB] dark:bg-[#10261F]' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'}`}>
                         <td className="p-3.5 text-center">
                           <input
                             type="checkbox"
@@ -2359,8 +2359,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </td>
                         <td className="p-3.5">
-                          <div className="font-amiri font-bold text-base text-[#0F382C]">{b.title}</div>
-                          {b.subtitle && <div className="text-[11px] text-[#8C6D3B]">{b.subtitle}</div>}
+                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0]">{b.title}</div>
+                          {b.subtitle && <div className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">{b.subtitle}</div>}
                         </td>
                         <td className="p-3.5">{translateCategory(b.category)}</td>
                         <td className="p-3.5">
@@ -2372,8 +2372,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             title={lang === 'ar' ? 'انقر للتبديل السريع بين مطبوع ومخطوط' : 'Click to toggle status'}
                             className={`px-2.5 py-0.5 rounded font-bold transition hover:opacity-80 ${
                               b.status === 'مطبوع'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'
                             }`}
                           >
                             {translateStatus(b.status)}
@@ -2387,8 +2387,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               title={lang === 'ar' ? 'انقر للتبديل بين مجاني ومدفوع (طلب عبر واتساب)' : 'Click to toggle Free / Paid'}
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border transition ${
                                 b.isPaid
-                                  ? 'bg-[#FAF3E3] text-[#8C5B15] border-[#C5A880] hover:bg-[#F3E6C8]'
-                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                  ? 'bg-[#FAF3E3] text-[#8C5B15] border-[#C5A880] hover:bg-[#F3E6C8] dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
                               }`}
                             >
                               {b.isPaid ? (
@@ -2406,20 +2406,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               title={lang === 'ar' ? 'تبديل الإبراز في الرئيسية' : 'Toggle Featured'}
                               className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-bold transition ${
                                 b.featured
-                                  ? 'bg-amber-100 text-amber-900'
-                                  : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-700'
+                                  ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/65 dark:text-amber-200'
+                                  : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-700 dark:bg-[#122B23] dark:text-[#A4B3AC] dark:hover:bg-amber-950/50 dark:hover:text-amber-200'
                               }`}
                             >
                               <Star className={`w-2.5 h-2.5 ${b.featured ? 'fill-amber-600' : ''}`} />
                               {lang === 'ar' ? (b.featured ? 'مميز' : 'عادي') : (b.featured ? 'Featured' : 'Normal')}
                             </button>
                             {!b.isPaid && b.hasPdf && (
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200">
                                 PDF
                               </span>
                             )}
                             {b.collaborative && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#F4EFE6] text-[#0F382C] text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#F4EFE6] text-[#0F382C] text-[10px] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]">
                                 {lang === 'ar' ? 'مشترك' : 'Co-op'}
                               </span>
                             )}
@@ -2433,7 +2433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setEditingBook(b);
                                 setIsBookModalOpen(true);
                               }}
-                              className="p-1.5 rounded text-[#0F382C] hover:bg-[#F4EFE6]"
+                              className="p-1.5 rounded text-[#0F382C] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                               title={t('edit')}
                             >
                               <Edit className="w-4 h-4" />
@@ -2447,14 +2447,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 });
                                 setIsBookModalOpen(true);
                               }}
-                              className="p-1.5 rounded text-[#8C6D3B] hover:bg-[#F4EFE6]"
+                              className="p-1.5 rounded text-[#8C6D3B] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5]"
                               title={lang === 'ar' ? 'نسخ كجديد' : 'Duplicate'}
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => requestDeleteBook(b)}
-                              className="p-1.5 rounded text-red-600 hover:bg-red-50"
+                              className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/55"
                               title={t('delete')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2485,17 +2485,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'إدارة الشروح الصوتية وقوائم الدروس' : 'Manage Audio Series & Lesson Playlists'}
               </h3>
-              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs">
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs dark:bg-[#122B23] dark:border-[#264D40]">
                 <button
                   type="button"
                   onClick={() => setAudioSubView('list')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
                     audioSubView === 'list'
-                      ? 'bg-[#0F382C] text-white shadow-2xs'
-                      : 'text-[#0F382C] hover:bg-white/60'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
                   }`}
                 >
                   {lang === 'ar' ? 'قائمة الدورات' : 'Courses'}
@@ -2505,8 +2505,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setAudioSubView('import')}
                   className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
                     audioSubView === 'import'
-                      ? 'bg-[#0F382C] text-white shadow-2xs'
-                      : 'text-[#0F382C] hover:bg-white/60'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
                   }`}
                 >
                   <FileJson className="w-3.5 h-3.5" />
@@ -2522,15 +2522,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في الشروح أو المعرّف...' : 'Search series or ID...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
-                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
 
               <select
                 value={filterCategory}
                 onChange={e => setFilterCategory(e.target.value)}
-                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الفنون' : 'All Disciplines'}</option>
                 {categories.map(c => (
@@ -2541,7 +2541,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterLevel}
                 onChange={e => setFilterLevel(e.target.value)}
-                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل المستويات' : 'All Levels'}</option>
                 <option value="beginner">{t('beginner')}</option>
@@ -2552,7 +2552,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterCoverage}
                 onChange={e => setFilterCoverage(e.target.value as any)}
-                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الدروس' : 'All Coverage'}</option>
                 <option value="recorded">{lang === 'ar' ? 'بها تسجيلات (>0)' : 'Has Recordings (>0)'}</option>
@@ -2562,7 +2562,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value as any)}
-                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-2.5 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="default">{lang === 'ar' ? 'الترتيب الافتراضي' : 'Default Order'}</option>
                 <option value="title">{lang === 'ar' ? 'حسب العنوان' : 'Title A-Z'}</option>
@@ -2575,7 +2575,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={resetCurrentTabFilters}
-                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C]"
+                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C] dark:bg-[#122B23] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   title={lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -2584,7 +2584,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <button
                 onClick={openNewAudio}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إضافة شرح' : 'Add Audio'}</span>
@@ -2605,9 +2605,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <>
           {renderSelectAllBanner(paginatedAudios, filteredAudios)}
 
-          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
             <table className="w-full text-right text-xs font-readex rtl:text-right ltr:text-left">
-              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C]">
+              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C] dark:bg-[#122B23] dark:border-[#204236] dark:text-[#F3ECE0]">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
                     {renderSelectHeaderCheckbox(paginatedAudios)}
@@ -2620,10 +2620,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3.5 text-center font-bold">{lang === 'ar' ? 'الإجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADFCB]/60">
+              <tbody className="divide-y divide-[#EADFCB]/60 dark:divide-[#204236]/60">
                 {paginatedAudios.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-[#8C6D3B]">
+                    <td colSpan={7} className="p-8 text-center text-[#8C6D3B] dark:text-[#DFC7A5]">
                       {lang === 'ar' ? 'لا توجد شروح صوتية مطابقة' : 'No matching audio courses found'}
                     </td>
                   </tr>
@@ -2632,7 +2632,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     const lessonsCount = a.lessons?.length || 0;
                     const isChecked = selectedIds.has(a.id);
                     return (
-                      <tr key={a.id} className={`transition ${isChecked ? 'bg-[#FAF5EB]' : 'hover:bg-[#FDFBF7]'}`}>
+                      <tr key={a.id} className={`transition ${isChecked ? 'bg-[#FAF5EB] dark:bg-[#10261F]' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'}`}>
                         <td className="p-3.5 text-center">
                           <input
                             type="checkbox"
@@ -2642,16 +2642,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </td>
                         <td className="p-3.5">
-                          <div className="font-amiri font-bold text-base text-[#0F382C]">{a.title}</div>
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#8C6D3B]">
+                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0]">{a.title}</div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
                             <span>{a.series}</span>
-                            <span dir="ltr" className="px-1.5 py-0.2 rounded bg-[#FAF6EE] border border-[#EADFCB] font-latin text-[10px] text-[#0F382C]">
+                            <span dir="ltr" className="px-1.5 py-0.2 rounded bg-[#FAF6EE] border border-[#EADFCB] font-latin text-[10px] text-[#0F382C] dark:bg-[#10261F] dark:border-[#204236] dark:text-[#F3ECE0]">
                               {a.id}
                             </span>
                           </div>
                         </td>
                         <td className="p-3.5">
-                          <span className="px-2 py-0.5 rounded bg-[#F4EFE6] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#F4EFE6] font-bold dark:bg-[#122B23]">
                             {translateLevel(a.level)}
                           </span>
                         </td>
@@ -2661,15 +2661,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-bold ${
                                 lessonsCount > 0
-                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                  : 'bg-[#FAF6EE] text-[#8C6D3B] border-[#EADFCB]'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
+                                  : 'bg-[#FAF6EE] text-[#8C6D3B] border-[#EADFCB] dark:bg-[#10261F] dark:border-[#204236] dark:text-[#DFC7A5]'
                               }`}
                             >
                               <ListMusic className="w-3.5 h-3.5" />
                               <span>{lessonsCount}</span>
                             </span>
                             {a.expectedLessons && lessonsCount < a.expectedLessons && (
-                              <span className="text-[10px] text-[#8C6D3B]">
+                              <span className="text-[10px] text-[#8C6D3B] dark:text-[#DFC7A5]">
                                 / {a.expectedLessons}
                               </span>
                             )}
@@ -2682,8 +2682,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             title={lang === 'ar' ? 'انقر للتبديل بين مكتمل ودرس مستمر' : 'Click to toggle status'}
                             className={`px-2 py-0.5 rounded font-bold transition hover:opacity-80 ${
                               a.status === 'مكتمل'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'
                             }`}
                           >
                             {a.status}
@@ -2693,7 +2693,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => openEditAudio(a)}
-                              className="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] hover:bg-[#E8DCC9] text-[11px] font-bold flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg bg-[#F4EFE6] text-[#0F382C] hover:bg-[#E8DCC9] text-[11px] font-bold flex items-center gap-1 dark:bg-[#122B23] dark:hover:bg-[#1F4A3C] dark:text-[#F3ECE0]"
                               title={t('edit')}
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -2701,7 +2701,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </button>
                             <button
                               onClick={() => requestDeleteAudio(a)}
-                              className="p-1.5 rounded text-red-600 hover:bg-red-50"
+                              className="p-1.5 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/55"
                               title={t('delete')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2734,17 +2734,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'إدارة المنظومات والديوان الشعري' : 'Manage Poetry & Diwan'}
               </h3>
-              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs">
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs dark:bg-[#122B23] dark:border-[#264D40]">
                 <button
                   type="button"
                   onClick={() => setPoetrySubView('list')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
                     poetrySubView === 'list'
-                      ? 'bg-[#0F382C] text-white shadow-2xs'
-                      : 'text-[#0F382C] hover:bg-white/60'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
                   }`}
                 >
                   {lang === 'ar' ? 'قائمة المنظومات' : 'Poems'}
@@ -2754,8 +2754,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setPoetrySubView('import')}
                   className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
                     poetrySubView === 'import'
-                      ? 'bg-[#0F382C] text-white shadow-2xs'
-                      : 'text-[#0F382C] hover:bg-white/60'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
                   }`}
                 >
                   <FileJson className="w-3.5 h-3.5" />
@@ -2765,8 +2765,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-readex font-bold border ${
                   featuredPoemsCount > 0
-                    ? 'bg-amber-50 text-amber-900 border-amber-200'
-                    : 'bg-[#F4EFE6] text-[#7A6440] border-[#E0D3BE]'
+                    ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200'
+                    : 'bg-[#F4EFE6] text-[#7A6440] border-[#E0D3BE] dark:bg-[#122B23] dark:border-[#264D40] dark:text-[#D4BC96]'
                 }`}
                 title={
                   lang === 'ar'
@@ -2790,15 +2790,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في المنظومات...' : 'Search poems...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
-                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
 
               <select
                 value={filterCategory}
                 onChange={e => setFilterCategory(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل التصنيفات' : 'All Categories'}</option>
                 {categories.map(c => (
@@ -2809,7 +2809,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterStatus}
                 onChange={e => setFilterStatus(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'الكل (مميز وعادي)' : 'All (Featured & Normal)'}</option>
                 <option value="featured">{lang === 'ar' ? 'المميزة في الواجهة فقط' : 'Hero Featured Only'}</option>
@@ -2819,7 +2819,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value as any)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="default">{lang === 'ar' ? 'الترتيب الافتراضي' : 'Default Order'}</option>
                 <option value="title">{lang === 'ar' ? 'حسب العنوان' : 'Title A-Z'}</option>
@@ -2832,7 +2832,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={resetCurrentTabFilters}
-                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C]"
+                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C] dark:bg-[#122B23] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   title={lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -2841,7 +2841,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <button
                 onClick={openNewPoem}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إضافة منظومة' : 'Add Poem'}</span>
@@ -2861,9 +2861,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <>
           {renderSelectAllBanner(paginatedPoems, filteredPoems)}
 
-          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
             <table className="w-full text-right text-xs font-readex rtl:text-right ltr:text-left">
-              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C]">
+              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C] dark:bg-[#122B23] dark:border-[#204236] dark:text-[#F3ECE0]">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
                     {renderSelectHeaderCheckbox(paginatedPoems)}
@@ -2877,10 +2877,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3.5 text-center font-bold">{lang === 'ar' ? 'الإجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADFCB]/60">
+              <tbody className="divide-y divide-[#EADFCB]/60 dark:divide-[#204236]/60">
                 {paginatedPoems.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-[#8C6D3B]">
+                    <td colSpan={8} className="p-8 text-center text-[#8C6D3B] dark:text-[#DFC7A5]">
                       {lang === 'ar' ? 'لا توجد منظومات مطابقة' : 'No matching poems found'}
                     </td>
                   </tr>
@@ -2888,7 +2888,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   paginatedPoems.map(p => {
                     const isChecked = selectedIds.has(p.id);
                     return (
-                      <tr key={p.id} className={`transition ${isChecked ? 'bg-[#FAF5EB]' : 'hover:bg-[#FDFBF7]'}`}>
+                      <tr key={p.id} className={`transition ${isChecked ? 'bg-[#FAF5EB] dark:bg-[#10261F]' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'}`}>
                         <td className="p-3.5 text-center">
                           <input
                             type="checkbox"
@@ -2898,21 +2898,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </td>
                         <td className="p-3.5">
-                          <div className="font-amiri font-bold text-base text-[#0F382C]">{p.title}</div>
+                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0]">{p.title}</div>
                           {p.summary && (
-                            <div className="text-[11px] text-[#5A635E] line-clamp-1 max-w-md">{p.summary}</div>
+                            <div className="text-[11px] text-[#5A635E] line-clamp-1 max-w-md dark:text-[#A4B3AC]">{p.summary}</div>
                           )}
                         </td>
                         <td className="p-3.5">
-                          <span className="px-2 py-0.5 rounded bg-[#F4EFE6] text-[#A58455] font-semibold">
+                          <span className="px-2 py-0.5 rounded bg-[#F4EFE6] text-[#A58455] font-semibold dark:bg-[#122B23] dark:text-[#DFC7A5]">
                             {translateMeter(p.meter)}
                           </span>
                         </td>
                         <td className="p-3.5">{translateCategory(p.category)}</td>
-                        <td className="p-3.5 font-bold text-[#0F382C]">
+                        <td className="p-3.5 font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                           {p.totalVerses} {t('verses_count')}
                         </td>
-                        <td className="p-3.5 text-[#8C6D3B]">{p.year}</td>
+                        <td className="p-3.5 text-[#8C6D3B] dark:text-[#DFC7A5]">{p.year}</td>
                         <td className="p-3.5">
                           <button
                             type="button"
@@ -2924,11 +2924,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             }
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold transition ${
                               p.featured
-                                ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                                : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-700'
+                                ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/65 dark:border-amber-600/50 dark:text-amber-200'
+                                : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-700 dark:bg-[#122B23] dark:text-[#A4B3AC] dark:hover:bg-amber-950/50 dark:hover:text-amber-200'
                             }`}
                           >
-                            <Star className={`w-3 h-3 ${p.featured ? 'fill-amber-600 text-amber-700' : ''}`} />
+                            <Star className={`w-3 h-3 ${p.featured ? 'fill-amber-600 text-amber-700 dark:text-amber-300' : ''}`} />
                             <span>
                               {lang === 'ar'
                                 ? (p.featured ? 'مميز في الواجهة' : 'عادي')
@@ -2947,14 +2947,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setPoemRawLines(lines);
                                 setIsPoemModalOpen(true);
                               }}
-                              className="p-1.5 rounded hover:bg-[#F4EFE6] text-[#0F382C]"
+                              className="p-1.5 rounded hover:bg-[#F4EFE6] text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                               title={t('edit')}
                             >
                               <Edit className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => requestDeletePoem(p)}
-                              className="p-1.5 rounded hover:bg-red-50 text-red-600"
+                              className="p-1.5 rounded hover:bg-red-50 text-red-600 dark:text-red-400 dark:hover:bg-red-950/55"
                               title={t('delete')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2986,7 +2986,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'articles' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
               {lang === 'ar' ? 'إدارة الخواطر والمقالات' : 'Manage Reflections & Articles'}
             </h3>
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
@@ -2996,15 +2996,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في الخواطر...' : 'Search articles...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
-                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
 
               <select
                 value={filterArticleType}
                 onChange={e => setFilterArticleType(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الأنواع' : 'All Types'}</option>
                 <option value="خواطر ابن بيضاء">{translateArticleType('خواطر ابن بيضاء')}</option>
@@ -3016,7 +3016,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <select
                 value={filterCategory}
                 onChange={e => setFilterCategory(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C]"
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
               >
                 <option value="all">{lang === 'ar' ? 'كل الفنون' : 'All Disciplines'}</option>
                 {categories.map(c => (
@@ -3030,7 +3030,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={resetCurrentTabFilters}
-                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C]"
+                  className="px-2.5 py-2 rounded-xl bg-[#F4EFE6] text-[#8C6D3B] hover:text-[#0F382C] dark:bg-[#122B23] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   title={lang === 'ar' ? 'إعادة ضبط الفلاتر' : 'Reset filters'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -3039,7 +3039,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <button
                 onClick={openNewArticle}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-bold hover:bg-[#164E3D] shadow-xs dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'نشر خاطرة / مقال' : 'New Article'}</span>
@@ -3049,9 +3049,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {renderSelectAllBanner(paginatedArticles, filteredArticles)}
 
-          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
             <table className="w-full text-right text-xs font-readex rtl:text-right ltr:text-left">
-              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C]">
+              <thead className="bg-[#F6F1E7] border-b border-[#EADFCB] text-[#0F382C] dark:bg-[#122B23] dark:border-[#204236] dark:text-[#F3ECE0]">
                 <tr>
                   <th className="p-3.5 w-10 text-center">
                     {renderSelectHeaderCheckbox(paginatedArticles)}
@@ -3063,10 +3063,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3.5 text-center font-bold">{lang === 'ar' ? 'الإجراءات' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EADFCB]/60">
+              <tbody className="divide-y divide-[#EADFCB]/60 dark:divide-[#204236]/60">
                 {paginatedArticles.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-[#8C6D3B]">
+                    <td colSpan={6} className="p-8 text-center text-[#8C6D3B] dark:text-[#DFC7A5]">
                       {lang === 'ar' ? 'لا توجد خواطر أو مقالات مطابقة' : 'No matching articles found'}
                     </td>
                   </tr>
@@ -3074,7 +3074,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   paginatedArticles.map(art => {
                     const isChecked = selectedIds.has(art.id);
                     return (
-                      <tr key={art.id} className={`transition ${isChecked ? 'bg-[#FAF5EB]' : 'hover:bg-[#FDFBF7]'}`}>
+                      <tr key={art.id} className={`transition ${isChecked ? 'bg-[#FAF5EB] dark:bg-[#10261F]' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'}`}>
                         <td className="p-3.5 text-center">
                           <input
                             type="checkbox"
@@ -3084,23 +3084,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </td>
                         <td className="p-3.5">
-                          <div className="font-amiri font-bold text-base text-[#0F382C]">{art.title}</div>
+                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0]">{art.title}</div>
                           {art.summary && (
-                            <div className="font-naskh text-[11px] text-[#4B554E] line-clamp-1 max-w-md">{art.summary}</div>
+                            <div className="font-naskh text-[11px] text-[#4B554E] dark:text-[#C9D3CE] line-clamp-1 max-w-md">{art.summary}</div>
                           )}
                         </td>
                         <td className="p-3.5">
-                          <span className="text-[11px] px-2.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold">
+                          <span className="text-[11px] px-2.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
                             {translateArticleType(art.type)}
                           </span>
                         </td>
                         <td className="p-3.5">{translateCategory(art.category)}</td>
-                        <td className="p-3.5 text-[#A58455]">{art.date}</td>
+                        <td className="p-3.5 text-[#A58455] dark:text-[#DFC7A5]">{art.date}</td>
                         <td className="p-3.5 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => openEditArticle(art)}
-                              className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C]"
+                              className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                               title={t('edit')}
                             >
                               <Edit className="w-4 h-4" />
@@ -3115,14 +3115,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setArticleTagsInput((art.tags || []).join(', '));
                                 setIsArticleModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#8C6D3B]"
+                              className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#8C6D3B] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5]"
                               title={lang === 'ar' ? 'نسخ كجديد' : 'Duplicate'}
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => requestDeleteArticle(art)}
-                              className="p-1.5 rounded-lg hover:bg-red-50 text-red-600"
+                              className="p-1.5 rounded-lg hover:bg-red-50 text-red-600 dark:text-red-400 dark:hover:bg-red-950/55"
                               title={t('delete')}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -3152,14 +3152,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'schedule' && (
         <div className="space-y-8">
           {/* Section A: Weekly Circles */}
-          <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EADFCB] pb-4">
+          <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5 dark:bg-[#0D211B] dark:border-[#204236]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EADFCB] pb-4 dark:border-[#204236]">
               <div>
-                <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-[#A58455]" />
+                <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2 dark:text-[#F3ECE0]">
+                  <Calendar className="w-5 h-5 text-[#A58455] dark:text-[#DFC7A5]" />
                   <span>{lang === 'ar' ? 'إدارة الحلقات العلمية الأسبوعية' : 'Manage Weekly Teaching Circles'}</span>
                 </h3>
-                <p className="text-xs font-readex text-[#8C6D3B] mt-0.5">
+                <p className="text-xs font-readex text-[#8C6D3B] mt-0.5 dark:text-[#DFC7A5]">
                   {lang === 'ar'
                     ? 'أضف أو عدّل أو احذف أي حلقة حضورية أو بث مباشر في صفحة الجدول'
                     : 'Add, edit, or delete in-person or live-stream circles displayed on the Schedule page'}
@@ -3167,7 +3167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
               <button
                 onClick={openNewCircle}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold hover:bg-[#164E3D] shadow-xs shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold hover:bg-[#164E3D] shadow-xs shrink-0 dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إضافة حلقة أسبوعية' : 'Add Teaching Circle'}</span>
@@ -3178,48 +3178,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {(scheduleForm.weeklyCircles || []).map(circle => (
                 <div
                   key={circle.id}
-                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#E0D4C1] flex flex-col justify-between space-y-3"
+                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#E0D4C1] flex flex-col justify-between space-y-3 dark:bg-[#081511] dark:border-[#264D40]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-amiri font-bold text-lg text-[#0F382C] bg-white px-3 py-1 rounded-lg border border-[#E0D4C1]">
+                      <span className="font-amiri font-bold text-lg text-[#0F382C] bg-white px-3 py-1 rounded-lg border border-[#E0D4C1] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]">
                         {lang === 'ar' ? circle.day : circle.dayEnglish || circle.day}
                       </span>
-                      <span className="text-[11px] font-readex px-2 py-0.5 rounded bg-[#0F382C]/10 text-[#0F382C] font-semibold">
+                      <span className="text-[11px] font-readex px-2 py-0.5 rounded bg-[#0F382C]/10 text-[#0F382C] font-semibold dark:bg-[#1B5744]/35 dark:text-[#F3ECE0]">
                         {translateCategory(circle.category)}
                       </span>
                     </div>
-                    <h4 className="font-amiri font-bold text-lg text-[#0F382C] leading-snug">
+                    <h4 className="font-amiri font-bold text-lg text-[#0F382C] leading-snug dark:text-[#F3ECE0]">
                       {circle.subject}
                     </h4>
-                    <div className="text-xs font-readex text-[#5A635E] space-y-1">
+                    <div className="text-xs font-readex text-[#5A635E] space-y-1 dark:text-[#A4B3AC]">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#A58455] shrink-0" />
+                        <Clock className="w-3.5 h-3.5 text-[#A58455] shrink-0 dark:text-[#DFC7A5]" />
                         <span>{lang === 'ar' ? circle.time : circle.timeEnglish || circle.time}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#A58455] shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#A58455] shrink-0 dark:text-[#DFC7A5]" />
                         <span className="line-clamp-1">{lang === 'ar' ? circle.location : circle.locationEnglish || circle.location}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#EADFCB] flex items-center justify-between text-xs font-readex">
-                    <span className="text-emerald-700 font-semibold">{circle.type}</span>
+                  <div className="pt-3 border-t border-[#EADFCB] flex items-center justify-between text-xs font-readex dark:border-[#204236]">
+                    <span className="text-emerald-700 font-semibold dark:text-emerald-300">{circle.type}</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => {
                           setEditingCircle(circle);
                           setIsCircleModalOpen(true);
                         }}
-                        className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C]"
+                        className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                         title={t('edit')}
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => requestDeleteCircle(circle)}
-                        className="p-1.5 rounded-lg hover:bg-red-50 text-red-600"
+                        className="p-1.5 rounded-lg hover:bg-red-50 text-red-600 dark:text-red-400 dark:hover:bg-red-950/55"
                         title={t('delete')}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -3234,14 +3234,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Section B: Virtual Distance Learning Academy */}
           <form
             onSubmit={handleSaveDistanceAcademy}
-            className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-6"
+            className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-6 dark:bg-[#0D211B] dark:border-[#204236]"
           >
-            <div className="border-b border-[#EADFCB] pb-4">
-              <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2">
-                <Globe className="w-5 h-5 text-[#A58455]" />
+            <div className="border-b border-[#EADFCB] pb-4 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2 dark:text-[#F3ECE0]">
+                <Globe className="w-5 h-5 text-[#A58455] dark:text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إدارة الأكاديمية الافتراضية للتعليم عن بعد' : 'Virtual Distance Academy Settings'}</span>
               </h3>
-              <p className="text-xs font-readex text-[#8C6D3B] mt-0.5">
+              <p className="text-xs font-readex text-[#8C6D3B] mt-0.5 dark:text-[#DFC7A5]">
                 {lang === 'ar'
                   ? 'تحديث الاسم، الوصف، المزايا باللغتين، وروابط الانضمام الرسمية'
                   : 'Update bilingual name, description, feature bullets, and Telegram / WhatsApp join links'}
@@ -3250,7 +3250,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'اسم الأكاديمية (عربي)' : 'Academy Name (Arabic)'}
                 </label>
                 <input
@@ -3262,12 +3262,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       distanceAcademy: { ...scheduleForm.distanceAcademy, name: e.target.value }
                     })
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri font-bold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri font-bold dark:border-[#264D40]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'اسم الأكاديمية (إنجليزي - اختياري)' : 'Academy Name (English)'}
                 </label>
                 <input
@@ -3280,14 +3280,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     })
                   }
                   placeholder="Virtual Scholarly Academy of Ustādh Abu Sa'eed Ibn Baydoah"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'وصف الأكاديمية (عربي)' : 'Description (Arabic)'}
                 </label>
                 <textarea
@@ -3299,12 +3299,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       distanceAcademy: { ...scheduleForm.distanceAcademy, description: e.target.value }
                     })
                   }
-                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed"
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed dark:border-[#264D40]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'وصف الأكاديمية (إنجليزي - اختياري)' : 'Description (English)'}
                 </label>
                 <textarea
@@ -3317,14 +3317,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     })
                   }
                   placeholder="A comprehensive virtual distance-learning structure..."
-                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-latin leading-relaxed"
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-latin leading-relaxed dark:border-[#264D40]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'رابط قناة التيليجرام' : 'Telegram Channel Link'}
                 </label>
                 <input
@@ -3336,12 +3336,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       distanceAcademy: { ...scheduleForm.distanceAcademy, telegramLink: e.target.value }
                     })
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E]">
+                <label className="block text-xs font-readex font-semibold mb-1 text-[#1E1E1E] dark:text-[#F3ECE0]">
                   {lang === 'ar' ? 'رابط مجموعة / واتساب التوجيه' : 'WhatsApp Group / Contact Link'}
                 </label>
                 <input
@@ -3353,7 +3353,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       distanceAcademy: { ...scheduleForm.distanceAcademy, whatsappGroup: e.target.value }
                     })
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3362,7 +3362,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-readex font-bold text-[#0F382C]">
+                  <label className="text-xs font-readex font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar' ? 'مزايا الأكاديمية (عربي)' : 'Academy Features (Arabic)'}
                   </label>
                   <button
@@ -3376,7 +3376,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }
                       })
                     }
-                    className="text-[11px] font-readex font-bold text-[#0F382C] px-2.5 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#E8DCC9]"
+                    className="text-[11px] font-readex font-bold text-[#0F382C] px-2.5 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#E8DCC9] dark:bg-[#122B23] dark:hover:bg-[#1F4A3C] dark:text-[#F3ECE0]"
                   >
                     + {lang === 'ar' ? 'إضافة ميزة' : 'Add'}
                   </button>
@@ -3394,7 +3394,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           distanceAcademy: { ...scheduleForm.distanceAcademy, features: next }
                         });
                       }}
-                      className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-naskh"
+                      className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-naskh dark:border-[#264D40]"
                     />
                     <button
                       type="button"
@@ -3405,7 +3405,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           distanceAcademy: { ...scheduleForm.distanceAcademy, features: next }
                         });
                       }}
-                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/55"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -3415,7 +3415,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-readex font-bold text-[#0F382C]">
+                  <label className="text-xs font-readex font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar' ? 'مزايا الأكاديمية (إنجليزي - اختياري)' : 'Academy Features (English)'}
                   </label>
                   <button
@@ -3429,7 +3429,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }
                       })
                     }
-                    className="text-[11px] font-readex font-bold text-[#0F382C] px-2.5 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#E8DCC9]"
+                    className="text-[11px] font-readex font-bold text-[#0F382C] px-2.5 py-1 rounded-lg bg-[#F4EFE6] hover:bg-[#E8DCC9] dark:bg-[#122B23] dark:hover:bg-[#1F4A3C] dark:text-[#F3ECE0]"
                   >
                     + {lang === 'ar' ? 'إضافة ميزة' : 'Add'}
                   </button>
@@ -3447,7 +3447,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           distanceAcademy: { ...scheduleForm.distanceAcademy, englishFeatures: next }
                         });
                       }}
-                      className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                      className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                     />
                     <button
                       type="button"
@@ -3458,14 +3458,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           distanceAcademy: { ...scheduleForm.distanceAcademy, englishFeatures: next }
                         });
                       }}
-                      className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                      className="p-2 rounded-lg text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/55"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
                 {(!scheduleForm.distanceAcademy.englishFeatures || scheduleForm.distanceAcademy.englishFeatures.length === 0) && (
-                  <p className="text-[11px] text-[#8C6D3B] font-readex italic">
+                  <p className="text-[11px] text-[#8C6D3B] font-readex italic dark:text-[#DFC7A5]">
                     {lang === 'ar'
                       ? 'عند تركها فارغة ستُعرض المزايا الإنجليزية الافتراضية للمنصة.'
                       : 'Leave empty to use default English highlights, or add custom bullets.'}
@@ -3478,7 +3478,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="submit"
                 disabled={isSavingSchedule}
-                className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {isSavingSchedule
                   ? (lang === 'ar' ? 'جاري الحفظ...' : 'Saving...')
@@ -3488,14 +3488,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </form>
 
           {/* Section C: Announcements Board */}
-          <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EADFCB] pb-4">
+          <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5 dark:bg-[#0D211B] dark:border-[#204236]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EADFCB] pb-4 dark:border-[#204236]">
               <div>
-                <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-[#A58455]" />
+                <h3 className="font-amiri font-bold text-2xl text-[#0F382C] flex items-center gap-2 dark:text-[#F3ECE0]">
+                  <Bell className="w-5 h-5 text-[#A58455] dark:text-[#DFC7A5]" />
                   <span>{lang === 'ar' ? 'إدارة الإعلانات والدورات الحديثة' : 'Manage Announcements Board'}</span>
                 </h3>
-                <p className="text-xs font-readex text-[#8C6D3B] mt-0.5">
+                <p className="text-xs font-readex text-[#8C6D3B] mt-0.5 dark:text-[#DFC7A5]">
                   {lang === 'ar'
                     ? 'نشر الإعلانات والتنبيهات في لوحة الدورات الحديثة بصفحة الجدول'
                     : 'Publish or update announcements shown on the Schedule & Halaqat page'}
@@ -3503,7 +3503,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
               <button
                 onClick={openNewAnnouncement}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold hover:bg-[#164E3D] shadow-xs shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold hover:bg-[#164E3D] shadow-xs shrink-0 dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 <Plus className="w-4 h-4 text-[#DFC7A5]" />
                 <span>{lang === 'ar' ? 'إضافة إعلان جديد' : 'Add Announcement'}</span>
@@ -3514,33 +3514,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {(scheduleForm.announcements || []).map(ann => (
                 <div
                   key={ann.id}
-                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#E0D4C1] flex flex-col justify-between space-y-3"
+                  className="p-5 rounded-2xl bg-[#FDFBF7] border border-[#E0D4C1] flex flex-col justify-between space-y-3 dark:bg-[#081511] dark:border-[#264D40]"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-readex font-bold">
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-readex font-bold dark:bg-emerald-950/70 dark:text-emerald-200">
                         {ann.badge}
                       </span>
-                      <span className="text-xs text-[#A58455] font-readex">{ann.date}</span>
+                      <span className="text-xs text-[#A58455] font-readex dark:text-[#DFC7A5]">{ann.date}</span>
                     </div>
-                    <h4 className="font-amiri font-bold text-lg text-[#0F382C]">{ann.title}</h4>
-                    <p className="font-naskh text-xs text-[#3A403C] leading-relaxed">{ann.details}</p>
+                    <h4 className="font-amiri font-bold text-lg text-[#0F382C] dark:text-[#F3ECE0]">{ann.title}</h4>
+                    <p className="font-naskh text-xs text-[#3A403C] dark:text-[#CFD7D2] leading-relaxed">{ann.details}</p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#EADFCB] flex items-center justify-end gap-2">
+                  <div className="pt-2 border-t border-[#EADFCB] flex items-center justify-end gap-2 dark:border-[#204236]">
                     <button
                       onClick={() => {
                         setEditingAnnouncement(ann);
                         setIsAnnouncementModalOpen(true);
                       }}
-                      className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C]"
+                      className="p-1.5 rounded-lg hover:bg-[#F4EFE6] text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                       title={t('edit')}
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => requestDeleteAnnouncement(ann)}
-                      className="p-1.5 rounded-lg hover:bg-red-50 text-red-600"
+                      className="p-1.5 rounded-lg hover:bg-red-50 text-red-600 dark:text-red-400 dark:hover:bg-red-950/55"
                       title={t('delete')}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -3557,26 +3557,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'questions' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
               {lang === 'ar' ? 'مراجعة وإجابة أسئلة واستفتاءات الطلاب' : 'Review, Answer & Moderate Inquiries'}
             </h3>
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
-              <div className="inline-flex rounded-xl border border-[#E0D4C1] bg-white p-1 text-xs">
+              <div className="inline-flex rounded-xl border border-[#E0D4C1] bg-white p-1 text-xs dark:bg-[#0D211B] dark:border-[#264D40]">
                 <button
                   onClick={() => setQuestionFilter('all')}
-                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'all' ? 'bg-[#0F382C] text-white font-bold' : 'text-[#0F382C]'}`}
+                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'all' ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]' : 'text-[#0F382C] dark:text-[#F3ECE0]'}`}
                 >
                   {lang === 'ar' ? 'الكل' : 'All'} ({questions.length})
                 </button>
                 <button
                   onClick={() => setQuestionFilter('pending')}
-                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'pending' ? 'bg-[#0F382C] text-white font-bold' : 'text-[#0F382C]'}`}
+                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'pending' ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]' : 'text-[#0F382C] dark:text-[#F3ECE0]'}`}
                 >
                   {lang === 'ar' ? 'بانتظار الجواب' : 'Pending'} ({pendingQuestionsCount})
                 </button>
                 <button
                   onClick={() => setQuestionFilter('answered')}
-                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'answered' ? 'bg-[#0F382C] text-white font-bold' : 'text-[#0F382C]'}`}
+                  className={`px-3 py-1 rounded-lg transition ${questionFilter === 'answered' ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]' : 'text-[#0F382C] dark:text-[#F3ECE0]'}`}
                 >
                   {lang === 'ar' ? 'المجاب عنها' : 'Answered'} ({questions.length - pendingQuestionsCount})
                 </button>
@@ -3587,21 +3587,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={tabSearch}
                   onChange={e => setTabSearch(e.target.value)}
                   placeholder={lang === 'ar' ? 'بحث في الأسئلة...' : 'Search inquiries...'}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
-                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
               {renderPageSizeControl()}
             </div>
           </div>
 
           {paginatedQuestions.length > 0 && (
-            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F6F1E7] border border-[#EADFCB] text-xs font-readex text-[#0F382C]">
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F6F1E7] border border-[#EADFCB] text-xs font-readex text-[#0F382C] dark:bg-[#122B23] dark:border-[#204236] dark:text-[#F3ECE0]">
               <label className="inline-flex items-center gap-2 cursor-pointer font-bold">
                 {renderSelectHeaderCheckbox(paginatedQuestions)}
                 <span>{lang === 'ar' ? 'تحديد كل الأسئلة في هذه الصفحة' : 'Select all inquiries on this page'}</span>
               </label>
-              <span className="text-[#8C6D3B]">
+              <span className="text-[#8C6D3B] dark:text-[#DFC7A5]">
                 {filteredQuestions.length} {lang === 'ar' ? 'سؤالاً' : 'inquiries'}
               </span>
             </div>
@@ -3615,7 +3615,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               return (
                 <div
                   key={q.id}
-                  className={`p-5 rounded-2xl border shadow-xs space-y-3 transition ${isChecked ? 'bg-[#FAF5EB] border-[#C5A880]' : 'bg-white border-[#EADFCB]'}`}
+                  className={`p-5 rounded-2xl border shadow-xs space-y-3 transition ${isChecked ? 'bg-[#FAF5EB] border-[#C5A880] dark:bg-[#10261F]' : 'bg-white border-[#EADFCB] dark:bg-[#0D211B] dark:border-[#204236]'}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-readex">
                     <div className="flex items-center gap-2.5">
@@ -3625,18 +3625,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         onChange={() => toggleSelectItem(q.id)}
                         className="w-4 h-4 rounded border-[#C5A880] accent-[#0F382C] cursor-pointer"
                       />
-                      <span className="font-bold text-[#0F382C]">
+                      <span className="font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                         {t('inquirer')}: {q.studentName} ({translateCategory(q.category)})
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${q.answer ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${q.answer ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'}`}>
                         {q.answer ? (lang === 'ar' ? 'تمت الإجابة' : 'Answered') : (lang === 'ar' ? 'قيد الانتظار' : 'Pending')}
                       </span>
-                      <span className="text-[#A58455]">{q.date}</span>
+                      <span className="text-[#A58455] dark:text-[#DFC7A5]">{q.date}</span>
                       <button
                         onClick={() => requestDeleteQuestion(q)}
-                        className="p-1 rounded text-red-600 hover:bg-red-50"
+                        className="p-1 rounded text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/55"
                         title={t('delete')}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -3644,7 +3644,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
-                  <p className="font-naskh text-sm font-semibold text-[#1E1E1E]">
+                  <p className="font-naskh text-sm font-semibold text-[#1E1E1E] dark:text-[#F3ECE0]">
                     «{q.question}»
                   </p>
 
@@ -3655,18 +3655,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         value={answerText}
                         onChange={e => setAnswerText(e.target.value)}
                         placeholder={lang === 'ar' ? 'اكتب جواب الأستاذ المعتمد هنا...' : 'Write official scholarly answer here...'}
-                        className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed"
+                        className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed dark:border-[#264D40]"
                       />
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleSaveAnswer(q.id)}
-                          className="px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold"
+                          className="px-4 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold dark:bg-[#195442]"
                         >
                           {lang === 'ar' ? 'حفظ الجواب' : 'Save Answer'}
                         </button>
                         <button
                           onClick={() => setAnsweringQId(null)}
-                          className="px-3.5 py-2 rounded-xl bg-gray-100 text-xs font-readex"
+                          className="px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-[#122B23] dark:text-[#D5DBD6] text-xs font-readex"
                         >
                           {t('cancel')}
                         </button>
@@ -3675,8 +3675,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   ) : (
                     <div className="space-y-2">
                       {q.answer && (
-                        <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#EADFCB] font-naskh text-xs sm:text-sm text-[#0F382C] leading-relaxed">
-                          <span className="font-bold block mb-1 text-xs font-readex text-[#A58455]">{t('shaykh_answer')}</span>
+                        <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#EADFCB] font-naskh text-xs sm:text-sm text-[#0F382C] leading-relaxed dark:bg-[#081511] dark:border-[#204236] dark:text-[#F3ECE0]">
+                          <span className="font-bold block mb-1 text-xs font-readex text-[#A58455] dark:text-[#DFC7A5]">{t('shaykh_answer')}</span>
                           {q.answer}
                         </div>
                       )}
@@ -3685,7 +3685,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           setAnsweringQId(q.id);
                           setAnswerText(q.answer || '');
                         }}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#0F382C]/10 hover:bg-[#0F382C]/20 text-[#0F382C] text-xs font-readex font-bold inline-flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 rounded-lg bg-[#0F382C]/10 hover:bg-[#0F382C]/20 text-[#0F382C] text-xs font-readex font-bold inline-flex items-center gap-1.5 dark:bg-[#1B5744]/35 dark:text-[#F3ECE0]"
                       >
                         <Edit className="w-3.5 h-3.5" />
                         <span>{q.answer ? (lang === 'ar' ? 'تعديل الجواب' : 'Edit Answer') : (lang === 'ar' ? 'إضافة جواب الأستاذ' : 'Add Answer')}</span>
@@ -3714,9 +3714,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Scholar Profile Form (8 cols) */}
           <form
             onSubmit={handleSaveProfile}
-            className="lg:col-span-8 bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5"
+            className="lg:col-span-8 bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5 dark:bg-[#0D211B] dark:border-[#204236]"
           >
-            <h3 className="font-amiri font-bold text-2xl text-[#0F382C] border-b border-[#EADFCB] pb-3">
+            <h3 className="font-amiri font-bold text-2xl text-[#0F382C] border-b border-[#EADFCB] pb-3 dark:border-[#204236] dark:text-[#F3ECE0]">
               {lang === 'ar' ? 'تحديث السيرة الشخصية وبيانات المنصة' : 'Update Scholar Profile & Public Details'}
             </h3>
 
@@ -3727,7 +3727,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.name}
                   onChange={e => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri font-bold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri font-bold dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3736,7 +3736,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.englishName}
                   onChange={e => setProfileForm({ ...profileForm, englishName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3748,7 +3748,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.title}
                   onChange={e => setProfileForm({ ...profileForm, title: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3757,7 +3757,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.englishTitle}
                   onChange={e => setProfileForm({ ...profileForm, englishTitle: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3769,7 +3769,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.degree}
                   onChange={e => setProfileForm({ ...profileForm, degree: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3778,7 +3778,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.englishDegree}
                   onChange={e => setProfileForm({ ...profileForm, englishDegree: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3789,7 +3789,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="text"
                 value={profileForm.dua_header}
                 onChange={e => setProfileForm({ ...profileForm, dua_header: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-amiri dark:border-[#264D40]"
               />
             </div>
 
@@ -3800,7 +3800,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   rows={4}
                   value={profileForm.bio}
                   onChange={e => setProfileForm({ ...profileForm, bio: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed"
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3810,7 +3810,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={profileForm.bioEnglish || ''}
                   onChange={e => setProfileForm({ ...profileForm, bioEnglish: e.target.value })}
                   placeholder="Optional English biography override for the Hero section..."
-                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-latin leading-relaxed"
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-latin leading-relaxed dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3822,7 +3822,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.location}
                   onChange={e => setProfileForm({ ...profileForm, location: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3831,7 +3831,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.locationEnglish}
                   onChange={e => setProfileForm({ ...profileForm, locationEnglish: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3843,7 +3843,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.teaching_schedule}
                   onChange={e => setProfileForm({ ...profileForm, teaching_schedule: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3852,7 +3852,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.teachingScheduleEnglish}
                   onChange={e => setProfileForm({ ...profileForm, teachingScheduleEnglish: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3867,9 +3867,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={profileForm.whatsapp}
                   onChange={e => setProfileForm({ ...profileForm, whatsapp: e.target.value })}
                   placeholder="2348100966260"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
-                <span className="block text-[10px] text-[#8C6D3B] font-readex mt-1">
+                <span className="block text-[10px] text-[#8C6D3B] font-readex mt-1 dark:text-[#DFC7A5]">
                   {lang === 'ar'
                     ? 'جميع طلبات الكتب المدفوعة والاستفتاءات تتوجه مباشرة إلى هذا الرقم عبر wa.me.'
                     : 'All paid book orders and student inquiries route directly to this number via wa.me.'}
@@ -3881,7 +3881,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.phoneDisplay}
                   onChange={e => setProfileForm({ ...profileForm, phoneDisplay: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3890,7 +3890,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.telegram || ''}
                   onChange={e => setProfileForm({ ...profileForm, telegram: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -3899,7 +3899,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.youtube || ''}
                   onChange={e => setProfileForm({ ...profileForm, youtube: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -3908,7 +3908,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="email"
                   value={profileForm.email || ''}
                   onChange={e => setProfileForm({ ...profileForm, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -3916,16 +3916,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="submit"
               disabled={isSavingProfile}
-              className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {isSavingProfile ? (lang === 'ar' ? 'جاري الحفظ...' : 'Saving...') : t('save_changes')}
             </button>
           </form>
 
           {/* Scientific Disciplines Manager (4 cols) */}
-          <div className="lg:col-span-4 bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C] flex items-center gap-2 border-b border-[#EADFCB] pb-3">
-              <Tags className="w-5 h-5 text-[#A58455]" />
+          <div className="lg:col-span-4 bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4 dark:bg-[#0D211B] dark:border-[#204236]">
+            <h3 className="font-amiri font-bold text-xl text-[#0F382C] flex items-center gap-2 border-b border-[#EADFCB] pb-3 dark:border-[#204236] dark:text-[#F3ECE0]">
+              <Tags className="w-5 h-5 text-[#A58455] dark:text-[#DFC7A5]" />
               <span>{lang === 'ar' ? 'إدارة الفنون العلمية' : 'Disciplines (Al-Funūn)'}</span>
             </h3>
 
@@ -3941,12 +3941,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   }
                 }}
                 placeholder={lang === 'ar' ? 'اسم فن علمي جديد...' : 'New discipline name...'}
-                className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                className="flex-1 px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
               />
               <button
                 type="button"
                 onClick={handleAddCategory}
-                className="px-3 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold"
+                className="px-3 py-2 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold dark:bg-[#195442]"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -3956,14 +3956,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {categoriesForm.map((cat, idx) => (
                 <div
                   key={`${cat}-${idx}`}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FDFBF7] border border-[#E0D4C1] text-xs font-readex"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FDFBF7] border border-[#E0D4C1] text-xs font-readex dark:bg-[#081511] dark:border-[#264D40]"
                 >
-                  <span className="font-semibold text-[#0F382C]">{translateCategory(cat)}</span>
+                  <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{translateCategory(cat)}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveCategory(idx)}
                     disabled={categoriesForm.length <= 1}
-                    className="p-1 rounded text-red-600 hover:bg-red-50 disabled:opacity-30"
+                    className="p-1 rounded text-red-600 hover:bg-red-50 disabled:opacity-30 dark:text-red-400 dark:hover:bg-red-950/55"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -3988,15 +3988,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* ================= 8. SECURITY, SESSIONS & PASSWORD TAB ================= */}
       {activeTab === 'security' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={handleChangePassword} className="lg:col-span-6 bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5">
+          <form onSubmit={handleChangePassword} className="lg:col-span-6 bg-white rounded-3xl border border-[#EADFCB] p-6 sm:p-8 shadow-xs space-y-5 dark:bg-[#0D211B] dark:border-[#204236]">
             <div className="flex items-center gap-2 mb-2">
-              <KeyRound className="w-5 h-5 text-[#0F382C]" />
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+              <KeyRound className="w-5 h-5 text-[#0F382C] dark:text-[#F3ECE0]" />
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'حماية الحساب وتغيير كلمة المرور' : 'Security & Change Master Password'}
               </h3>
             </div>
 
-            <p className="text-xs text-[#5A635E] font-readex leading-relaxed">
+            <p className="text-xs text-[#5A635E] font-readex leading-relaxed dark:text-[#A4B3AC]">
               {lang === 'ar'
                 ? 'يتم تشفير كلمات المرور على الخادم بواسطة خوارزمية PBKDF2-SHA512 المشددة مع Salt فريد، ويُنهي تحديث كلمة المرور أي جلسات أخرى نشطة تلقائياً.'
                 : 'Passwords are cryptographically secured server-side using PBKDF2-SHA512 with unique salts. Updating your password automatically revokes all other active sessions.'}
@@ -4012,7 +4012,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={currentPassword}
                 onChange={e => setCurrentPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
@@ -4027,7 +4027,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
@@ -4042,20 +4042,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={confirmNewPassword}
                 onChange={e => setConfirmNewPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-sm font-readex focus:outline-none focus:ring-2 focus:ring-[#0F382C] dark:border-[#264D40] dark:focus:ring-[#C5A880]"
               />
             </div>
 
             {changePassError && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-readex flex items-center gap-1.5 dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{changePassError}</span>
               </div>
             )}
 
             {changePassSuccess && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-readex flex items-center gap-1.5">
-                <Check className="w-4 h-4 shrink-0 text-emerald-600" />
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-readex flex items-center gap-1.5 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200">
+                <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>{changePassSuccess}</span>
               </div>
             )}
@@ -4063,7 +4063,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="submit"
               disabled={isChangingPass}
-              className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] transition disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#0F382C] text-white font-readex text-xs font-bold shadow-xs hover:bg-[#164E3D] transition disabled:opacity-50 dark:bg-[#195442] dark:hover:bg-[#216B54]"
             >
               {isChangingPass
                 ? (lang === 'ar' ? 'جاري التحديث...' : 'Updating...')
@@ -4073,18 +4073,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div className="lg:col-span-6 space-y-5 font-readex">
             {/* Security Posture */}
-            <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4 dark:bg-[#0D211B] dark:border-[#204236]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-[#0F382C]" />
-                  <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+                  <Shield className="w-5 h-5 text-[#0F382C] dark:text-[#F3ECE0]" />
+                  <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar' ? 'حالة الحماية والبنية الأمنية' : 'Production Security Posture'}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={fetchSecurityMeta}
-                  className="p-2 rounded-xl bg-[#FAF6EE] hover:bg-[#F2ECE1] text-[#0F382C] border border-[#E0D4C1]"
+                  className="p-2 rounded-xl bg-[#FAF6EE] hover:bg-[#F2ECE1] text-[#0F382C] border border-[#E0D4C1] dark:bg-[#10261F] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                   title={lang === 'ar' ? 'تحديث' : 'Refresh'}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isLoadingSessions ? 'animate-spin' : ''}`} />
@@ -4092,27 +4092,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9]">
-                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'تحديد معدل الطلبات خلف البروكسي' : 'Proxy Rate Limiting'}</span>
-                  <span className="font-bold text-[#0F382C]">
+                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] dark:bg-[#10261F] dark:border-[#22473B]">
+                  <span className="text-[11px] text-[#8C6D3B] block dark:text-[#DFC7A5]">{lang === 'ar' ? 'تحديد معدل الطلبات خلف البروكسي' : 'Proxy Rate Limiting'}</span>
+                  <span className="font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                     {securityPosture?.trustProxy ? (lang === 'ar' ? 'مُفعّل (X-Forwarded-For)' : 'Active (Trust Proxy)') : '—'}
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9]">
-                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'حماية دخول الإدارة' : 'Login Lockout Policy'}</span>
-                  <span className="font-bold text-[#0F382C]">
+                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] dark:bg-[#10261F] dark:border-[#22473B]">
+                  <span className="text-[11px] text-[#8C6D3B] block dark:text-[#DFC7A5]">{lang === 'ar' ? 'حماية دخول الإدارة' : 'Login Lockout Policy'}</span>
+                  <span className="font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                     {securityPosture ? `${securityPosture.rateLimitMaxAttempts} ${lang === 'ar' ? 'محاولات /' : 'tries /'} ${securityPosture.rateLimitLockMinutes}m` : '5 tries / 5m'}
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9]">
-                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'فلترة أسئلة الطلاب (السبام)' : 'Q&A Moderation & Spam Guard'}</span>
-                  <span className="font-bold text-emerald-700">
+                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] dark:bg-[#10261F] dark:border-[#22473B]">
+                  <span className="text-[11px] text-[#8C6D3B] block dark:text-[#DFC7A5]">{lang === 'ar' ? 'فلترة أسئلة الطلاب (السبام)' : 'Q&A Moderation & Spam Guard'}</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
                     {lang === 'ar' ? `مُفعّل (${securityPosture?.questionLimitPer15Min ?? 5} أسئلة / 15د)` : `Active (${securityPosture?.questionLimitPer15Min ?? 5} / 15m)`}
                   </span>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9]">
-                  <span className="text-[11px] text-[#8C6D3B] block">{lang === 'ar' ? 'استضافة الصوتيات' : 'Audio Hosting'}</span>
-                  <span className="font-bold text-emerald-700" dir="ltr">
+                <div className="p-3 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] dark:bg-[#10261F] dark:border-[#22473B]">
+                  <span className="text-[11px] text-[#8C6D3B] block dark:text-[#DFC7A5]">{lang === 'ar' ? 'استضافة الصوتيات' : 'Audio Hosting'}</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300" dir="ltr">
                     {resolvedAudioBaseUrl.replace(/^https?:\/\//i, '')}
                   </span>
                 </div>
@@ -4120,13 +4120,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Active Admin Sessions */}
-            <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl border border-[#EADFCB] p-6 shadow-xs space-y-4 dark:bg-[#0D211B] dark:border-[#204236]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 className="font-amiri font-bold text-lg text-[#0F382C]">
+                  <h4 className="font-amiri font-bold text-lg text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar' ? `الجلسات النشطة (${activeSessions.length})` : `Active Admin Sessions (${activeSessions.length})`}
                   </h4>
-                  <p className="text-[11px] text-[#8C6D3B]">
+                  <p className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
                     {lang === 'ar' ? 'الأجهزة المسجل دخولها حالياً إلى لوحة التحكم' : 'Devices currently authenticated to the admin dashboard'}
                   </p>
                 </div>
@@ -4135,7 +4135,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={handleRevokeOtherSessions}
-                    className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition"
+                    className="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition dark:bg-red-950/55 dark:border-red-700/50 dark:text-red-300 dark:hover:bg-red-950/70"
                   >
                     {lang === 'ar' ? 'إنهاء الجلسات الأخرى' : 'Sign Out Others'}
                   </button>
@@ -4144,29 +4144,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <div className="space-y-2 max-h-60 overflow-y-auto">
                 {activeSessions.length === 0 ? (
-                  <p className="text-xs text-[#8C6D3B]">{lang === 'ar' ? 'لا توجد بيانات جلسات' : 'No session records'}</p>
+                  <p className="text-xs text-[#8C6D3B] dark:text-[#DFC7A5]">{lang === 'ar' ? 'لا توجد بيانات جلسات' : 'No session records'}</p>
                 ) : (
                   activeSessions.map((sess, i) => (
                     <div
                       key={`${sess.idPrefix}-${i}`}
                       className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${
-                        sess.isCurrent ? 'bg-emerald-50/70 border-emerald-200' : 'bg-[#FDFBF7] border-[#E8DCC9]'
+                        sess.isCurrent ? 'bg-emerald-50/70 border-emerald-200 dark:border-emerald-700/50' : 'bg-[#FDFBF7] border-[#E8DCC9] dark:bg-[#081511] dark:border-[#22473B]'
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span dir="ltr" className="font-latin font-bold text-[#0F382C]">{sess.idPrefix}</span>
+                          <span dir="ltr" className="font-latin font-bold text-[#0F382C] dark:text-[#F3ECE0]">{sess.idPrefix}</span>
                           {sess.isCurrent && (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">
                               {lang === 'ar' ? 'الجلسة الحالية' : 'Current'}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[#8C6D3B]">
+                        <span className="text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
                           {lang === 'ar' ? 'تنتهي:' : 'Expires:'} {new Date(sess.expiresAt).toLocaleString()}
                         </span>
                       </div>
-                      <span className="text-[11px] font-bold text-[#0F382C]">{sess.username}</span>
+                      <span className="text-[11px] font-bold text-[#0F382C] dark:text-[#F3ECE0]">{sess.username}</span>
                     </div>
                   ))
                 )}
@@ -4179,14 +4179,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* ================= CONFIRM DELETE MODAL ================= */}
       {pendingDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-[#FDFBF7] rounded-3xl max-w-md w-full border border-[#EADFCB] p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2.5 text-red-700">
+          <div className="bg-[#FDFBF7] rounded-3xl max-w-md w-full border border-[#EADFCB] p-6 space-y-4 shadow-2xl dark:bg-[#081511] dark:border-[#204236]">
+            <div className="flex items-center gap-2.5 text-red-700 dark:text-red-300">
               <AlertCircle className="w-5 h-5 shrink-0" />
               <h4 className="font-amiri font-bold text-xl">
                 {lang === 'ar' ? 'تأكيد الحذف النهائي' : 'Confirm Deletion'}
               </h4>
             </div>
-            <p className="text-xs sm:text-sm font-readex text-[#1E1E1E]">
+            <p className="text-xs sm:text-sm font-readex text-[#1E1E1E] dark:text-[#F3ECE0]">
               {lang === 'ar'
                 ? `هل أنت متأكد من: ${pendingDelete.label}؟ لا يمكن التراجع عن هذا الإجراء.`
                 : `Are you sure you want to proceed with: ${pendingDelete.label}? This action cannot be undone.`}
@@ -4195,7 +4195,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setPendingDelete(null)}
-                className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#1E1E1E] font-semibold"
+                className="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#122B23] dark:hover:bg-[#173A2F] text-[#1E1E1E] font-semibold dark:text-[#F3ECE0]"
               >
                 {t('cancel')}
               </button>
@@ -4217,16 +4217,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSaveBook}
-            className="bg-[#FDFBF7] rounded-3xl max-w-xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#FDFBF7] rounded-3xl max-w-xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {editingBook.id ? (lang === 'ar' ? 'تعديل بيانات المصنف' : 'Edit Treatise') : (lang === 'ar' ? 'إضافة مصنف جديد' : 'Add New Treatise')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsBookModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -4239,7 +4239,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 required
                 value={editingBook.title || ''}
                 onChange={e => setEditingBook({ ...editingBook, title: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4249,7 +4249,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="text"
                 value={editingBook.subtitle || ''}
                 onChange={e => setEditingBook({ ...editingBook, subtitle: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4259,7 +4259,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingBook.category || 'العقيدة والتوحيد'}
                   onChange={e => setEditingBook({ ...editingBook, category: e.target.value as ScienceCategory })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{translateCategory(c)}</option>
@@ -4272,7 +4272,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingBook.status || 'مخطوط'}
                   onChange={e => setEditingBook({ ...editingBook, status: e.target.value as Book['status'] })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   <option value="مطبوع">{translateStatus('مطبوع')}</option>
                   <option value="مخطوط">{translateStatus('مخطوط')}</option>
@@ -4287,7 +4287,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="number"
                   value={editingBook.pages || 100}
                   onChange={e => setEditingBook({ ...editingBook, pages: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
 
@@ -4297,7 +4297,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingBook.year || '١٤٤٦ هـ'}
                   onChange={e => setEditingBook({ ...editingBook, year: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -4308,13 +4308,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={3}
                 value={editingBook.description || ''}
                 onChange={e => setEditingBook({ ...editingBook, description: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed bg-white"
+                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
             {/* Book Pricing / Distribution Mode (Free vs Paid) */}
-            <div className="p-4 rounded-2xl bg-white border border-[#E0D4C1] space-y-3 font-readex text-xs">
-              <div className="font-bold text-[#0F382C]">
+            <div className="p-4 rounded-2xl bg-white border border-[#E0D4C1] space-y-3 font-readex text-xs dark:bg-[#0D211B] dark:border-[#264D40]">
+              <div className="font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                 {lang === 'ar' ? 'نوع الإتاحة والتسعير' : 'Pricing & Distribution Mode'}
               </div>
 
@@ -4324,8 +4324,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => setEditingBook({ ...editingBook, isPaid: false })}
                   className={`px-3 py-2.5 rounded-xl border font-bold transition flex items-center justify-center gap-1.5 ${
                     !editingBook.isPaid
-                      ? 'bg-[#0F382C] text-white border-[#0F382C] shadow-xs'
-                      : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1]'
+                      ? 'bg-[#0F382C] text-white border-[#0F382C] shadow-xs dark:border-[#C5A880]/60 dark:bg-[#195442]'
+                      : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#10261F] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
                   <span>{lang === 'ar' ? 'مجاني (تحميل / استفسار)' : 'Free (PDF / Inquiry)'}</span>
@@ -4337,7 +4337,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className={`px-3 py-2.5 rounded-xl border font-bold transition flex items-center justify-center gap-1.5 ${
                     editingBook.isPaid
                       ? 'bg-[#C5A880] text-[#0F382C] border-[#C5A880] shadow-xs'
-                      : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1]'
+                      : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#10261F] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
@@ -4348,7 +4348,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {editingBook.isPaid ? (
                 <div className="space-y-2.5 pt-1">
                   <div>
-                    <label className="block text-[11px] text-[#8C6D3B] mb-1">
+                    <label className="block text-[11px] text-[#8C6D3B] mb-1 dark:text-[#DFC7A5]">
                       {lang === 'ar' ? 'السعر (اختياري - مثال: 5,000 NGN أو ٢٥ ريال)' : 'Price (Optional - e.g. 5,000 NGN or $15)'}
                     </label>
                     <input
@@ -4356,13 +4356,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={editingBook.price || ''}
                       onChange={e => setEditingBook({ ...editingBook, price: e.target.value })}
                       placeholder={lang === 'ar' ? 'مثال: 5,000 NGN' : 'e.g. 5,000 NGN'}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-[#FDFBF7]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-[#FDFBF7] dark:bg-[#081511] dark:border-[#264D40]"
                     />
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#FAF3E3] border border-[#C5A880]/60 text-[11px] text-[#5C3D0E] flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-[#FAF3E3] border border-[#C5A880]/60 text-[11px] text-[#5C3D0E] flex flex-wrap items-center justify-between gap-2 dark:bg-[#1E2A1E]">
                     <div className="flex items-center gap-2">
-                      <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0 dark:text-emerald-300" />
                       <span>
                         {lang === 'ar'
                           ? `سيظهر زر «طلب الكتاب» بدلاً من تحميل PDF، وتُرسل الطلبات مباشرة إلى رقم واتساب: ${profileForm.whatsapp || profile.whatsapp || 'غير محدد'}`
@@ -4375,7 +4375,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setIsBookModalOpen(false);
                         setActiveTab('profile');
                       }}
-                      className="underline font-bold text-[#0F382C] shrink-0"
+                      className="underline font-bold text-[#0F382C] shrink-0 dark:text-[#F3ECE0]"
                     >
                       {lang === 'ar' ? 'تعديل الرقم' : 'Edit Number'}
                     </button>
@@ -4388,14 +4388,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       type="checkbox"
                       checked={Boolean(editingBook.hasPdf)}
                       onChange={e => setEditingBook({ ...editingBook, hasPdf: e.target.checked })}
-                      className="rounded border-[#C5A880] text-[#0F382C]"
+                      className="rounded border-[#C5A880] text-[#0F382C] dark:text-[#F3ECE0]"
                     />
-                    <span className="font-semibold text-[#0F382C]">{lang === 'ar' ? 'متاح للتحميل PDF' : 'Available as PDF'}</span>
+                    <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{lang === 'ar' ? 'متاح للتحميل PDF' : 'Available as PDF'}</span>
                   </label>
 
                   {editingBook.hasPdf && (
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] text-[#8C6D3B]">
+                      <label className="block text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
                         {lang === 'ar' ? 'رابط تحميل ملف الـ PDF' : 'PDF Download URL'}
                       </label>
                       <input
@@ -4404,22 +4404,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         value={editingBook.downloadUrl || ''}
                         onChange={e => setEditingBook({ ...editingBook, downloadUrl: e.target.value })}
                         placeholder="https://example.com/books/book.pdf"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                       />
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-4 pt-2 border-t border-[#EADFCB]">
+              <div className="flex flex-wrap gap-4 pt-2 border-t border-[#EADFCB] dark:border-[#204236]">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(editingBook.featured)}
                     onChange={e => setEditingBook({ ...editingBook, featured: e.target.checked })}
-                    className="rounded border-[#C5A880] text-[#0F382C]"
+                    className="rounded border-[#C5A880] text-[#0F382C] dark:text-[#F3ECE0]"
                   />
-                  <span className="font-semibold text-[#0F382C]">{lang === 'ar' ? 'إبراز في الصفحة الرئيسية' : 'Feature on Home Page'}</span>
+                  <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{lang === 'ar' ? 'إبراز في الصفحة الرئيسية' : 'Feature on Home Page'}</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -4427,15 +4427,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="checkbox"
                     checked={Boolean(editingBook.collaborative)}
                     onChange={e => setEditingBook({ ...editingBook, collaborative: e.target.checked })}
-                    className="rounded border-[#C5A880] text-[#0F382C]"
+                    className="rounded border-[#C5A880] text-[#0F382C] dark:text-[#F3ECE0]"
                   />
-                  <span className="font-semibold text-[#0F382C]">{lang === 'ar' ? 'عمل بالمشاركة' : 'Collaborative Work'}</span>
+                  <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{lang === 'ar' ? 'عمل بالمشاركة' : 'Collaborative Work'}</span>
                 </label>
               </div>
 
               {editingBook.collaborative && (
                 <div>
-                  <label className="block text-[11px] text-[#8C6D3B] mb-1">
+                  <label className="block text-[11px] text-[#8C6D3B] mb-1 dark:text-[#DFC7A5]">
                     {lang === 'ar' ? 'بيان المشاركة العلمية' : 'Collaborators Note'}
                   </label>
                   <input
@@ -4443,23 +4443,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={editingBook.collaborators || ''}
                     onChange={e => setEditingBook({ ...editingBook, collaborators: e.target.value })}
                     placeholder={lang === 'ar' ? 'بالمشاركة مع بعض الفضلاء' : 'In collaboration with...'}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex dark:border-[#264D40]"
                   />
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsBookModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>
@@ -4473,14 +4473,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSaveAudio}
-            className="bg-[#FDFBF7] rounded-3xl max-w-3xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-5 shadow-xl max-h-[92vh] overflow-y-auto"
+            className="bg-[#FDFBF7] rounded-3xl max-w-3xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-5 shadow-xl max-h-[92vh] overflow-y-auto dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
               <div>
-                <h3 className="font-amiri font-bold text-2xl text-[#0F382C]">
+                <h3 className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
                   {editingAudio.id ? (lang === 'ar' ? 'تعديل الشرح الصوتي والدروس' : 'Edit Audio Course & Playlist') : (lang === 'ar' ? 'إضافة شرح صوتي جديد' : 'Add Audio Course')}
                 </h3>
-                <p className="text-[11px] font-readex text-[#8C6D3B]">
+                <p className="text-[11px] font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
                   {lang === 'ar'
                     ? 'يتم تشغيل الدروس المدرجة هنا تلقائياً بالتتابع عند الضغط على استماع للشرح'
                     : 'Lessons listed below play sequentially as a playlist when clicking Listen to Lecture'}
@@ -4489,7 +4489,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAudioModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold shrink-0"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold shrink-0 dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -4503,7 +4503,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={editingAudio.title || ''}
                   onChange={e => setEditingAudio({ ...editingAudio, title: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
 
@@ -4513,7 +4513,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingAudio.series || ''}
                   onChange={e => setEditingAudio({ ...editingAudio, series: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -4528,7 +4528,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     const levelName = val === 'beginner' ? 'مبتدئ' : val === 'intermediate' ? 'متوسط' : 'متقدم / مفصل';
                     setEditingAudio({ ...editingAudio, levelId: val, level: levelName });
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   <option value="beginner">{t('beginner')}</option>
                   <option value="intermediate">{t('intermediate')}</option>
@@ -4541,7 +4541,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingAudio.category || 'العقيدة والتوحيد'}
                   onChange={e => setEditingAudio({ ...editingAudio, category: e.target.value as ScienceCategory })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{translateCategory(c)}</option>
@@ -4554,7 +4554,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingAudio.status || 'درس مستمر'}
                   onChange={e => setEditingAudio({ ...editingAudio, status: e.target.value as AudioCourse['status'] })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   <option value="درس مستمر">{lang === 'ar' ? 'درس مستمر' : 'Ongoing'}</option>
                   <option value="مكتمل">{lang === 'ar' ? 'مكتمل' : 'Completed'}</option>
@@ -4568,7 +4568,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={2}
                 value={editingAudio.description || ''}
                 onChange={e => setEditingAudio({ ...editingAudio, description: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white"
+                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4581,7 +4581,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={editingAudio.expectedLessons ?? ''}
                   onChange={e => setEditingAudio({ ...editingAudio, expectedLessons: e.target.value ? Number(e.target.value) : undefined })}
                   placeholder="13"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -4592,20 +4592,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={editingAudio.matnPdfUrl || ''}
                   onChange={e => setEditingAudio({ ...editingAudio, matnPdfUrl: e.target.value })}
                   placeholder="https://example.com/course-01/matn.pdf"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
 
             {/* FULL LESSONS PLAYLIST EDITOR */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C5A880]/40 space-y-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#C5A880]/40 space-y-3 dark:bg-[#0D211B]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-readex">
-                  <ListMusic className="w-4 h-4 text-[#0F382C]" />
-                  <span className="text-xs sm:text-sm font-bold text-[#0F382C]">
+                  <ListMusic className="w-4 h-4 text-[#0F382C] dark:text-[#F3ECE0]" />
+                  <span className="text-xs sm:text-sm font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar' ? 'قائمة الدروس المسجلة' : 'Course Lessons Playlist'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold dark:bg-emerald-950/70 dark:text-emerald-200">
                     {(editingAudio.lessons || []).length} {lang === 'ar' ? 'دروس' : 'lessons'}
                   </span>
                 </div>
@@ -4613,15 +4613,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowBulkLessonPaster(v => !v)}
-                    className="px-3 py-1.5 rounded-xl bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-bold flex items-center gap-1 hover:bg-[#E8DCC9]"
+                    className="px-3 py-1.5 rounded-xl bg-[#F4EFE6] text-[#0F382C] text-xs font-readex font-bold flex items-center gap-1 hover:bg-[#E8DCC9] dark:bg-[#122B23] dark:hover:bg-[#1F4A3C] dark:text-[#F3ECE0]"
                   >
-                    <Link2 className="w-3.5 h-3.5 text-[#8C6D3B]" />
+                    <Link2 className="w-3.5 h-3.5 text-[#8C6D3B] dark:text-[#DFC7A5]" />
                     <span>{lang === 'ar' ? 'لصق روابط متعددة' : 'Bulk Paste URLs'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleAddLessonRow}
-                    className="px-3 py-1.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold flex items-center gap-1 hover:bg-[#164E3D]"
+                    className="px-3 py-1.5 rounded-xl bg-[#0F382C] text-white text-xs font-readex font-bold flex items-center gap-1 hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#DFC7A5]" />
                     <span>{lang === 'ar' ? 'إضافة درس' : 'Add Lesson'}</span>
@@ -4630,8 +4630,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {showBulkLessonPaster && (
-                <div className="p-3.5 rounded-xl bg-[#FAF6EE] border border-[#C5A880]/50 space-y-2">
-                  <p className="text-[11px] font-readex text-[#0F382C]">
+                <div className="p-3.5 rounded-xl bg-[#FAF6EE] border border-[#C5A880]/50 space-y-2 dark:bg-[#10261F]">
+                  <p className="text-[11px] font-readex text-[#0F382C] dark:text-[#F3ECE0]">
                     {lang === 'ar'
                       ? 'الصق رابط MP3 في كل سطر، أو بصيغة: عنوان الدرس | رابط الملف | المدة'
                       : 'Paste one MP3 URL per line, or format as: Lesson Title | MP3 URL | Duration'}
@@ -4642,20 +4642,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={bulkLessonLines}
                     onChange={e => setBulkLessonLines(e.target.value)}
                     placeholder={`https://media.example.com/courses/series/01.mp3\nالدرس الثاني | https://media.example.com/courses/series/02.mp3 | 42:00`}
-                    className="w-full p-2.5 rounded-lg border border-[#E0D4C1] text-xs font-latin bg-white"
+                    className="w-full p-2.5 rounded-lg border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                   />
                   <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowBulkLessonPaster(false)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-readex text-[#5A635E]"
+                      className="px-3 py-1.5 rounded-lg text-xs font-readex text-[#5A635E] dark:text-[#A4B3AC]"
                     >
                       {t('cancel')}
                     </button>
                     <button
                       type="button"
                       onClick={handleBulkAddLessonsFromText}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#0F382C] text-white text-xs font-readex font-bold"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0F382C] text-white text-xs font-readex font-bold dark:bg-[#195442]"
                     >
                       {lang === 'ar' ? 'إدراج الدروس في القائمة' : 'Insert Lessons'}
                     </button>
@@ -4667,10 +4667,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {(editingAudio.lessons || []).map((lesson, idx) => (
                   <div
                     key={lesson.id || idx}
-                    className="p-3 rounded-xl bg-[#FDFBF7] border border-[#E0D4C1] space-y-2"
+                    className="p-3 rounded-xl bg-[#FDFBF7] border border-[#E0D4C1] space-y-2 dark:bg-[#081511] dark:border-[#264D40]"
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-readex text-[#8C6D3B]">
-                      <span className="font-bold text-[#0F382C]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
+                      <span className="font-bold text-[#0F382C] dark:text-[#F3ECE0]">
                         #{idx + 1}
                       </span>
                       <div className="flex items-center gap-1">
@@ -4678,7 +4678,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           type="button"
                           onClick={() => handleMoveLesson(idx, 'up')}
                           disabled={idx === 0}
-                          className="p-1 rounded hover:bg-[#F4EFE6] text-[#0F382C] disabled:opacity-30"
+                          className="p-1 rounded hover:bg-[#F4EFE6] text-[#0F382C] disabled:opacity-30 dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                           title={lang === 'ar' ? 'تحريك لأعلى' : 'Move up'}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
@@ -4687,7 +4687,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           type="button"
                           onClick={() => handleMoveLesson(idx, 'down')}
                           disabled={idx === (editingAudio.lessons?.length || 1) - 1}
-                          className="p-1 rounded hover:bg-[#F4EFE6] text-[#0F382C] disabled:opacity-30"
+                          className="p-1 rounded hover:bg-[#F4EFE6] text-[#0F382C] disabled:opacity-30 dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]"
                           title={lang === 'ar' ? 'تحريك لأسفل' : 'Move down'}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
@@ -4695,7 +4695,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => handleRemoveLesson(idx)}
-                          className="p-1 rounded hover:bg-red-50 text-red-600"
+                          className="p-1 rounded hover:bg-red-50 text-red-600 dark:text-red-400 dark:hover:bg-red-950/55"
                           title={t('delete')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -4710,7 +4710,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         value={lesson.title}
                         onChange={e => handleUpdateLessonField(idx, 'title', e.target.value)}
                         placeholder={lang === 'ar' ? 'عنوان الدرس' : 'Lesson title'}
-                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[#E0D4C1] text-xs font-readex bg-white"
+                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                       />
                       <div
                         dir="ltr"
@@ -4720,7 +4720,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           lesson.audioUrl ||
                           ''
                         }
-                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#5A635E] truncate"
+                        className="sm:col-span-5 px-3 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#5A635E] truncate dark:border-[#264D40] dark:text-[#A4B3AC]"
                       >
                         {lesson.audioPath ||
                           extractAudioPath(lesson.audioUrl, resolvedAudioBaseUrl) ||
@@ -4730,7 +4730,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <div
                         dir="ltr"
                         title={lang === 'ar' ? 'المدة محفوظة من قاعدة البيانات' : 'Duration stored in database'}
-                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#8C6D3B] text-center tabular-nums"
+                        className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-dashed border-[#E0D4C1] bg-[#F4EFE6]/60 text-[11px] font-latin text-[#8C6D3B] text-center tabular-nums dark:border-[#264D40] dark:text-[#DFC7A5]"
                       >
                         {(typeof lesson.durationSeconds === 'number' && lesson.durationSeconds > 0
                           ? formatDurationSeconds(lesson.durationSeconds)
@@ -4742,17 +4742,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsAudioModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>
@@ -4766,16 +4766,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSavePoem}
-            className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {editingPoem.id ? (lang === 'ar' ? 'تعديل المنظومة' : 'Edit Poem') : (lang === 'ar' ? 'إضافة منظومة جديدة' : 'Add New Poem')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsPoemModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -4789,7 +4789,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={editingPoem.title || ''}
                   onChange={e => setEditingPoem({ ...editingPoem, title: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
 
@@ -4799,7 +4799,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingPoem.meter || 'بحر الرجز'}
                   onChange={e => setEditingPoem({ ...editingPoem, meter: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
 
@@ -4809,7 +4809,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingPoem.category || ''}
                   onChange={e => setEditingPoem({ ...editingPoem, category: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
 
@@ -4819,7 +4819,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingPoem.year || '١٤٤٦ هـ'}
                   onChange={e => setEditingPoem({ ...editingPoem, year: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -4830,7 +4830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={2}
                 value={editingPoem.summary || ''}
                 onChange={e => setEditingPoem({ ...editingPoem, summary: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white"
+                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4841,7 +4841,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     ? 'الأبيات سطراً بسطر (افصل بين الصدر والعجز بالرمز ۞ أو ...)'
                     : 'Verses line-by-line (split Al-Sadr and Al-Ajuz by ۞ or ...)'}
                 </label>
-                <span className="text-[11px] font-readex font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                <span className="text-[11px] font-readex font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200">
                   {countParsedVerses(poemRawLines)} {t('verses_count')}
                 </span>
               </div>
@@ -4849,13 +4849,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={8}
                 value={poemRawLines}
                 onChange={e => setPoemRawLines(e.target.value)}
-                className="w-full p-3.5 rounded-xl border border-[#E0D4C1] font-amiri text-base leading-loose bg-white"
+                className="w-full p-3.5 rounded-xl border border-[#E0D4C1] font-amiri text-base leading-loose bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 placeholder="بَدَأْتُ بِاسْمِ رَبِّنَا الرَّحْمَنِ ۞ مُصَلِّيًا عَلَى النَّبِيِّ الْعَدْنَانِ"
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF6EE] border border-[#EADFCB] flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2.5 text-xs font-readex cursor-pointer text-[#0F382C] font-semibold">
+            <div className="p-3.5 rounded-2xl bg-[#FAF6EE] border border-[#EADFCB] flex items-center justify-between gap-3 dark:bg-[#10261F] dark:border-[#204236]">
+              <label className="flex items-center gap-2.5 text-xs font-readex cursor-pointer text-[#0F382C] font-semibold dark:text-[#F3ECE0]">
                 <input
                   type="checkbox"
                   checked={Boolean(editingPoem.featured)}
@@ -4871,17 +4871,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <Star className={`w-4 h-4 shrink-0 ${editingPoem.featured ? 'fill-amber-500 text-amber-600' : 'text-[#C5A880]'}`} />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsPoemModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>
@@ -4895,16 +4895,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSaveArticle}
-            className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#FDFBF7] rounded-3xl max-w-2xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {editingArticle.id ? (lang === 'ar' ? 'تعديل الخاطرة أو المقال' : 'Edit Reflection / Article') : (lang === 'ar' ? 'نشر خاطرة / مقال جديد' : 'New Reflection / Paper')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsArticleModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -4917,7 +4917,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 required
                 value={editingArticle.title || ''}
                 onChange={e => setEditingArticle({ ...editingArticle, title: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4927,7 +4927,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingArticle.type || 'خواطر ابن بيضاء'}
                   onChange={e => setEditingArticle({ ...editingArticle, type: e.target.value as Article['type'] })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   <option value="خواطر ابن بيضاء">{translateArticleType('خواطر ابن بيضاء')}</option>
                   <option value="بحث أكاديمي">{translateArticleType('بحث أكاديمي')}</option>
@@ -4941,7 +4941,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingArticle.category || 'الأدب والبلاغة واللغة'}
                   onChange={e => setEditingArticle({ ...editingArticle, category: e.target.value as ScienceCategory })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{translateCategory(c)}</option>
@@ -4955,7 +4955,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingArticle.date || 'اليوم'}
                   onChange={e => setEditingArticle({ ...editingArticle, date: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -4967,7 +4967,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={articleTagsInput}
                 onChange={e => setArticleTagsInput(e.target.value)}
                 placeholder="خواطر ابن بيضاء, العقيدة, طلب العلم"
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4977,7 +4977,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={2}
                 value={editingArticle.summary || ''}
                 onChange={e => setEditingArticle({ ...editingArticle, summary: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white"
+                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -4987,22 +4987,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={7}
                 value={editingArticle.content || ''}
                 onChange={e => setEditingArticle({ ...editingArticle, content: e.target.value })}
-                className="w-full p-3.5 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed bg-white"
+                className="w-full p-3.5 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 placeholder="كتبه أبو سعيد ابن بيضاء..."
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsArticleModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>
@@ -5016,16 +5016,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSaveCircle}
-            className="bg-[#FDFBF7] rounded-3xl max-w-xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#FDFBF7] rounded-3xl max-w-xl w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {editingCircle.id ? (lang === 'ar' ? 'تعديل الحلقة الأسبوعية' : 'Edit Teaching Circle') : (lang === 'ar' ? 'إضافة حلقة أسبوعية' : 'Add Teaching Circle')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsCircleModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -5038,7 +5038,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 required
                 value={editingCircle.subject || ''}
                 onChange={e => setEditingCircle({ ...editingCircle, subject: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -5049,7 +5049,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.day || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, day: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -5058,7 +5058,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.dayEnglish || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, dayEnglish: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -5070,7 +5070,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.time || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, time: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -5079,7 +5079,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.timeEnglish || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, timeEnglish: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -5090,7 +5090,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={editingCircle.category || 'العقيدة والتوحيد'}
                   onChange={e => setEditingCircle({ ...editingCircle, category: e.target.value as ScienceCategory })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 >
                   {categories.map(c => (
                     <option key={c} value={c}>{translateCategory(c)}</option>
@@ -5103,7 +5103,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.type || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, type: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -5115,7 +5115,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.location || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, location: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -5124,23 +5124,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingCircle.locationEnglish || ''}
                   onChange={e => setEditingCircle({ ...editingCircle, locationEnglish: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsCircleModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSavingSchedule}
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>
@@ -5154,16 +5154,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
           <form
             onSubmit={handleSaveAnnouncement}
-            className="bg-[#FDFBF7] rounded-3xl max-w-lg w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl"
+            className="bg-[#FDFBF7] rounded-3xl max-w-lg w-full border border-[#EADFCB] p-6 sm:p-8 space-y-4 shadow-xl dark:bg-[#081511] dark:border-[#204236]"
           >
-            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3">
-              <h3 className="font-amiri font-bold text-xl text-[#0F382C]">
+            <div className="flex items-center justify-between border-b border-[#EADFCB] pb-3 dark:border-[#204236]">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {editingAnnouncement.id ? (lang === 'ar' ? 'تعديل الإعلان' : 'Edit Announcement') : (lang === 'ar' ? 'إضافة إعلان جديد' : 'Add Announcement')}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsAnnouncementModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold"
+                className="w-8 h-8 rounded-full bg-[#F4EFE6] text-[#0F382C] font-bold dark:bg-[#122B23] dark:text-[#F3ECE0]"
               >
                 ✕
               </button>
@@ -5176,7 +5176,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 required
                 value={editingAnnouncement.title || ''}
                 onChange={e => setEditingAnnouncement({ ...editingAnnouncement, title: e.target.value })}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
@@ -5187,7 +5187,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingAnnouncement.badge || 'دورة جديدة'}
                   onChange={e => setEditingAnnouncement({ ...editingAnnouncement, badge: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
               <div>
@@ -5196,7 +5196,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={editingAnnouncement.date || ''}
                   onChange={e => setEditingAnnouncement({ ...editingAnnouncement, date: e.target.value })}
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
               </div>
             </div>
@@ -5207,22 +5207,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 rows={4}
                 value={editingAnnouncement.details || ''}
                 onChange={e => setEditingAnnouncement({ ...editingAnnouncement, details: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed bg-white"
+                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EADFCB] font-readex text-xs dark:border-[#204236]">
               <button
                 type="button"
                 onClick={() => setIsAnnouncementModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100"
+                className="px-4 py-2 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-[#A4B3AC] dark:hover:bg-[#173A2F]"
               >
                 {t('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSavingSchedule}
-                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D]"
+                className="px-5 py-2.5 rounded-xl bg-[#0F382C] text-white font-bold hover:bg-[#164E3D] dark:bg-[#195442] dark:hover:bg-[#216B54]"
               >
                 {t('save_changes')}
               </button>

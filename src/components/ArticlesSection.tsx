@@ -388,11 +388,11 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
       {readingArticle ? (
         <div
           ref={articleBodyRef}
-          className="bg-white rounded-3xl border border-[#E8DCC9] shadow-xl overflow-hidden"
+          className="bg-white rounded-3xl border border-[#E8DCC9] shadow-xl overflow-hidden dark:bg-[#0D211B] dark:border-[#22473B]"
         >
           {/* Sticky Top Reading Progress Bar */}
-          <div className="sticky top-0 z-20 bg-[#FAF6EE]/95 backdrop-blur-xs border-b border-[#E8DCC9]">
-            <div className="h-1 w-full bg-[#E8DCC9]/60">
+          <div className="sticky top-0 z-20 bg-[#FAF6EE]/95 backdrop-blur-xs border-b border-[#E8DCC9] dark:bg-[#10261F]/95 dark:border-[#22473B]">
+            <div className="h-1 w-full bg-[#E8DCC9]/60 dark:bg-[#1A3B30]">
               <div
                 className="h-full bg-gradient-to-r from-[#0F382C] via-[#164E3D] to-[#C5A880] transition-all duration-150"
                 style={{ width: `${readProgress}%` }}
@@ -402,7 +402,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             <div className="px-6 sm:px-10 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <button
                 onClick={handleCloseArticle}
-                className="inline-flex items-center gap-2 text-xs font-readex font-bold text-[#0F382C] hover:text-[#164E3D] px-3 py-1.5 rounded-lg bg-white border border-[#E0D4C1]"
+                className="inline-flex items-center gap-2 text-xs font-readex font-bold text-[#0F382C] hover:text-[#164E3D] px-3 py-1.5 rounded-lg bg-white border border-[#E0D4C1] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0] dark:hover:text-[#DFC7A5]"
               >
                 <ArrowRight className="w-4 h-4 rtl:rotate-0 ltr:rotate-180" />
                 <span>{t('back_to_articles')}</span>
@@ -410,15 +410,15 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
               <div className="flex flex-wrap items-center gap-2">
                 {/* Font Size Selector */}
-                <div className="inline-flex items-center gap-1 rounded-lg border border-[#E0D4C1] bg-white p-0.5 font-readex">
-                  <Sliders className="w-3.5 h-3.5 text-[#A58455] mx-1.5" />
+                <div className="inline-flex items-center gap-1 rounded-lg border border-[#E0D4C1] bg-white p-0.5 font-readex dark:bg-[#0D211B] dark:border-[#264D40]">
+                  <Sliders className="w-3.5 h-3.5 text-[#A58455] mx-1.5 dark:text-[#DFC7A5]" />
                   <button
                     type="button"
                     onClick={() => handleChangeFontSize('normal')}
                     className={`px-2 py-1 text-[11px] rounded transition ${
                       fontSize === 'normal'
-                        ? 'bg-[#0F382C] text-white font-bold'
-                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
+                        ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]'
+                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]'
                     }`}
                   >
                     {t('font_normal')}
@@ -428,8 +428,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     onClick={() => handleChangeFontSize('large')}
                     className={`px-2 py-1 text-[11px] rounded transition ${
                       fontSize === 'large'
-                        ? 'bg-[#0F382C] text-white font-bold'
-                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
+                        ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]'
+                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]'
                     }`}
                   >
                     {t('font_large')}
@@ -439,8 +439,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     onClick={() => handleChangeFontSize('xlarge')}
                     className={`px-2 py-1 text-[11px] rounded transition ${
                       fontSize === 'xlarge'
-                        ? 'bg-[#0F382C] text-white font-bold'
-                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6]'
+                        ? 'bg-[#0F382C] text-white font-bold dark:bg-[#195442]'
+                        : 'text-[#1E1E1E] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:text-[#F3ECE0]'
                     }`}
                   >
                     {t('font_grand')}
@@ -453,13 +453,13 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   onClick={() => toggleSaveArticle(readingArticle.id)}
                   className={`inline-flex items-center gap-1.5 text-xs font-readex font-semibold px-3 py-1.5 rounded-lg border transition ${
                     savedIds.includes(readingArticle.id)
-                      ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15]'
-                      : 'bg-white border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6]'
+                      ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15] dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                      : 'bg-white border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
                   <Bookmark
                     className={`w-3.5 h-3.5 ${
-                      savedIds.includes(readingArticle.id) ? 'fill-[#C5A880] text-[#8C5B15]' : 'text-[#A58455]'
+                      savedIds.includes(readingArticle.id) ? 'fill-[#C5A880] text-[#8C5B15] dark:text-[#E8C589]' : 'text-[#A58455] dark:text-[#DFC7A5]'
                     }`}
                   />
                   <span>
@@ -471,16 +471,16 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => handleShareArticle(readingArticle)}
-                  className="inline-flex items-center gap-1.5 text-xs font-readex font-semibold text-[#0F382C] bg-white hover:bg-[#F4EFE6] px-3 py-1.5 rounded-lg border border-[#E0D4C1] transition"
+                  className="inline-flex items-center gap-1.5 text-xs font-readex font-semibold text-[#0F382C] bg-white hover:bg-[#F4EFE6] px-3 py-1.5 rounded-lg border border-[#E0D4C1] transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
                 >
                   {copiedLinkId === readingArticle.id ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-700">{t('link_copied')}</span>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-emerald-700 dark:text-emerald-300">{t('link_copied')}</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3.5 h-3.5 text-[#A58455]" />
+                      <Share2 className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                       <span>{t('share_article')}</span>
                     </>
                   )}
@@ -494,35 +494,35 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             <div className="border-b border-[#C5A880]/30 pb-6">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#0F382C]/10 text-[#0F382C] border border-[#C5A880]/40 font-readex font-semibold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#0F382C]/10 text-[#0F382C] border border-[#C5A880]/40 font-readex font-semibold dark:bg-[#1B5744]/35 dark:text-[#F3ECE0]">
                     {translateArticleType(readingArticle.type)}
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded bg-[#F4EFE6] text-[#A58455] font-readex font-medium">
+                  <span className="text-xs px-2.5 py-0.5 rounded bg-[#F4EFE6] text-[#A58455] font-readex font-medium dark:bg-[#122B23] dark:text-[#DFC7A5]">
                     {translateCategory(readingArticle.category)}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-[#1E1E1E]/70 font-readex">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-[#1E1E1E]/70 font-readex dark:text-[#A8B7B0]">
                   <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-[#A58455]" />
+                    <Clock className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                     <span>
                       {estimateReadingMinutes(readingArticle.content)} {t('min_read')}
                     </span>
                   </span>
-                  <span className="flex items-center gap-1 font-semibold text-[#0F382C]">
-                    <Eye className="w-3.5 h-3.5 text-[#A58455]" />
+                  <span className="flex items-center gap-1 font-semibold text-[#0F382C] dark:text-[#F3ECE0]">
+                    <Eye className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                     <span>
                       {readingArticle.views || 1} {t('views_label')}
                     </span>
                   </span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#A58455]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                     <span>{readingArticle.date}</span>
                   </span>
                 </div>
               </div>
 
-              <h1 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] mb-4">
+              <h1 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] mb-4 dark:text-[#F3ECE0]">
                 {readingArticle.title}
               </h1>
 
@@ -536,7 +536,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                       setSelectedTag(tag);
                       handleCloseArticle();
                     }}
-                    className="text-[11px] font-readex px-2.5 py-0.5 rounded bg-[#FDFBF7] border border-[#C5A880]/30 text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition"
+                    className="text-[11px] font-readex px-2.5 py-0.5 rounded bg-[#FDFBF7] border border-[#C5A880]/30 text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:bg-[#081511] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                   >
                     #{tag}
                   </button>
@@ -545,7 +545,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             </div>
 
             {/* Article Body */}
-            <div className={`font-naskh text-[#1E1E1E] space-y-4 whitespace-pre-line select-text ${getBodyFontClass()}`}>
+            <div className={`font-naskh text-[#1E1E1E] space-y-4 whitespace-pre-line select-text dark:text-[#F3ECE0] ${getBodyFontClass()}`}>
               {readingArticle.content}
             </div>
 
@@ -557,15 +557,15 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   onClick={() => toggleLikeArticle(readingArticle.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-readex flex items-center gap-2 font-semibold border transition ${
                     likedIds.includes(readingArticle.id)
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800 shadow-2xs'
-                      : 'bg-[#FAF6EE] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6]'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800 shadow-2xs dark:bg-emerald-950/55 dark:border-emerald-600/50 dark:text-emerald-200'
+                      : 'bg-[#FAF6EE] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] dark:bg-[#10261F] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
                   <Heart
                     className={`w-4 h-4 ${
                       likedIds.includes(readingArticle.id)
-                        ? 'fill-emerald-600 text-emerald-600'
-                        : 'text-[#A58455]'
+                        ? 'fill-emerald-600 text-emerald-600 dark:text-emerald-400'
+                        : 'text-[#A58455] dark:text-[#DFC7A5]'
                     }`}
                   />
                   <span>
@@ -575,7 +575,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
                 <button
                   onClick={() => handleCopyContent(readingArticle)}
-                  className="px-4 py-2 rounded-xl bg-[#0F382C] text-white hover:bg-[#164E3D] text-xs font-readex flex items-center gap-2 shadow-sm font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[#0F382C] text-white hover:bg-[#164E3D] text-xs font-readex flex items-center gap-2 shadow-sm font-semibold dark:bg-[#195442] dark:hover:bg-[#216B54]"
                 >
                   {copiedId === readingArticle.id ? (
                     <>
@@ -594,23 +594,23 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   href={getWhatsAppShareHref(readingArticle)}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#0F382C] text-xs font-readex font-semibold flex items-center gap-2 transition"
+                  className="px-4 py-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#0F382C] text-xs font-readex font-semibold flex items-center gap-2 transition dark:text-[#F3ECE0]"
                 >
-                  <MessageCircle className="w-4 h-4 text-emerald-700" />
+                  <MessageCircle className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
                   <span>{t('share_whatsapp')}</span>
                 </a>
               </div>
 
-              <span className="text-xs font-amiri text-[#A58455]">
+              <span className="text-xs font-amiri text-[#A58455] dark:text-[#DFC7A5]">
                 «{t('written_by_attribution')}»
               </span>
             </div>
 
             {/* Related Reflections & Articles */}
             {relatedArticles.length > 0 && (
-              <div className="pt-8 border-t border-[#E8DCC9] space-y-4">
-                <h3 className="font-amiri font-bold text-xl text-[#0F382C] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#A58455]" />
+              <div className="pt-8 border-t border-[#E8DCC9] space-y-4 dark:border-[#22473B]">
+                <h3 className="font-amiri font-bold text-xl text-[#0F382C] flex items-center gap-2 dark:text-[#F3ECE0]">
+                  <Sparkles className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5]" />
                   <span>{t('related_articles')}</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -618,10 +618,10 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     <div
                       key={rel.id}
                       onClick={() => handleOpenArticle(rel)}
-                      className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] hover:border-[#0F382C]/40 cursor-pointer transition group"
+                      className="p-5 rounded-2xl bg-[#FAF6EE] border border-[#E8DCC9] hover:border-[#0F382C]/40 cursor-pointer transition group dark:bg-[#10261F] dark:border-[#22473B] dark:hover:border-[#C5A880]/50"
                     >
-                      <div className="flex items-center justify-between text-[11px] font-readex text-[#8C6D3B] mb-1.5">
-                        <span className="font-semibold text-[#0F382C]">{translateArticleType(rel.type)}</span>
+                      <div className="flex items-center justify-between text-[11px] font-readex text-[#8C6D3B] mb-1.5 dark:text-[#DFC7A5]">
+                        <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{translateArticleType(rel.type)}</span>
                         <span className="flex items-center gap-2">
                           <span className="flex items-center gap-1">
                             <Eye className="w-3 h-3" />
@@ -630,10 +630,10 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                           <span>• {rel.date}</span>
                         </span>
                       </div>
-                      <h4 className="font-amiri font-bold text-lg text-[#0F382C] group-hover:text-[#164E3D] mb-1">
+                      <h4 className="font-amiri font-bold text-lg text-[#0F382C] group-hover:text-[#164E3D] mb-1 dark:text-[#F3ECE0]">
                         {rel.title}
                       </h4>
-                      <p className="font-naskh text-xs text-[#2D332F] line-clamp-2">
+                      <p className="font-naskh text-xs text-[#2D332F] line-clamp-2 dark:text-[#D5DBD6]">
                         {rel.summary || rel.content.slice(0, 120)}
                       </p>
                     </div>
@@ -646,23 +646,23 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
       ) : (
         <>
           {/* Compact Filters Bar */}
-          <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3 dark:bg-[#0D211B] dark:border-[#22473B]">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               {/* Search */}
               <div className="relative md:col-span-5">
-                <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder={t('search_articles_placeholder')}
-                  className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E]"
+                  className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E] dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C]"
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                     aria-label={t('clear_btn')}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -672,7 +672,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
               {/* Type dropdown */}
               <div className="relative md:col-span-3">
-                <FileText className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <FileText className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
                 <select
                   value={selectedType}
                   onChange={e => {
@@ -680,7 +680,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     setShowSavedOnly(false);
                   }}
                   aria-label={t('article_type_filter')}
-                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
                 >
                   <option value="all">{t('all_articles')} ({articles.length})</option>
                   {(['خواطر ابن بيضاء', 'بحث أكاديمي', 'مقال عقدي', 'مقال لغوي'] as const).map(typeKey => (
@@ -689,22 +689,22 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
               </div>
 
               {/* Sort dropdown */}
               <div className="relative md:col-span-2">
-                <ArrowUpDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
                 <select
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value as 'latest' | 'popular')}
                   aria-label={t('sort_latest')}
-                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer"
+                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
                 >
                   <option value="latest">{t('sort_latest')}</option>
                   <option value="popular">{t('sort_popular')}</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
               </div>
 
               {/* Saved toggle */}
@@ -714,12 +714,12 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 aria-pressed={showSavedOnly}
                 className={`md:col-span-2 px-3 py-2.5 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-readex transition whitespace-nowrap ${
                   showSavedOnly
-                    ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15] font-bold'
-                    : 'bg-[#FDFBF7] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] font-medium'
+                    ? 'bg-[#FAF3E3] border-[#C5A880] text-[#8C5B15] font-bold dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                    : 'bg-[#FDFBF7] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] font-medium dark:bg-[#081511] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                 }`}
               >
                 <Bookmark
-                  className={`w-3.5 h-3.5 shrink-0 ${showSavedOnly ? 'fill-[#C5A880] text-[#8C5B15]' : 'text-[#8C6D3B]'}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${showSavedOnly ? 'fill-[#C5A880] text-[#8C5B15] dark:text-[#E8C589]' : 'text-[#8C6D3B] dark:text-[#DFC7A5]'}`}
                 />
                 <span>
                   {t('saved_only')} ({savedCount})
@@ -728,8 +728,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             </div>
 
             {/* Utility strip: count + active tag + reset + per-page */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex">
-              <div className="flex flex-wrap items-center gap-3 text-[#8C6D3B]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex dark:border-[#204236]/80">
+              <div className="flex flex-wrap items-center gap-3 text-[#8C6D3B] dark:text-[#DFC7A5]">
                 <span className="tabular-nums">
                   {lang === 'ar'
                     ? `${filteredArticles.length} من ${articles.length} مقال`
@@ -739,7 +739,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedTag(null)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F382C] text-white text-[11px] font-medium"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F382C] text-white text-[11px] font-medium dark:bg-[#195442]"
                   >
                     <span>#{selectedTag}</span>
                     <X className="w-3 h-3" />
@@ -749,7 +749,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium"
+                    className="inline-flex items-center gap-1 text-[#0F382C] hover:underline font-medium dark:text-[#F3ECE0]"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>{lang === 'ar' ? 'إعادة الضبط' : 'Reset'}</span>
@@ -758,12 +758,12 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
               </div>
 
               <div className="flex items-center gap-2.5">
-                <label className="inline-flex items-center gap-1.5 text-[#8C6D3B]">
+                <label className="inline-flex items-center gap-1.5 text-[#8C6D3B] dark:text-[#DFC7A5]">
                   <span>{lang === 'ar' ? 'عرض:' : 'Show:'}</span>
                   <select
                     value={pageSize}
                     onChange={e => handlePageSizeChange(Number(e.target.value))}
-                    className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer"
+                    className="rounded-lg border border-[#E0D4C1] bg-[#FDFBF7] px-2 py-1 text-xs font-latin font-semibold text-[#0F382C] focus:outline-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:text-[#F3ECE0]"
                   >
                     {PAGE_SIZE_OPTIONS.map(opt => (
                       <option key={opt} value={opt}>
@@ -775,7 +775,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 </label>
 
                 <div
-                  className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1]"
+                  className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] dark:bg-[#122B23] dark:border-[#264D40]"
                   role="group"
                   aria-label={lang === 'ar' ? 'طريقة العرض' : 'Display mode'}
                 >
@@ -784,8 +784,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     onClick={() => handleDisplayModeChange('cards')}
                     className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
                       displayMode === 'cards'
-                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
-                        : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]'
+                        : 'text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                     }`}
                     aria-pressed={displayMode === 'cards'}
                   >
@@ -797,8 +797,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     onClick={() => handleDisplayModeChange('table')}
                     className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs font-medium transition whitespace-nowrap ${
                       displayMode === 'table'
-                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold'
-                        : 'text-[#8C6D3B] hover:text-[#0F382C]'
+                        ? 'bg-white text-[#0F382C] shadow-2xs font-semibold dark:bg-[#0D211B] dark:text-[#F3ECE0]'
+                        : 'text-[#8C6D3B] hover:text-[#0F382C] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                     }`}
                     aria-pressed={displayMode === 'table'}
                   >
@@ -812,9 +812,9 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
           {/* Empty State / Table View / Articles Grid */}
           {paginatedArticles.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center border border-[#E8DCC9] shadow-xs space-y-2">
+            <div className="bg-white rounded-2xl p-12 text-center border border-[#E8DCC9] shadow-xs space-y-2 dark:bg-[#0D211B] dark:border-[#22473B]">
               <FileText className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
-              <p className="font-amiri font-bold text-2xl text-[#0F382C]">
+              <p className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {showSavedOnly
                   ? lang === 'ar'
                     ? 'قائمة المحفوظات فارغة حالياً'
@@ -823,7 +823,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   ? 'لا توجد مقالات أو خواطر مطابقة للبحث'
                   : 'No matching reflections or papers found'}
               </p>
-              <p className="text-xs font-readex text-[#8C6D3B]">
+              <p className="text-xs font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
                 {showSavedOnly
                   ? lang === 'ar'
                     ? 'اضغط على أيقونة الحفظ في أي مقال لإضافته إلى قائمة القراءة لاحقاً.'
@@ -834,10 +834,10 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
               </p>
             </div>
           ) : displayMode === 'table' ? (
-            <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs">
+            <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs dark:bg-[#0D211B] dark:border-[#22473B]">
               <div className="overflow-x-auto">
                 <table className="w-full text-xs font-readex">
-                  <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B]">
+                  <thead className="bg-[#FAF6EE] border-b border-[#E8DCC9] text-[#8C6D3B] dark:bg-[#10261F] dark:border-[#22473B] dark:text-[#DFC7A5]">
                     <tr>
                       <th className="py-3 px-3 text-center w-10">#</th>
                       <th className="py-3 px-4 text-start">{lang === 'ar' ? 'العنوان / الملخص' : 'Title'}</th>
@@ -848,7 +848,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                       <th className="py-3 px-4 text-center w-40">{lang === 'ar' ? 'إجراءات' : 'Actions'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EADFCB]">
+                  <tbody className="divide-y divide-[#EADFCB] dark:divide-[#204236]">
                     {paginatedArticles.map((art, idx) => {
                       const isKhatira = art.type === 'خواطر ابن بيضاء';
                       const isSaved = savedIds.includes(art.id);
@@ -857,16 +857,16 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                         <tr
                           key={art.id}
                           onClick={() => handleOpenArticle(art)}
-                          className="hover:bg-[#FDFBF7] transition cursor-pointer group"
+                          className="hover:bg-[#FDFBF7] transition cursor-pointer group dark:hover:bg-[#132C24]"
                         >
-                          <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B]">
+                          <td className="py-3 px-3 text-center font-latin tabular-nums text-[#8C6D3B] dark:text-[#DFC7A5]">
                             {startOffset + idx + 1}
                           </td>
                           <td className="py-3 px-4 min-w-[200px]">
-                            <div className="font-amiri font-bold text-base text-[#0F382C] group-hover:text-[#164E3D]">
+                            <div className="font-amiri font-bold text-base text-[#0F382C] group-hover:text-[#164E3D] dark:text-[#F3ECE0]">
                               {art.title}
                             </div>
-                            <div className="text-[11px] text-[#8C6D3B] truncate max-w-md font-naskh">
+                            <div className="text-[11px] text-[#8C6D3B] truncate max-w-md font-naskh dark:text-[#DFC7A5]">
                               {art.summary || art.content.slice(0, 100)}
                             </div>
                           </td>
@@ -874,20 +874,20 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                             <span
                               className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
                                 isKhatira
-                                  ? 'bg-amber-50 text-amber-900 border-amber-200'
-                                  : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                  ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200'
+                                  : 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
                               }`}
                             >
                               {translateArticleType(art.type)}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden lg:table-cell">
+                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden lg:table-cell dark:text-[#DFC7A5]">
                             {mins} {t('min_read')}
                           </td>
-                          <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C] hidden md:table-cell">
+                          <td className="py-3 px-3 text-center font-latin tabular-nums font-semibold text-[#0F382C] hidden md:table-cell dark:text-[#F3ECE0]">
                             {art.views || 1}
                           </td>
-                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden md:table-cell">
+                          <td className="py-3 px-3 text-center text-[#8C6D3B] whitespace-nowrap hidden md:table-cell dark:text-[#DFC7A5]">
                             {art.date}
                           </td>
                           <td className="py-3 px-4">
@@ -898,7 +898,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                                   e.stopPropagation();
                                   handleOpenArticle(art);
                                 }}
-                                className="h-8 px-2.5 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-[11px] font-semibold transition whitespace-nowrap"
+                                className="h-8 px-2.5 rounded-lg bg-[#0F382C] hover:bg-[#164E3D] text-[#FDFBF7] text-[11px] font-semibold transition whitespace-nowrap dark:bg-[#195442] dark:hover:bg-[#216B54]"
                               >
                                 {lang === 'ar' ? 'قراءة' : 'Read'}
                               </button>
@@ -907,8 +907,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                                 onClick={e => toggleSaveArticle(art.id, e)}
                                 className={`w-8 h-8 rounded-lg border flex items-center justify-center transition ${
                                   isSaved
-                                    ? 'border-[#C5A880] bg-[#FAF3E3] text-[#8C5B15]'
-                                    : 'border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6]'
+                                    ? 'border-[#C5A880] bg-[#FAF3E3] text-[#8C5B15] dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                                    : 'border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                                 }`}
                                 title={isSaved ? t('saved_article') : t('save_article')}
                                 aria-label={isSaved ? t('saved_article') : t('save_article')}
@@ -918,12 +918,12 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                               <button
                                 type="button"
                                 onClick={e => handleShareArticle(art, e)}
-                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                                 title={t('share_article')}
                                 aria-label={t('share_article')}
                               >
                                 {copiedLinkId === art.id ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                 ) : (
                                   <Share2 className="w-3.5 h-3.5" />
                                 )}
@@ -934,12 +934,12 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                                   e.stopPropagation();
                                   handleCopyContent(art);
                                 }}
-                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition"
+                                className="w-8 h-8 rounded-lg border border-[#E0D4C1] text-[#8C6D3B] hover:text-[#0F382C] hover:bg-[#F4EFE6] flex items-center justify-center transition dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                                 title={t('copy_full_article')}
                                 aria-label={t('copy_full_article')}
                               >
                                 {copiedId === art.id ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
@@ -963,7 +963,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 return (
                   <div
                     key={art.id}
-                    className="bg-white rounded-3xl border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition flex flex-col justify-between p-7 sm:p-8 group"
+                    className="bg-white rounded-3xl border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:shadow-lg hover:border-[#0F382C]/40 transition flex flex-col justify-between p-7 sm:p-8 group dark:bg-[#0D211B] dark:border-[#22473B] dark:hover:border-[#C5A880]/50"
                   >
                     <div>
                       {/* Header line */}
@@ -971,15 +971,15 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                         <span
                           className={`text-[11px] font-readex font-semibold px-2.5 py-0.5 rounded-full border ${
                             isKhatira
-                              ? 'bg-amber-50 text-amber-900 border-amber-200'
-                              : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                              ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200'
+                              : 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/55 dark:border-emerald-700/50 dark:text-emerald-200'
                           }`}
                         >
                           {translateArticleType(art.type)}
                         </span>
-                        <div className="flex items-center gap-3 text-xs text-[#A58455] font-readex">
-                          <span className="flex items-center gap-1 font-semibold text-[#0F382C]" title={t('views_label')}>
-                            <Eye className="w-3.5 h-3.5 text-[#A58455]" />
+                        <div className="flex items-center gap-3 text-xs text-[#A58455] font-readex dark:text-[#DFC7A5]">
+                          <span className="flex items-center gap-1 font-semibold text-[#0F382C] dark:text-[#F3ECE0]" title={t('views_label')}>
+                            <Eye className="w-3.5 h-3.5 text-[#A58455] dark:text-[#DFC7A5]" />
                             <span>{art.views || 1}</span>
                           </span>
                           <span className="flex items-center gap-1">
@@ -992,13 +992,13 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                       {/* Title */}
                       <h3
                         onClick={() => handleOpenArticle(art)}
-                        className="font-amiri font-bold text-2xl text-[#0F382C] mb-2 group-hover:text-[#164E3D] cursor-pointer transition"
+                        className="font-amiri font-bold text-2xl text-[#0F382C] mb-2 group-hover:text-[#164E3D] cursor-pointer transition dark:text-[#F3ECE0]"
                       >
                         {art.title}
                       </h3>
 
                       {/* Summary */}
-                      <p className="font-naskh text-sm text-[#1E1E1E]/80 leading-relaxed line-clamp-3 mb-4">
+                      <p className="font-naskh text-sm text-[#1E1E1E]/80 leading-relaxed line-clamp-3 mb-4 dark:text-[#D5DBD6]">
                         {art.summary || art.content.slice(0, 160) + '...'}
                       </p>
 
@@ -1010,13 +1010,13 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                               key={tag}
                               type="button"
                               onClick={() => setSelectedTag(tag)}
-                              className="text-[10px] font-readex px-2 py-0.5 rounded bg-[#FDFBF7] border border-[#C5A880]/30 text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition"
+                              className="text-[10px] font-readex px-2 py-0.5 rounded bg-[#FDFBF7] border border-[#C5A880]/30 text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:bg-[#081511] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                             >
                               #{tag}
                             </button>
                           ))}
                         </div>
-                        <span className="text-[11px] font-readex text-[#8C6D3B] flex items-center gap-1">
+                        <span className="text-[11px] font-readex text-[#8C6D3B] flex items-center gap-1 dark:text-[#DFC7A5]">
                           <Clock className="w-3 h-3" />
                           <span>
                             {mins} {t('min_read')}
@@ -1029,7 +1029,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     <div className="pt-4 border-t border-[#C5A880]/20 flex items-center justify-between text-xs font-readex">
                       <button
                         onClick={() => handleOpenArticle(art)}
-                        className="text-[#0F382C] hover:underline font-bold flex items-center gap-1"
+                        className="text-[#0F382C] hover:underline font-bold flex items-center gap-1 dark:text-[#F3ECE0]"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>{t('read_full')}</span>
@@ -1041,8 +1041,8 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                           onClick={(e) => toggleSaveArticle(art.id, e)}
                           className={`p-1.5 rounded-lg transition ${
                             isSaved
-                              ? 'text-[#8C5B15] bg-[#FAF3E3]'
-                              : 'text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C]'
+                              ? 'text-[#8C5B15] bg-[#FAF3E3] dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                              : 'text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
                           }`}
                           title={isSaved ? t('saved_article') : t('save_article')}
                           aria-label={isSaved ? t('saved_article') : t('save_article')}
@@ -1053,12 +1053,12 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                         <button
                           type="button"
                           onClick={(e) => handleShareArticle(art, e)}
-                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition"
+                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                           title={t('share_article')}
                           aria-label={t('share_article')}
                         >
                           {copiedLinkId === art.id ? (
-                            <Check className="w-4 h-4 text-emerald-600" />
+                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Share2 className="w-4 h-4" />
                           )}
@@ -1066,11 +1066,11 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
                         <button
                           onClick={() => handleCopyContent(art)}
-                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition"
+                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
                           title={t('copy_full_article')}
                         >
                           {copiedId === art.id ? (
-                            <Check className="w-4 h-4 text-emerald-600" />
+                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Copy className="w-4 h-4" />
                           )}
