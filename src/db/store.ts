@@ -761,10 +761,13 @@ class DataStore {
       for (const item of items) {
         const isPaid = Boolean(item.isPaid);
         const downloadUrl = isPaid || item.downloadUrl === '#' ? '' : (item.downloadUrl || '').trim();
-        const price = toDbBookPrice(isPaid, item.price);
+        const boundPrice: number | null = isPaid ? toDbBookPrice(true, item.price) : null;
         const currency = normalizeCurrency(item.currency);
         const hasPdf = !isPaid && Boolean(downloadUrl);
         const match = existingById.get(item.id);
+        console.log(
+          `[bookImport] binding book=${item.id} op=${match ? 'update' : 'insert'} isPaid=${isPaid} price=${boundPrice === null ? 'NULL' : boundPrice} typeof=${boundPrice === null ? 'null' : typeof boundPrice} strictNull=${boundPrice === null}`
+        );
         if (match) {
           await tx
             .update(schema.books)
@@ -781,7 +784,7 @@ class DataStore {
               downloadUrl,
               hasPdf,
               isPaid,
-              price: isPaid ? price : null,
+              price: boundPrice,
               currency,
               featured: Boolean(item.featured),
             })
@@ -804,7 +807,7 @@ class DataStore {
             downloadUrl,
             hasPdf,
             isPaid,
-            price: isPaid ? price : null,
+            price: boundPrice,
             currency,
             featured: Boolean(item.featured),
           });

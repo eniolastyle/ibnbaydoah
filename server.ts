@@ -1220,9 +1220,17 @@ app.post(
       const result = await previewOrImportBooks(payload, dryRun);
       res.json({ success: true, data: result });
     } catch (err) {
+      const errorObj = err as Error & { cause?: { message?: string; detail?: string; code?: string } };
+      const causeMsg = errorObj?.cause?.message || '';
+      const causeDetail = errorObj?.cause?.detail ? ` (${errorObj.cause.detail})` : '';
+      const causeCode = errorObj?.cause?.code ? ` [${errorObj.cause.code}]` : '';
+      console.error('[book-import] failed:', errorObj, errorObj?.cause || '');
+      const message = causeMsg
+        ? `${causeMsg}${causeDetail}${causeCode} — ${errorObj.message}`
+        : errorObj?.message || 'Failed importing books JSON';
       res.status(400).json({
         success: false,
-        message: (err as Error).message || 'Failed importing books JSON',
+        message,
       });
     }
   }

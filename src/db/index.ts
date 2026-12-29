@@ -190,12 +190,14 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       ) THEN
         ALTER TABLE books
           ALTER COLUMN price DROP DEFAULT,
+          ALTER COLUMN price DROP NOT NULL,
           ALTER COLUMN price TYPE DOUBLE PRECISION
           USING NULLIF(regexp_replace(price, '[^0-9.]', '', 'g'), '')::double precision;
       END IF;
     END $$;
     ALTER TABLE books ADD COLUMN IF NOT EXISTS price DOUBLE PRECISION;
     ALTER TABLE books ALTER COLUMN price DROP DEFAULT;
+    ALTER TABLE books ALTER COLUMN price DROP NOT NULL;
 
     CREATE TABLE IF NOT EXISTS audio_courses (
       id TEXT PRIMARY KEY,
