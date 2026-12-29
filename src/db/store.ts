@@ -12,6 +12,14 @@ import {
 import * as schema from './schema.ts';
 import { formatDurationSeconds } from '../utils/audioDuration.ts';
 import { normalizeCurrency, parseBookPrice } from '../utils/bookPrice.ts';
+
+function toDbBookPrice(isPaid: boolean, value: unknown): number | null {
+  if (!isPaid) return null;
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string' && value.trim() === '') return null;
+  const parsed = parseBookPrice(value);
+  return typeof parsed === 'number' && Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
 import type {
   Article,
   AudioCourse,
@@ -478,7 +486,7 @@ class DataStore {
           downloadUrl,
           hasPdf: !isPaid && Boolean(downloadUrl),
           isPaid,
-          price: isPaid ? parseBookPrice(b.price) : null,
+          price: toDbBookPrice(isPaid, b.price),
           currency: normalizeCurrency(b.currency),
         };
       });
@@ -501,7 +509,7 @@ class DataStore {
         downloadUrl,
         hasPdf: !isPaid && Boolean(downloadUrl),
         isPaid,
-        price: isPaid ? (r.price ?? null) : null,
+        price: toDbBookPrice(isPaid, r.price),
         currency: normalizeCurrency(r.currency),
         featured: r.featured,
       };
@@ -511,12 +519,13 @@ class DataStore {
   async createBook(book: Book): Promise<Book> {
     const isPaid = Boolean(book.isPaid);
     const downloadUrl = isPaid || book.downloadUrl === '#' ? '' : (book.downloadUrl || '').trim();
+    const price = toDbBookPrice(isPaid, book.price);
     const normalized: Book = {
       ...book,
       downloadUrl,
       hasPdf: !isPaid && Boolean(downloadUrl),
       isPaid,
-      price: isPaid ? parseBookPrice(book.price) : null,
+      price,
       currency: normalizeCurrency(book.currency),
       featured: Boolean(book.featured),
     };
@@ -527,25 +536,39 @@ class DataStore {
       this.saveJsonFallback();
       return normalized;
     }
-    const sortOrder = await this.getMinSortOrder('books');
-    await pg.db.insert(schema.books).values({
-      id: normalized.id,
-      sortOrder,
-      title: normalized.title,
-      subtitle: normalized.subtitle || '',
-      collaborative: Boolean(normalized.collaborative),
-      collaborators: normalized.collaborators || '',
-      status: normalized.status,
-      category: normalized.category,
-      pages: Number(normalized.pages) || 0,
-      year: normalized.year,
-      description: normalized.description,
-      downloadUrl: normalized.downloadUrl || '',
-      hasPdf: Boolean(normalized.hasPdf),
-      isPaid: Boolean(normalized.isPaid),
-      price: normalized.price ?? null,
-      currency: normalized.currency || 'NGN',
-      featured: Boolean(normalized.featured),
+    await pg.db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select({ sortOrder: schema.books.sortOrder })
+        .from(schema.books);
+      if (existingRows.length > 0) {
+        const minExisting = existingRows.reduce(
+          (min, r) => (r.sortOrder < min ? r.sortOrder : min),
+          0
+        );
+        const shift = 1 + (minExisting < 0 ? -minExisting : 0);
+        await tx
+          .update(schema.books)
+          .set({ sortOrder: sql`${schema.books.sortOrder} + ${shift}` });
+      }
+      await tx.insert(schema.books).values({
+        id: normalized.id,
+        sortOrder: 0,
+        title: normalized.title,
+        subtitle: normalized.subtitle || '',
+        collaborative: Boolean(normalized.collaborative),
+        collaborators: normalized.collaborators || '',
+        status: normalized.status,
+        category: normalized.category,
+        pages: Number(normalized.pages) || 0,
+        year: normalized.year,
+        description: normalized.description,
+        downloadUrl: normalized.downloadUrl || '',
+        hasPdf: Boolean(normalized.hasPdf),
+        isPaid: Boolean(normalized.isPaid),
+        price: isPaid ? price : null,
+        currency: normalized.currency || 'NGN',
+        featured: Boolean(normalized.featured),
+      });
     });
     return normalized;
   }
@@ -567,9 +590,7 @@ class DataStore {
         isPaid,
         downloadUrl,
         hasPdf: !isPaid && Boolean(downloadUrl),
-        price: isPaid
-          ? parseBookPrice(patch.price !== undefined ? patch.price : cur.price)
-          : null,
+        price: toDbBookPrice(isPaid, patch.price !== undefined ? patch.price : cur.price),
         currency: normalizeCurrency(patch.currency !== undefined ? patch.currency : cur.currency),
       };
       this.saveJsonFallback();
@@ -581,6 +602,7 @@ class DataStore {
     const isPaid = patch.isPaid !== undefined ? Boolean(patch.isPaid) : Boolean(cur.isPaid);
     const rawUrl = patch.downloadUrl !== undefined ? patch.downloadUrl : cur.downloadUrl;
     const downloadUrl = isPaid || rawUrl === '#' ? '' : (rawUrl || '').trim();
+    const price = toDbBookPrice(isPaid, patch.price !== undefined ? patch.price : cur.price);
     const next: Book = {
       id,
       title: patch.title ?? cur.title,
@@ -595,9 +617,7 @@ class DataStore {
       downloadUrl,
       hasPdf: !isPaid && Boolean(downloadUrl),
       isPaid,
-      price: isPaid
-        ? parseBookPrice(patch.price !== undefined ? patch.price : cur.price)
-        : null,
+      price,
       currency: normalizeCurrency(patch.currency !== undefined ? patch.currency : cur.currency),
       featured: patch.featured ?? cur.featured,
     };
@@ -616,7 +636,7 @@ class DataStore {
         downloadUrl: next.downloadUrl || '',
         hasPdf: Boolean(next.hasPdf),
         isPaid: Boolean(next.isPaid),
-        price: next.price ?? null,
+        price: isPaid ? price : null,
         currency: next.currency || 'NGN',
         featured: Boolean(next.featured),
       })
@@ -641,13 +661,14 @@ class DataStore {
       const cache = this.jsonCache || this.loadJsonFallback();
       const nextBooks = cache.books.map((b) => ({ ...b }));
       const indexById = new Map(nextBooks.map((b, idx) => [b.id, idx]));
+      const createdBooks: Book[] = [];
       let created = 0;
       let updated = 0;
 
       for (const item of items) {
         const isPaid = Boolean(item.isPaid);
         const downloadUrl = isPaid || item.downloadUrl === '#' ? '' : (item.downloadUrl || '').trim();
-        const price = isPaid ? parseBookPrice(item.price) : null;
+        const price = toDbBookPrice(isPaid, item.price);
         const currency = normalizeCurrency(item.currency);
         const hasPdf = !isPaid && Boolean(downloadUrl);
         const existingIdx = indexById.get(item.id);
@@ -674,7 +695,7 @@ class DataStore {
           };
           updated++;
         } else {
-          nextBooks.unshift({
+          createdBooks.push({
             id: item.id,
             title: item.title,
             subtitle: item.subtitle ?? '',
@@ -692,10 +713,12 @@ class DataStore {
             currency,
             featured: Boolean(item.featured),
           });
-          indexById.clear();
-          nextBooks.forEach((b, idx) => indexById.set(b.id, idx));
           created++;
         }
+      }
+
+      if (createdBooks.length > 0) {
+        nextBooks.unshift(...createdBooks);
       }
 
       cache.books = nextBooks;
@@ -712,18 +735,33 @@ class DataStore {
         .from(schema.books);
 
       const existingById = new Map(existingRows.map((r) => [r.id, r]));
-      let minSort = existingRows.reduce(
-        (min, r) => (r.sortOrder < min ? r.sortOrder : min),
-        0
-      );
+      const newIds = new Set<string>();
+      for (const item of items) {
+        if (!existingById.has(item.id)) newIds.add(item.id);
+      }
+      const newCount = newIds.size;
 
+      // Shift existing rows so new imported books take non-negative sort_order 0..newCount-1
+      // in exact file order (never negative like -1)
+      if (newCount > 0 && existingRows.length > 0) {
+        const minExisting = existingRows.reduce(
+          (min, r) => (r.sortOrder < min ? r.sortOrder : min),
+          0
+        );
+        const shift = newCount + (minExisting < 0 ? -minExisting : 0);
+        await tx
+          .update(schema.books)
+          .set({ sortOrder: sql`${schema.books.sortOrder} + ${shift}` });
+      }
+
+      let nextNewSort = 0;
       let created = 0;
       let updated = 0;
 
       for (const item of items) {
         const isPaid = Boolean(item.isPaid);
         const downloadUrl = isPaid || item.downloadUrl === '#' ? '' : (item.downloadUrl || '').trim();
-        const price = isPaid ? parseBookPrice(item.price) : null;
+        const price = toDbBookPrice(isPaid, item.price);
         const currency = normalizeCurrency(item.currency);
         const hasPdf = !isPaid && Boolean(downloadUrl);
         const match = existingById.get(item.id);
@@ -743,17 +781,17 @@ class DataStore {
               downloadUrl,
               hasPdf,
               isPaid,
-              price,
+              price: isPaid ? price : null,
               currency,
               featured: Boolean(item.featured),
             })
             .where(eq(schema.books.id, match.id));
           updated++;
         } else {
-          minSort -= 1;
+          const assignedSort = nextNewSort++;
           await tx.insert(schema.books).values({
             id: item.id,
-            sortOrder: minSort,
+            sortOrder: assignedSort,
             title: item.title,
             subtitle: item.subtitle || '',
             collaborative: Boolean(item.collaborative),
@@ -766,11 +804,11 @@ class DataStore {
             downloadUrl,
             hasPdf,
             isPaid,
-            price,
+            price: isPaid ? price : null,
             currency,
             featured: Boolean(item.featured),
           });
-          existingById.set(item.id, { id: item.id, sortOrder: minSort });
+          existingById.set(item.id, { id: item.id, sortOrder: assignedSort });
           created++;
         }
       }

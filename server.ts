@@ -546,7 +546,10 @@ app.post('/api/books', requireAdmin, async (req, res) => {
       });
     }
 
-    const hasPrice = body.price !== undefined && body.price !== null && body.price !== '';
+    const hasPrice =
+      body.price !== undefined &&
+      body.price !== null &&
+      !(typeof body.price === 'string' && body.price.trim() === '');
     if (!isPaid && hasPrice) {
       return res.status(400).json({
         success: false,
@@ -622,7 +625,10 @@ app.put('/api/books/:id', requireAdmin, async (req, res) => {
       });
     }
 
-    const hasExplicitPrice = body.price !== undefined && body.price !== null && body.price !== '';
+    const hasExplicitPrice =
+      body.price !== undefined &&
+      body.price !== null &&
+      !(typeof body.price === 'string' && body.price.trim() === '');
     if (!nextIsPaid && hasExplicitPrice) {
       return res.status(400).json({
         success: false,

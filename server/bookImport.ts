@@ -306,18 +306,21 @@ export async function previewOrImportBooks(rawBody: unknown, dryRun: boolean) {
 
     // downloadUrl validation (reject placeholder URLs like example.com or "#")
     let downloadUrl = match ? cleanBookDownloadUrl(match.downloadUrl) : '';
+    let downloadUrlInvalid = false;
     if (b.downloadUrl !== undefined) {
       const urlCheck = validateDownloadUrl(b.downloadUrl);
       if (urlCheck.placeholder) {
+        downloadUrlInvalid = true;
         rowError(
           effectiveId,
-          'Placeholder "downloadUrl" (example.com or "#") is not allowed. Use a real URL or leave it empty "".'
+          'Placeholder "downloadUrl" (example.com or "#") is not allowed.'
         );
         downloadUrl = '';
       } else if (urlCheck.invalid) {
+        downloadUrlInvalid = true;
         rowError(
           effectiveId,
-          'Invalid "downloadUrl" — use an https://, http://, relative /path, or leave it empty "".'
+          'Invalid "downloadUrl" — use an https://, http://, or relative /path URL.'
         );
         downloadUrl = '';
       } else {
@@ -325,26 +328,53 @@ export async function previewOrImportBooks(rawBody: unknown, dryRun: boolean) {
       }
     }
 
-    // price validation (number, may be empty/null)
-    const hasExplicitNonEmptyPrice =
-      b.price !== undefined && b.price !== null && b.price !== '';
-    let price: number | null =
-      b.price === null || b.price === ''
-        ? null
-        : match?.isPaid && !isPaid
-        ? null
-        : match?.price ?? null;
+    // price validation:
+    // - Free books: convert empty, whitespace, or null price to NULL; reject non-empty price
+    // - Paid books: require a finite positive numeric price
+    const isEmptyPrice =
+      b.price === undefined ||
+      b.price === null ||
+      (typeof b.price === 'string' && b.price.trim() === '');
 
-    if (hasExplicitNonEmptyPrice) {
-      if (typeof b.price !== 'number' || !Number.isFinite(b.price) || b.price <= 0) {
+    let price: number | null = null;
+
+    if (!isPaid) {
+      if (!isEmptyPrice) {
         rowError(
           effectiveId,
-          `Invalid "price" value (${String(b.price)}) — must be a positive number or empty/null.`
+          'Free books (isPaid: false) must not have a "price". Leave "price" null/empty.'
+        );
+      }
+      price = null;
+    } else if (b.price !== undefined) {
+      if (isEmptyPrice) {
+        rowError(
+          effectiveId,
+          'Paid books (isPaid: true) must have a positive numeric "price".'
+        );
+        price = null;
+      } else if (typeof b.price !== 'number' || !Number.isFinite(b.price) || b.price <= 0) {
+        rowError(
+          effectiveId,
+          `Invalid "price" value (${String(b.price)}) — must be a positive number.`
         );
         price = null;
       } else {
         price = b.price;
       }
+    } else if (
+      match?.isPaid &&
+      typeof match.price === 'number' &&
+      Number.isFinite(match.price) &&
+      match.price > 0
+    ) {
+      price = match.price;
+    } else {
+      rowError(
+        effectiveId,
+        'Paid books (isPaid: true) must have a positive numeric "price".'
+      );
+      price = null;
     }
 
     // currency (default NGN)
@@ -366,15 +396,12 @@ export async function previewOrImportBooks(rawBody: unknown, dryRun: boolean) {
       );
     }
 
-    // 2. Free books must not have a price
-    if (!isPaid && hasExplicitNonEmptyPrice) {
+    // 2. Free books must have a valid non-empty downloadUrl
+    if (!isPaid && !downloadUrl && !downloadUrlInvalid) {
       rowError(
         effectiveId,
-        'Free books (isPaid: false) must not have a "price". Leave "price" null/empty.'
+        'Free books (isPaid: false) must have a valid non-empty "downloadUrl".'
       );
-    }
-    if (!isPaid) {
-      price = null;
     }
 
     const hasPdf = !isPaid && Boolean(downloadUrl);
@@ -463,7 +490,7 @@ export function getSampleBooksManifest() {
         pages: 148,
         year: '١٤٤٦ هـ',
         description: 'شرح واضح ومختصر لمتن نواقض الإسلام مع تحرير المسائل والتنبيه على الضوابط المعتبرة.',
-        downloadUrl: '',
+        downloadUrl: '/books/sharh-nawaqid-al-islam.pdf',
         isPaid: false,
         price: null,
         currency: 'NGN',

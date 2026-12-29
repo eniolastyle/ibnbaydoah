@@ -184,7 +184,9 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
     BEGIN
       IF EXISTS (
         SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'books' AND column_name = 'price' AND data_type = 'text'
+        WHERE table_name = 'books'
+          AND column_name = 'price'
+          AND data_type IN ('text', 'character varying')
       ) THEN
         ALTER TABLE books
           ALTER COLUMN price DROP DEFAULT,
@@ -193,6 +195,7 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       END IF;
     END $$;
     ALTER TABLE books ADD COLUMN IF NOT EXISTS price DOUBLE PRECISION;
+    ALTER TABLE books ALTER COLUMN price DROP DEFAULT;
 
     CREATE TABLE IF NOT EXISTS audio_courses (
       id TEXT PRIMARY KEY,
