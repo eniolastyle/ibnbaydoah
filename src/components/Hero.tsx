@@ -242,35 +242,35 @@ export const Hero: React.FC<HeroProps> = ({
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 onClick={() => onNavigate('library')}
-                className="flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#0F382C] hover:bg-[#174F3E] text-[#FDFBF7] font-readex text-xs sm:text-sm font-bold shadow-sm transition border border-[#0F382C] dark:bg-[#1A5A46] dark:hover:bg-[#237158] dark:border-[#C5A880]/55 group whitespace-nowrap"
+                className="min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#0F382C] hover:bg-[#174F3E] text-[#FDFBF7] font-readex text-xs sm:text-sm font-bold shadow-sm transition border border-[#0F382C] dark:bg-[#1A5A46] dark:hover:bg-[#237158] dark:border-[#C5A880]/55 group whitespace-nowrap"
               >
                 <BookOpen className="w-4 h-4 text-[#DFC7A5] shrink-0" />
-                <span>{t('explore_library')}</span>
+                <span className="truncate">{t('explore_library')}</span>
                 <ArrowIcon className="w-3.5 h-3.5 text-[#DFC7A5] shrink-0 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
               </button>
 
               <button
                 onClick={() => onNavigate('audios')}
-                className="flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#C5A880] hover:bg-[#D8BF9B] text-[#0B231C] font-readex text-xs sm:text-sm font-bold shadow-xs transition whitespace-nowrap"
+                className="min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-[#C5A880] hover:bg-[#D8BF9B] text-[#0B231C] font-readex text-xs sm:text-sm font-bold shadow-xs transition whitespace-nowrap"
               >
                 <Headphones className="w-4 h-4 shrink-0" />
-                <span>{t('listen_audios')}</span>
+                <span className="truncate">{t('listen_audios')}</span>
               </button>
 
               <button
                 onClick={() => onNavigate('poetry')}
-                className="flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/90 hover:bg-[#F3ECE0] text-[#0F382C] font-readex text-xs sm:text-sm font-semibold border border-[#DDD0BB] transition dark:bg-[#0D211B] dark:hover:bg-[#16382D] dark:border-[#2A5144] dark:text-[#F3ECE0] whitespace-nowrap"
+                className="min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/90 hover:bg-[#F3ECE0] text-[#0F382C] font-readex text-xs sm:text-sm font-semibold border border-[#DDD0BB] transition dark:bg-[#0D211B] dark:hover:bg-[#16382D] dark:border-[#2A5144] dark:text-[#F3ECE0] whitespace-nowrap"
               >
                 <Feather className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5] shrink-0" />
-                <span>{t('read_poetry')}</span>
+                <span className="truncate">{t('read_poetry')}</span>
               </button>
 
               <button
                 onClick={() => onNavigate('contact')}
-                className="flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/90 hover:bg-[#F3ECE0] text-[#6E5938] font-readex text-xs sm:text-sm font-semibold border border-[#DDD0BB] transition dark:bg-[#0D211B] dark:hover:bg-[#16382D] dark:border-[#2A5144] dark:text-[#E2CBA8] whitespace-nowrap"
+                className="min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white/90 hover:bg-[#F3ECE0] text-[#6E5938] font-readex text-xs sm:text-sm font-semibold border border-[#DDD0BB] transition dark:bg-[#0D211B] dark:hover:bg-[#16382D] dark:border-[#2A5144] dark:text-[#E2CBA8] whitespace-nowrap"
               >
                 <MessageSquare className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5] shrink-0" />
-                <span>{lang === 'ar' ? 'طرح سؤال' : 'Ask Question'}</span>
+                <span className="truncate">{lang === 'ar' ? 'طرح سؤال' : 'Ask Question'}</span>
               </button>
             </div>
           </div>
