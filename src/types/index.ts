@@ -50,7 +50,8 @@ export interface Book {
   downloadUrl?: string;
   hasPdf: boolean;
   isPaid?: boolean;
-  price?: string;
+  price?: number | null;
+  currency?: string;
   featured?: boolean;
 }
 

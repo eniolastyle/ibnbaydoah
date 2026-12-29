@@ -167,16 +167,32 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       pages INTEGER NOT NULL DEFAULT 100,
       year TEXT NOT NULL DEFAULT '١٤٤٦ هـ',
       description TEXT NOT NULL DEFAULT '',
-      download_url TEXT NOT NULL DEFAULT '#',
+      download_url TEXT NOT NULL DEFAULT '',
       has_pdf BOOLEAN NOT NULL DEFAULT FALSE,
       is_paid BOOLEAN NOT NULL DEFAULT FALSE,
-      price TEXT NOT NULL DEFAULT '',
+      price DOUBLE PRECISION,
+      currency TEXT NOT NULL DEFAULT 'NGN',
       featured BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     ALTER TABLE books ADD COLUMN IF NOT EXISTS is_paid BOOLEAN NOT NULL DEFAULT FALSE;
-    ALTER TABLE books ADD COLUMN IF NOT EXISTS price TEXT NOT NULL DEFAULT '';
+    ALTER TABLE books ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'NGN';
+    ALTER TABLE books ALTER COLUMN download_url SET DEFAULT '';
+    UPDATE books SET download_url = '' WHERE download_url = '#';
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'books' AND column_name = 'price' AND data_type = 'text'
+      ) THEN
+        ALTER TABLE books
+          ALTER COLUMN price DROP DEFAULT,
+          ALTER COLUMN price TYPE DOUBLE PRECISION
+          USING NULLIF(regexp_replace(price, '[^0-9.]', '', 'g'), '')::double precision;
+      END IF;
+    END $$;
+    ALTER TABLE books ADD COLUMN IF NOT EXISTS price DOUBLE PRECISION;
 
     CREATE TABLE IF NOT EXISTS audio_courses (
       id TEXT PRIMARY KEY,
@@ -386,10 +402,14 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
               pages: Number(b.pages) || 0,
               year: b.year || '١٤٤٦ هـ',
               description: b.description || '',
-              downloadUrl: b.downloadUrl || '#',
-              hasPdf: Boolean(b.hasPdf),
+              downloadUrl: !b.downloadUrl || b.downloadUrl === '#' ? '' : b.downloadUrl,
+              hasPdf: Boolean(b.hasPdf && b.downloadUrl && b.downloadUrl !== '#'),
               isPaid: Boolean(b.isPaid),
-              price: b.price || '',
+              price:
+                typeof b.price === 'number' && Number.isFinite(b.price) && b.price > 0
+                  ? b.price
+                  : null,
+              currency: typeof b.currency === 'string' && b.currency.trim() ? b.currency.trim().toUpperCase() : 'NGN',
               featured: Boolean(b.featured),
             })
             .onConflictDoNothing({ target: schema.books.id });

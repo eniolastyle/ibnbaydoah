@@ -11,6 +11,7 @@ import {
 } from './index.ts';
 import * as schema from './schema.ts';
 import { formatDurationSeconds } from '../utils/audioDuration.ts';
+import { normalizeCurrency, parseBookPrice } from '../utils/bookPrice.ts';
 import type {
   Article,
   AudioCourse,
@@ -469,56 +470,84 @@ class DataStore {
   async getBooks(): Promise<Book[]> {
     const pg = getPg();
     if (!pg) {
-      return (this.jsonCache || this.loadJsonFallback()).books;
+      return (this.jsonCache || this.loadJsonFallback()).books.map((b) => {
+        const downloadUrl = b.downloadUrl === '#' ? '' : (b.downloadUrl || '');
+        const isPaid = Boolean(b.isPaid);
+        return {
+          ...b,
+          downloadUrl,
+          hasPdf: !isPaid && Boolean(downloadUrl),
+          isPaid,
+          price: isPaid ? parseBookPrice(b.price) : null,
+          currency: normalizeCurrency(b.currency),
+        };
+      });
     }
     const rows = await pg.db.select().from(schema.books).orderBy(asc(schema.books.sortOrder));
-    return rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      subtitle: r.subtitle || undefined,
-      collaborative: r.collaborative,
-      collaborators: r.collaborators || undefined,
-      status: (r.status as Book['status']) || 'مخطوط',
-      category: (r.category as Book['category']) || 'العقيدة والتوحيد',
-      pages: r.pages,
-      year: r.year,
-      description: r.description,
-      downloadUrl: r.downloadUrl,
-      hasPdf: r.hasPdf,
-      isPaid: Boolean(r.isPaid),
-      price: r.price || undefined,
-      featured: r.featured,
-    }));
+    return rows.map((r) => {
+      const downloadUrl = r.downloadUrl === '#' ? '' : (r.downloadUrl || '');
+      const isPaid = Boolean(r.isPaid);
+      return {
+        id: r.id,
+        title: r.title,
+        subtitle: r.subtitle || undefined,
+        collaborative: r.collaborative,
+        collaborators: r.collaborators || undefined,
+        status: (r.status as Book['status']) || 'مخطوط',
+        category: (r.category as Book['category']) || 'العقيدة والتوحيد',
+        pages: r.pages,
+        year: r.year,
+        description: r.description,
+        downloadUrl,
+        hasPdf: !isPaid && Boolean(downloadUrl),
+        isPaid,
+        price: isPaid ? (r.price ?? null) : null,
+        currency: normalizeCurrency(r.currency),
+        featured: r.featured,
+      };
+    });
   }
 
   async createBook(book: Book): Promise<Book> {
+    const isPaid = Boolean(book.isPaid);
+    const downloadUrl = isPaid || book.downloadUrl === '#' ? '' : (book.downloadUrl || '').trim();
+    const normalized: Book = {
+      ...book,
+      downloadUrl,
+      hasPdf: !isPaid && Boolean(downloadUrl),
+      isPaid,
+      price: isPaid ? parseBookPrice(book.price) : null,
+      currency: normalizeCurrency(book.currency),
+      featured: Boolean(book.featured),
+    };
     const pg = getPg();
     if (!pg) {
       const cache = this.jsonCache || this.loadJsonFallback();
-      cache.books.unshift(book);
+      cache.books.unshift(normalized);
       this.saveJsonFallback();
-      return book;
+      return normalized;
     }
     const sortOrder = await this.getMinSortOrder('books');
     await pg.db.insert(schema.books).values({
-      id: book.id,
+      id: normalized.id,
       sortOrder,
-      title: book.title,
-      subtitle: book.subtitle || '',
-      collaborative: Boolean(book.collaborative),
-      collaborators: book.collaborators || '',
-      status: book.status,
-      category: book.category,
-      pages: Number(book.pages) || 0,
-      year: book.year,
-      description: book.description,
-      downloadUrl: book.downloadUrl || '#',
-      hasPdf: Boolean(book.hasPdf),
-      isPaid: Boolean(book.isPaid),
-      price: book.price || '',
-      featured: Boolean(book.featured),
+      title: normalized.title,
+      subtitle: normalized.subtitle || '',
+      collaborative: Boolean(normalized.collaborative),
+      collaborators: normalized.collaborators || '',
+      status: normalized.status,
+      category: normalized.category,
+      pages: Number(normalized.pages) || 0,
+      year: normalized.year,
+      description: normalized.description,
+      downloadUrl: normalized.downloadUrl || '',
+      hasPdf: Boolean(normalized.hasPdf),
+      isPaid: Boolean(normalized.isPaid),
+      price: normalized.price ?? null,
+      currency: normalized.currency || 'NGN',
+      featured: Boolean(normalized.featured),
     });
-    return book;
+    return normalized;
   }
 
   async updateBook(id: string, patch: Partial<Book>): Promise<Book | null> {
@@ -527,13 +556,31 @@ class DataStore {
       const cache = this.jsonCache || this.loadJsonFallback();
       const idx = cache.books.findIndex((b) => b.id === id);
       if (idx === -1) return null;
-      cache.books[idx] = { ...cache.books[idx], ...patch, id };
+      const cur = cache.books[idx];
+      const isPaid = patch.isPaid !== undefined ? Boolean(patch.isPaid) : Boolean(cur.isPaid);
+      const rawUrl = patch.downloadUrl !== undefined ? patch.downloadUrl : cur.downloadUrl;
+      const downloadUrl = isPaid || rawUrl === '#' ? '' : (rawUrl || '').trim();
+      cache.books[idx] = {
+        ...cur,
+        ...patch,
+        id,
+        isPaid,
+        downloadUrl,
+        hasPdf: !isPaid && Boolean(downloadUrl),
+        price: isPaid
+          ? parseBookPrice(patch.price !== undefined ? patch.price : cur.price)
+          : null,
+        currency: normalizeCurrency(patch.currency !== undefined ? patch.currency : cur.currency),
+      };
       this.saveJsonFallback();
       return cache.books[idx];
     }
     const existing = await pg.db.select().from(schema.books).where(eq(schema.books.id, id)).limit(1);
     if (existing.length === 0) return null;
     const cur = existing[0];
+    const isPaid = patch.isPaid !== undefined ? Boolean(patch.isPaid) : Boolean(cur.isPaid);
+    const rawUrl = patch.downloadUrl !== undefined ? patch.downloadUrl : cur.downloadUrl;
+    const downloadUrl = isPaid || rawUrl === '#' ? '' : (rawUrl || '').trim();
     const next: Book = {
       id,
       title: patch.title ?? cur.title,
@@ -545,10 +592,13 @@ class DataStore {
       pages: patch.pages !== undefined ? Number(patch.pages) : cur.pages,
       year: patch.year ?? cur.year,
       description: patch.description ?? cur.description,
-      downloadUrl: patch.downloadUrl ?? cur.downloadUrl,
-      hasPdf: patch.hasPdf ?? cur.hasPdf,
-      isPaid: patch.isPaid ?? Boolean(cur.isPaid),
-      price: patch.price !== undefined ? patch.price : (cur.price || undefined),
+      downloadUrl,
+      hasPdf: !isPaid && Boolean(downloadUrl),
+      isPaid,
+      price: isPaid
+        ? parseBookPrice(patch.price !== undefined ? patch.price : cur.price)
+        : null,
+      currency: normalizeCurrency(patch.currency !== undefined ? patch.currency : cur.currency),
       featured: patch.featured ?? cur.featured,
     };
     await pg.db
@@ -563,10 +613,11 @@ class DataStore {
         pages: next.pages,
         year: next.year,
         description: next.description,
-        downloadUrl: next.downloadUrl || '#',
+        downloadUrl: next.downloadUrl || '',
         hasPdf: Boolean(next.hasPdf),
         isPaid: Boolean(next.isPaid),
-        price: next.price || '',
+        price: next.price ?? null,
+        currency: next.currency || 'NGN',
         featured: Boolean(next.featured),
       })
       .where(eq(schema.books.id, id));
@@ -585,23 +636,147 @@ class DataStore {
   }
 
   async upsertBooksBatch(items: Book[]): Promise<{ created: number; updated: number }> {
-    let created = 0;
-    let updated = 0;
-    const existingList = await this.getBooks();
-    const byId = new Map(existingList.map((b) => [b.id, b]));
-    const byTitle = new Map(existingList.map((b) => [b.title.trim(), b]));
+    const pg = getPg();
+    if (!pg) {
+      const cache = this.jsonCache || this.loadJsonFallback();
+      const nextBooks = cache.books.map((b) => ({ ...b }));
+      const indexById = new Map(nextBooks.map((b, idx) => [b.id, idx]));
+      let created = 0;
+      let updated = 0;
 
-    for (const item of items) {
-      const match = byId.get(item.id) || byTitle.get(item.title.trim());
-      if (match) {
-        await this.updateBook(match.id, { ...item, id: match.id });
-        updated++;
-      } else {
-        await this.createBook(item);
-        created++;
+      for (const item of items) {
+        const isPaid = Boolean(item.isPaid);
+        const downloadUrl = isPaid || item.downloadUrl === '#' ? '' : (item.downloadUrl || '').trim();
+        const price = isPaid ? parseBookPrice(item.price) : null;
+        const currency = normalizeCurrency(item.currency);
+        const hasPdf = !isPaid && Boolean(downloadUrl);
+        const existingIdx = indexById.get(item.id);
+        if (existingIdx !== undefined) {
+          const cur = nextBooks[existingIdx];
+          nextBooks[existingIdx] = {
+            ...cur,
+            id: cur.id,
+            title: item.title,
+            subtitle: item.subtitle ?? '',
+            collaborative: Boolean(item.collaborative),
+            collaborators: item.collaborators ?? '',
+            status: item.status,
+            category: item.category,
+            pages: Number(item.pages) || 0,
+            year: item.year,
+            description: item.description ?? '',
+            downloadUrl,
+            hasPdf,
+            isPaid,
+            price,
+            currency,
+            featured: Boolean(item.featured),
+          };
+          updated++;
+        } else {
+          nextBooks.unshift({
+            id: item.id,
+            title: item.title,
+            subtitle: item.subtitle ?? '',
+            collaborative: Boolean(item.collaborative),
+            collaborators: item.collaborators ?? '',
+            status: item.status,
+            category: item.category,
+            pages: Number(item.pages) || 0,
+            year: item.year,
+            description: item.description ?? '',
+            downloadUrl,
+            hasPdf,
+            isPaid,
+            price,
+            currency,
+            featured: Boolean(item.featured),
+          });
+          indexById.clear();
+          nextBooks.forEach((b, idx) => indexById.set(b.id, idx));
+          created++;
+        }
       }
+
+      cache.books = nextBooks;
+      this.saveJsonFallback();
+      return { created, updated };
     }
-    return { created, updated };
+
+    return await pg.db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select({
+          id: schema.books.id,
+          sortOrder: schema.books.sortOrder,
+        })
+        .from(schema.books);
+
+      const existingById = new Map(existingRows.map((r) => [r.id, r]));
+      let minSort = existingRows.reduce(
+        (min, r) => (r.sortOrder < min ? r.sortOrder : min),
+        0
+      );
+
+      let created = 0;
+      let updated = 0;
+
+      for (const item of items) {
+        const isPaid = Boolean(item.isPaid);
+        const downloadUrl = isPaid || item.downloadUrl === '#' ? '' : (item.downloadUrl || '').trim();
+        const price = isPaid ? parseBookPrice(item.price) : null;
+        const currency = normalizeCurrency(item.currency);
+        const hasPdf = !isPaid && Boolean(downloadUrl);
+        const match = existingById.get(item.id);
+        if (match) {
+          await tx
+            .update(schema.books)
+            .set({
+              title: item.title,
+              subtitle: item.subtitle || '',
+              collaborative: Boolean(item.collaborative),
+              collaborators: item.collaborators || '',
+              status: item.status,
+              category: item.category,
+              pages: Number(item.pages) || 0,
+              year: item.year,
+              description: item.description || '',
+              downloadUrl,
+              hasPdf,
+              isPaid,
+              price,
+              currency,
+              featured: Boolean(item.featured),
+            })
+            .where(eq(schema.books.id, match.id));
+          updated++;
+        } else {
+          minSort -= 1;
+          await tx.insert(schema.books).values({
+            id: item.id,
+            sortOrder: minSort,
+            title: item.title,
+            subtitle: item.subtitle || '',
+            collaborative: Boolean(item.collaborative),
+            collaborators: item.collaborators || '',
+            status: item.status,
+            category: item.category,
+            pages: Number(item.pages) || 0,
+            year: item.year,
+            description: item.description || '',
+            downloadUrl,
+            hasPdf,
+            isPaid,
+            price,
+            currency,
+            featured: Boolean(item.featured),
+          });
+          existingById.set(item.id, { id: item.id, sortOrder: minSort });
+          created++;
+        }
+      }
+
+      return { created, updated };
+    });
   }
 
   // ==================== AUDIO COURSES & LESSONS ====================
@@ -1700,7 +1875,8 @@ class DataStore {
       category?: string;
       featured?: boolean;
       isPaid?: boolean;
-      price?: string;
+      price?: number | string | null;
+      currency?: string;
       levelId?: 'beginner' | 'intermediate' | 'advanced';
       level?: string;
       type?: string;
@@ -1752,7 +1928,10 @@ class DataStore {
             ...(patch.category ? { category: patch.category as Book['category'] } : {}),
             ...(patch.featured !== undefined ? { featured: Boolean(patch.featured) } : {}),
             ...(patch.isPaid !== undefined ? { isPaid: Boolean(patch.isPaid) } : {}),
-            ...(patch.price !== undefined ? { price: String(patch.price) } : {}),
+            ...(patch.isPaid === true ? { downloadUrl: '', hasPdf: false } : {}),
+            ...(patch.isPaid === false ? { price: null } : {}),
+            ...(patch.price !== undefined && patch.isPaid !== false ? { price: parseBookPrice(patch.price) } : {}),
+            ...(patch.currency !== undefined ? { currency: normalizeCurrency(patch.currency) } : {}),
           };
         });
       } else if (params.entity === 'audios') {
@@ -1822,8 +2001,21 @@ class DataStore {
       if (patch.status) setPayload.status = patch.status;
       if (patch.category) setPayload.category = patch.category;
       if (patch.featured !== undefined) setPayload.featured = Boolean(patch.featured);
-      if (patch.isPaid !== undefined) setPayload.isPaid = Boolean(patch.isPaid);
-      if (patch.price !== undefined) setPayload.price = String(patch.price);
+      if (patch.isPaid !== undefined) {
+        setPayload.isPaid = Boolean(patch.isPaid);
+        if (patch.isPaid) {
+          setPayload.downloadUrl = '';
+          setPayload.hasPdf = false;
+        } else {
+          setPayload.price = null;
+        }
+      }
+      if (patch.price !== undefined && patch.isPaid !== false) {
+        setPayload.price = parseBookPrice(patch.price);
+      }
+      if (patch.currency !== undefined) {
+        setPayload.currency = normalizeCurrency(patch.currency);
+      }
       if (Object.keys(setPayload).length === 0) return { affected: 0 };
       const res = await pg.db.update(schema.books).set(setPayload).where(inArray(schema.books.id, ids)).returning({ id: schema.books.id });
       return { affected: res.length };

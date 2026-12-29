@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { Pagination } from './Pagination';
 import { AdminCourseImport } from './AdminCourseImport';
 import { AdminPoemImport } from './AdminPoemImport';
+import { AdminBookImport } from './AdminBookImport';
 import {
   formatDurationSeconds,
   summarizeCourseDuration,
@@ -25,6 +26,12 @@ import {
   extractAudioPath,
   normalizeAudioBaseUrl,
 } from '../utils/audioUrl';
+import {
+  formatBookPrice,
+  isPlaceholderBookUrl,
+  normalizeCurrency,
+  parseBookPrice,
+} from '../utils/bookPrice';
 import {
   ShieldCheck,
   BookOpen,
@@ -103,6 +110,7 @@ const ADMIN_UI_STATE_KEY = 'ibn_baydoah_admin_ui_state_v1';
 
 interface AdminUiState {
   tab: AdminTab;
+  booksSubView: 'list' | 'import';
   audioSubView: 'list' | 'import';
   poetrySubView: 'list' | 'import';
   pageSize: number;
@@ -119,6 +127,9 @@ function parseAdminHash(hash: string): Partial<AdminUiState> {
   const [rawTab, rawSub] = clean.split('/');
   if (!rawTab || !isValidAdminTab(rawTab)) return {};
   const out: Partial<AdminUiState> = { tab: rawTab };
+  if (rawTab === 'books' && (rawSub === 'list' || rawSub === 'import')) {
+    out.booksSubView = rawSub;
+  }
   if (rawTab === 'audios' && (rawSub === 'list' || rawSub === 'import')) {
     out.audioSubView = rawSub;
   }
@@ -128,7 +139,13 @@ function parseAdminHash(hash: string): Partial<AdminUiState> {
   return out;
 }
 
-function formatAdminHash(tab: AdminTab, audioSubView: 'list' | 'import', poetrySubView: 'list' | 'import'): string {
+function formatAdminHash(
+  tab: AdminTab,
+  booksSubView: 'list' | 'import',
+  audioSubView: 'list' | 'import',
+  poetrySubView: 'list' | 'import'
+): string {
+  if (tab === 'books' && booksSubView === 'import') return '#books/import';
   if (tab === 'audios' && audioSubView === 'import') return '#audios/import';
   if (tab === 'poetry' && poetrySubView === 'import') return '#poetry/import';
   return `#${tab}`;
@@ -137,6 +154,7 @@ function formatAdminHash(tab: AdminTab, audioSubView: 'list' | 'import', poetryS
 function readInitialAdminUiState(): AdminUiState {
   const fallback: AdminUiState = {
     tab: 'books',
+    booksSubView: 'list',
     audioSubView: 'list',
     poetrySubView: 'list',
     pageSize: 10,
@@ -152,6 +170,9 @@ function readInitialAdminUiState(): AdminUiState {
       if (parsed && typeof parsed === 'object') {
         if (typeof parsed.tab === 'string' && isValidAdminTab(parsed.tab)) {
           stored.tab = parsed.tab;
+        }
+        if (parsed.booksSubView === 'list' || parsed.booksSubView === 'import') {
+          stored.booksSubView = parsed.booksSubView;
         }
         if (parsed.audioSubView === 'list' || parsed.audioSubView === 'import') {
           stored.audioSubView = parsed.audioSubView;
@@ -177,6 +198,7 @@ function readInitialAdminUiState(): AdminUiState {
 
   return {
     tab: resolvedTab,
+    booksSubView: fromHash.booksSubView ?? (fromHash.tab === 'books' ? 'list' : stored.booksSubView) ?? fallback.booksSubView,
     audioSubView: fromHash.audioSubView ?? (fromHash.tab === 'audios' ? 'list' : stored.audioSubView) ?? fallback.audioSubView,
     poetrySubView: fromHash.poetrySubView ?? (fromHash.tab === 'poetry' ? 'list' : stored.poetrySubView) ?? fallback.poetrySubView,
     pageSize: stored.pageSize ?? fallback.pageSize,
@@ -280,6 +302,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   } | null>(null);
   const [isLoadingSessions, setIsLoadingSessions] = useState(false);
 
+  // Books sub-view state
+  const [booksSubView, setBooksSubView] = useState<'list' | 'import'>(initialUiState.booksSubView);
+
   // Poem CRUD state
   const [poetrySubView, setPoetrySubView] = useState<'list' | 'import'>(initialUiState.poetrySubView);
   const [editingPoem, setEditingPoem] = useState<Partial<Poem> | null>(null);
@@ -339,6 +364,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     try {
       const payload: AdminUiState = {
         tab: activeTab,
+        booksSubView,
         audioSubView,
         poetrySubView,
         pageSize,
@@ -348,7 +374,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch {
       // ignore storage errors
     }
-    const nextHash = formatAdminHash(activeTab, audioSubView, poetrySubView);
+    const nextHash = formatAdminHash(activeTab, booksSubView, audioSubView, poetrySubView);
     if (window.location.hash !== nextHash) {
       window.history.replaceState(
         window.history.state,
@@ -356,7 +382,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         `${window.location.pathname}${window.location.search}${nextHash}`
       );
     }
-  }, [activeTab, audioSubView, poetrySubView, pageSize, tabPage]);
+  }, [activeTab, booksSubView, audioSubView, poetrySubView, pageSize, tabPage]);
 
   // Reset search, filters, selection & pagination when switching tabs (skip initial mount restore)
   useEffect(() => {
@@ -625,7 +651,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       hasPdf: false,
       downloadUrl: '',
       isPaid: false,
-      price: '',
+      price: null,
+      currency: 'NGN',
       featured: false,
       collaborative: false,
       collaborators: ''
@@ -638,12 +665,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!editingBook || !editingBook.title) return;
 
     const isPaid = Boolean(editingBook.isPaid);
+    const trimmedUrl = (editingBook.downloadUrl || '').trim();
+
+    if (!isPaid && trimmedUrl && isPlaceholderBookUrl(trimmedUrl)) {
+      showBanner(
+        'error',
+        lang === 'ar'
+          ? 'لا يُسمح بروابط تجريبية مثل example.com أو "#"'
+          : 'Placeholder URLs like example.com or "#" are not allowed.'
+      );
+      return;
+    }
+
+    const parsedPrice = isPaid ? parseBookPrice(editingBook.price) : null;
+    if (isPaid && editingBook.price !== null && editingBook.price !== undefined && parsedPrice === null) {
+      showBanner(
+        'error',
+        lang === 'ar'
+          ? 'يرجى إدخال سعر رقمي صحيح موجب أو ترك الحقل فارغاً'
+          : 'Please enter a valid positive numeric price or leave it empty.'
+      );
+      return;
+    }
+
     const payload = {
       ...editingBook,
       isPaid,
-      price: isPaid ? (editingBook.price?.trim() || '') : '',
-      hasPdf: Boolean(editingBook.hasPdf),
-      downloadUrl: editingBook.hasPdf ? (editingBook.downloadUrl?.trim() || '#') : '#',
+      price: isPaid ? parsedPrice : null,
+      currency: normalizeCurrency(editingBook.currency),
+      hasPdf: !isPaid && Boolean(trimmedUrl),
+      downloadUrl: isPaid ? '' : trimmedUrl,
       featured: Boolean(editingBook.featured),
       collaborative: Boolean(editingBook.collaborative),
       collaborators: editingBook.collaborative ? (editingBook.collaborators || '') : ''
@@ -665,6 +716,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setEditingBook(null);
         onDataRefresh();
         showBanner('success', lang === 'ar' ? 'تم حفظ بيانات المصنف بنجاح' : 'Treatise saved successfully');
+      } else {
+        const errJson = await res.json().catch(() => null);
+        showBanner(
+          'error',
+          errJson?.message || (lang === 'ar' ? 'تعذر حفظ المصنف' : 'Failed to save treatise')
+        );
       }
     } catch (err) {
       console.error(err);
@@ -2258,9 +2315,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'books' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
-              {lang === 'ar' ? 'إدارة المؤلفات والكتب' : 'Manage Books & Treatises'}
-            </h3>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
+                {lang === 'ar' ? 'إدارة المؤلفات والكتب' : 'Manage Books & Treatises'}
+              </h3>
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs dark:bg-[#122B23] dark:border-[#264D40]">
+                <button
+                  type="button"
+                  onClick={() => setBooksSubView('list')}
+                  className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                    booksSubView === 'list'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  {lang === 'ar' ? 'قائمة المؤلفات' : 'Books'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBooksSubView('import')}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
+                    booksSubView === 'import'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  <FileJson className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'استيراد JSON' : 'Bulk Import'}</span>
+                </button>
+              </div>
+            </div>
+            {booksSubView === 'list' && (
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
               <div className="relative flex-1 min-w-[180px] sm:w-52">
                 <input
@@ -2335,8 +2420,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>{lang === 'ar' ? 'إضافة مؤلف' : 'Add Treatise'}</span>
               </button>
             </div>
+            )}
           </div>
 
+          {booksSubView === 'import' ? (
+            <AdminBookImport
+              books={books}
+              authFetch={authFetch}
+              onDataRefresh={onDataRefresh}
+              showBanner={showBanner}
+            />
+          ) : (
+            <>
           {renderSelectAllBanner(paginatedBooks, filteredBooks)}
 
           <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
@@ -2410,7 +2505,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {b.isPaid ? (
                                 <>
                                   <ShoppingBag className="w-2.5 h-2.5" />
-                                  <span>{b.price ? `${t('paid_book')} • ${b.price}` : t('paid_book')}</span>
+                                  <span>{formatBookPrice(b.price, b.currency) || t('paid_book')}</span>
                                 </>
                               ) : (
                                 <span>{t('free_book')}</span>
@@ -2493,6 +2588,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onPageSizeChange={setPageSize}
             onPageChange={setTabPage}
           />
+            </>
+          )}
         </div>
       )}
 
@@ -3882,7 +3979,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="text"
                   value={profileForm.whatsapp}
                   onChange={e => setProfileForm({ ...profileForm, whatsapp: e.target.value })}
-                  placeholder="2348100966260"
+                  placeholder="234XXXXXXXXXX"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
                 />
                 <span className="block text-[10px] text-[#8C6D3B] font-readex mt-1 dark:text-[#DFC7A5]">
@@ -4337,19 +4434,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setEditingBook({ ...editingBook, isPaid: false })}
+                  onClick={() => setEditingBook({ ...editingBook, isPaid: false, price: null })}
                   className={`px-3 py-2.5 rounded-xl border font-bold transition flex items-center justify-center gap-1.5 ${
                     !editingBook.isPaid
                       ? 'bg-[#0F382C] text-white border-[#0F382C] shadow-xs dark:border-[#C5A880]/60 dark:bg-[#195442]'
                       : 'bg-[#FAF6EE] text-[#0F382C] border-[#E0D4C1] hover:bg-[#F2ECE1] dark:bg-[#10261F] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]'
                   }`}
                 >
-                  <span>{lang === 'ar' ? 'مجاني (تحميل / استفسار)' : 'Free (PDF / Inquiry)'}</span>
+                  <span>{lang === 'ar' ? 'مجاني (تحميل مباشر)' : 'Free (Direct Download)'}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setEditingBook({ ...editingBook, isPaid: true })}
+                  onClick={() =>
+                    setEditingBook({
+                      ...editingBook,
+                      isPaid: true,
+                      downloadUrl: '',
+                      hasPdf: false,
+                      currency: normalizeCurrency(editingBook.currency),
+                    })
+                  }
                   className={`px-3 py-2.5 rounded-xl border font-bold transition flex items-center justify-center gap-1.5 ${
                     editingBook.isPaid
                       ? 'bg-[#C5A880] text-[#0F382C] border-[#C5A880] shadow-xs'
@@ -4363,17 +4468,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {editingBook.isPaid ? (
                 <div className="space-y-2.5 pt-1">
-                  <div>
-                    <label className="block text-[11px] text-[#8C6D3B] mb-1 dark:text-[#DFC7A5]">
-                      {lang === 'ar' ? 'السعر (اختياري - مثال: 5,000 NGN أو ٢٥ ريال)' : 'Price (Optional - e.g. 5,000 NGN or $15)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={editingBook.price || ''}
-                      onChange={e => setEditingBook({ ...editingBook, price: e.target.value })}
-                      placeholder={lang === 'ar' ? 'مثال: 5,000 NGN' : 'e.g. 5,000 NGN'}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-[#FDFBF7] dark:bg-[#081511] dark:border-[#264D40]"
-                    />
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="col-span-2">
+                      <label className="block text-[11px] text-[#8C6D3B] mb-1 dark:text-[#DFC7A5]">
+                        {lang === 'ar' ? 'السعر (رقم فقط - مثال: 5000)' : 'Price (numeric - e.g. 5000)'}
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        dir="ltr"
+                        value={editingBook.price ?? ''}
+                        onChange={e =>
+                          setEditingBook({
+                            ...editingBook,
+                            price: e.target.value === '' ? null : Number(e.target.value),
+                          })
+                        }
+                        placeholder="5000"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-[#FDFBF7] dark:bg-[#081511] dark:border-[#264D40]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#8C6D3B] mb-1 dark:text-[#DFC7A5]">
+                        {lang === 'ar' ? 'العملة' : 'Currency'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        maxLength={6}
+                        value={editingBook.currency || 'NGN'}
+                        onChange={e =>
+                          setEditingBook({
+                            ...editingBook,
+                            currency: e.target.value.toUpperCase(),
+                          })
+                        }
+                        placeholder="NGN"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin bg-[#FDFBF7] dark:bg-[#081511] dark:border-[#264D40]"
+                      />
+                    </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#FAF3E3] border border-[#C5A880]/60 text-[11px] text-[#5C3D0E] flex flex-wrap items-center justify-between gap-2 dark:bg-[#1E2A1E]">
@@ -4381,8 +4515,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <MessageCircle className="w-4 h-4 text-emerald-700 shrink-0 dark:text-emerald-300" />
                       <span>
                         {lang === 'ar'
-                          ? `سيظهر زر «طلب الكتاب» بدلاً من تحميل PDF، وتُرسل الطلبات مباشرة إلى رقم واتساب: ${profileForm.whatsapp || profile.whatsapp || 'غير محدد'}`
-                          : `"Order Book" will replace PDF download; orders route straight to WhatsApp: ${profileForm.whatsapp || profile.whatsapp || 'Not set'}`}
+                          ? `سيظهر زر «اطلب الكتاب» بدلاً من رابط التحميل، وتُرسل الطلبات مباشرة إلى رقم واتساب: ${profileForm.whatsapp || profile.whatsapp || 'غير محدد'}`
+                          : `"اطلب الكتاب" will route straight to WhatsApp: ${profileForm.whatsapp || profile.whatsapp || 'Not set'}`}
                       </span>
                     </div>
                     <button
@@ -4398,32 +4532,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(editingBook.hasPdf)}
-                      onChange={e => setEditingBook({ ...editingBook, hasPdf: e.target.checked })}
-                      className="rounded border-[#C5A880] text-[#0F382C] dark:text-[#F3ECE0]"
-                    />
-                    <span className="font-semibold text-[#0F382C] dark:text-[#F3ECE0]">{lang === 'ar' ? 'متاح للتحميل PDF' : 'Available as PDF'}</span>
+                <div className="space-y-1.5 pt-1">
+                  <label className="block text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
+                    {lang === 'ar' ? 'رابط التحميل (اتركه فارغاً لإخفاء زر التحميل)' : 'Download URL (leave empty to hide download button)'}
                   </label>
-
-                  {editingBook.hasPdf && (
-                    <div className="space-y-1.5">
-                      <label className="block text-[11px] text-[#8C6D3B] dark:text-[#DFC7A5]">
-                        {lang === 'ar' ? 'رابط تحميل ملف الـ PDF' : 'PDF Download URL'}
-                      </label>
-                      <input
-                        type="text"
-                        dir="ltr"
-                        value={editingBook.downloadUrl || ''}
-                        onChange={e => setEditingBook({ ...editingBook, downloadUrl: e.target.value })}
-                        placeholder="https://example.com/books/book.pdf"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
-                      />
-                    </div>
-                  )}
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={editingBook.downloadUrl || ''}
+                    onChange={e =>
+                      setEditingBook({
+                        ...editingBook,
+                        downloadUrl: e.target.value,
+                        hasPdf: Boolean(e.target.value.trim()),
+                      })
+                    }
+                    placeholder="https://"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-latin dark:border-[#264D40]"
+                  />
                 </div>
               )}
 

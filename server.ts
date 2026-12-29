@@ -17,6 +17,17 @@ import {
   getSamplePoemsManifest,
   previewOrImportPoems,
 } from './server/poemImport.ts';
+import {
+  buildCurrentBooksExport,
+  getSampleBooksManifest,
+  previewOrImportBooks,
+} from './server/bookImport.ts';
+import {
+  cleanBookDownloadUrl,
+  isPlaceholderBookUrl,
+  normalizeCurrency,
+  parseBookPrice,
+} from './src/utils/bookPrice.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -517,22 +528,59 @@ app.get('/api/books', async (_req, res) => {
 
 app.post('/api/books', requireAdmin, async (req, res) => {
   try {
+    const body = req.body || {};
+    const isPaid = Boolean(body.isPaid);
+    const rawUrl = typeof body.downloadUrl === 'string' ? body.downloadUrl.trim() : '';
+
+    if (rawUrl && isPlaceholderBookUrl(rawUrl)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Placeholder download URL (example.com or "#") is not allowed.',
+      });
+    }
+    const downloadUrl = cleanBookDownloadUrl(rawUrl);
+    if (isPaid && downloadUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Paid books must have an empty downloadUrl.',
+      });
+    }
+
+    const hasPrice = body.price !== undefined && body.price !== null && body.price !== '';
+    if (!isPaid && hasPrice) {
+      return res.status(400).json({
+        success: false,
+        message: 'Free books must not have a price.',
+      });
+    }
+    const parsedPrice = isPaid && hasPrice ? parseBookPrice(body.price) : null;
+    if (isPaid && hasPrice && parsedPrice === null) {
+      return res.status(400).json({
+        success: false,
+        message: 'Price must be a positive number.',
+      });
+    }
+
     const newBook = await dataStore.createBook({
       id: 'book-' + Date.now(),
-      title: req.body.title || 'كتاب جديد',
-      subtitle: req.body.subtitle || '',
-      collaborative: Boolean(req.body.collaborative),
-      collaborators: req.body.collaborators || '',
-      status: req.body.status || 'مخطوط',
-      category: req.body.category || 'العقيدة والتوحيد',
-      pages: Number(req.body.pages) || 100,
-      year: req.body.year || '١٤٤٦ هـ',
-      description: req.body.description || '',
-      downloadUrl: req.body.downloadUrl || '#',
-      hasPdf: Boolean(req.body.hasPdf),
-      isPaid: Boolean(req.body.isPaid),
-      price: req.body.price ? String(req.body.price).trim() : '',
-      featured: Boolean(req.body.featured),
+      title: String(body.title || 'كتاب جديد').trim(),
+      subtitle: typeof body.subtitle === 'string' ? body.subtitle.trim() : '',
+      collaborative: Boolean(body.collaborative),
+      collaborators:
+        body.collaborative && typeof body.collaborators === 'string'
+          ? body.collaborators.trim()
+          : '',
+      status: body.status === 'مطبوع' ? 'مطبوع' : 'مخطوط',
+      category: body.category || 'العقيدة والتوحيد',
+      pages: Math.max(0, Number.isFinite(Number(body.pages)) ? Math.trunc(Number(body.pages)) : 0),
+      year: typeof body.year === 'string' ? body.year.trim() : '١٤٤٦ هـ',
+      description: typeof body.description === 'string' ? body.description.trim() : '',
+      downloadUrl: isPaid ? '' : downloadUrl,
+      hasPdf: !isPaid && Boolean(downloadUrl),
+      isPaid,
+      price: isPaid ? parsedPrice : null,
+      currency: normalizeCurrency(body.currency),
+      featured: Boolean(body.featured),
     });
     res.json({ success: true, data: newBook });
   } catch (err) {
@@ -543,7 +591,74 @@ app.post('/api/books', requireAdmin, async (req, res) => {
 
 app.put('/api/books/:id', requireAdmin, async (req, res) => {
   try {
-    const updated = await dataStore.updateBook(String(req.params.id), req.body);
+    const id = String(req.params.id);
+    const existingBooks = await dataStore.getBooks();
+    const existing = existingBooks.find((b) => b.id === id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'الكتاب غير موجود' });
+    }
+
+    const body = req.body || {};
+    const nextIsPaid = body.isPaid !== undefined ? Boolean(body.isPaid) : Boolean(existing.isPaid);
+
+    let nextDownloadUrl = cleanBookDownloadUrl(existing.downloadUrl);
+    if (body.downloadUrl !== undefined) {
+      const rawUrl = typeof body.downloadUrl === 'string' ? body.downloadUrl.trim() : '';
+      if (rawUrl && isPlaceholderBookUrl(rawUrl)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Placeholder download URL (example.com or "#") is not allowed.',
+        });
+      }
+      nextDownloadUrl = cleanBookDownloadUrl(rawUrl);
+    }
+
+    if (nextIsPaid && body.downloadUrl === undefined) {
+      nextDownloadUrl = '';
+    } else if (nextIsPaid && nextDownloadUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Paid books must have an empty downloadUrl.',
+      });
+    }
+
+    const hasExplicitPrice = body.price !== undefined && body.price !== null && body.price !== '';
+    if (!nextIsPaid && hasExplicitPrice) {
+      return res.status(400).json({
+        success: false,
+        message: 'Free books must not have a price.',
+      });
+    }
+
+    let nextPrice: number | null = nextIsPaid ? existing.price ?? null : null;
+    if (body.price !== undefined) {
+      if (!nextIsPaid || !hasExplicitPrice) {
+        nextPrice = null;
+      } else {
+        const parsed = parseBookPrice(body.price);
+        if (parsed === null) {
+          return res.status(400).json({
+            success: false,
+            message: 'Price must be a positive number.',
+          });
+        }
+        nextPrice = parsed;
+      }
+    }
+
+    const patch: Record<string, unknown> = {
+      ...body,
+      isPaid: nextIsPaid,
+      downloadUrl: nextIsPaid ? '' : nextDownloadUrl,
+      hasPdf: !nextIsPaid && Boolean(nextDownloadUrl),
+      price: nextIsPaid ? nextPrice : null,
+      currency:
+        body.currency !== undefined
+          ? normalizeCurrency(body.currency)
+          : normalizeCurrency(existing.currency),
+    };
+
+    const updated = await dataStore.updateBook(id, patch);
     if (updated) {
       res.json({ success: true, data: updated });
     } else {
@@ -1061,6 +1176,47 @@ app.post(
       res.status(400).json({
         success: false,
         message: (err as Error).message || 'Failed importing poems JSON',
+      });
+    }
+  }
+);
+
+// ==================== BULK BOOK IMPORT (JSON MANIFEST) ====================
+
+app.get('/api/book-import/sample', requireAdmin, (_req, res) => {
+  res.json({
+    success: true,
+    data: getSampleBooksManifest(),
+  });
+});
+
+app.get('/api/book-import/export', requireAdmin, async (_req, res) => {
+  try {
+    const data = await buildCurrentBooksExport();
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed exporting books JSON' });
+  }
+});
+
+app.post(
+  '/api/book-import/books',
+  requireAdmin,
+  express.json({ limit: '10mb' }),
+  async (req, res) => {
+    try {
+      const dryRun = req.query.dryRun === 'true' || req.body?.dryRun === true;
+      const payload =
+        req.body && typeof req.body === 'object' && 'manifest' in req.body
+          ? (req.body as { manifest: unknown }).manifest
+          : req.body;
+      const result = await previewOrImportBooks(payload, dryRun);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      res.status(400).json({
+        success: false,
+        message: (err as Error).message || 'Failed importing books JSON',
       });
     }
   }

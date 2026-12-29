@@ -3,6 +3,7 @@ import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AudioProvider, useAudio } from './context/AudioContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { DEFAULT_AUDIO_BASE_URL } from './utils/audioUrl';
+import { formatBookPrice } from './utils/bookPrice';
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Hero } from './components/Hero';
@@ -51,7 +52,7 @@ const initialProfile: Profile = {
   degree: "ليسانس في اللغة العربية والعلوم الإسلامية بمرتبة الشرف الأولى - جامعة بايرو كنو",
   englishDegree: "B.A. in Arabic Language & Islamic Studies (First Class Honours) - Bayero University Kano",
   dua_header: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
-  whatsapp: "2348100966260",
+  whatsapp: "",
   phoneDisplay: "+234 810 096 6260",
   location: "إلورن، ولاية كوارا، نيجيريا - شارع أولوجي، مركز الإمام سيبويه",
   locationEnglish: "Markaz Al-Imām Sībawayh, Oloje Road, Ilorin, Kwara State, Nigeria",
@@ -591,7 +592,7 @@ function MainContent() {
                           <div className="flex items-center gap-1.5">
                             {book.isPaid && (
                               <span className="text-[11px] font-readex font-bold px-2 py-0.5 rounded bg-[#FAF3E3] text-[#8C5B15] border border-[#C5A880] dark:bg-[#1E2A1E] dark:text-[#E8C589]">
-                                {book.price ? `${t('paid_book')} • ${book.price}` : t('paid_book')}
+                                {formatBookPrice(book.price, book.currency) || t('paid_book')}
                               </span>
                             )}
                             <span className="text-xs font-readex font-bold text-[#8C6D3B] dark:text-[#DFC7A5]">
