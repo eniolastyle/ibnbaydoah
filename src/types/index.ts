@@ -99,6 +99,8 @@ export interface Poem {
   year: string;
   category: string;
   summary: string;
+  intro?: string;
+  outro?: string;
   featured?: boolean;
   verses: PoemVerse[];
 }

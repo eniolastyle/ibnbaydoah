@@ -21,6 +21,12 @@ interface PreviewPoem {
   meter: string;
   category: string;
   year: string;
+  intro: string;
+  outro: string;
+  introLength: number;
+  outroLength: number;
+  introTooLong: boolean;
+  outroTooLong: boolean;
   verseCount: number;
   totalVerses: number;
   featured: boolean;
@@ -499,50 +505,157 @@ export const AdminPoemImport: React.FC<AdminPoemImportProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EADFCB] bg-white dark:bg-[#0D211B] dark:divide-[#204236]">
-                    {preview.poems.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]">
-                        <td className="p-2.5 font-latin text-[11px] text-[#0F382C] dark:text-[#F3ECE0]" dir="ltr">
-                          {p.id}
-                        </td>
-                        <td className="p-2.5">
-                          <div className="font-amiri font-bold text-sm text-[#0F382C] flex items-center gap-1.5 dark:text-[#F3ECE0]">
-                            <span>{p.title}</span>
-                            {p.featured && (
-                              <Star className="w-3 h-3 fill-amber-500 text-amber-600 shrink-0" />
-                            )}
-                          </div>
-                          {p.firstVersePreview && (
-                            <div className="font-amiri text-[11px] text-[#8C6D3B] truncate max-w-xs dark:text-[#DFC7A5]">
-                              {p.firstVersePreview}
-                            </div>
-                          )}
-                        </td>
-                        <td className="p-2.5 text-[11px]">{p.meter}</td>
-                        <td className="p-2.5 text-[11px]">{p.category}</td>
-                        <td className="p-2.5 text-center font-bold text-[#0F382C] dark:text-[#F3ECE0]">
-                          {p.totalVerses > p.verseCount
-                            ? `${p.verseCount} / ${p.totalVerses}`
-                            : p.verseCount}
-                        </td>
-                        <td className="p-2.5 text-center">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              p.action === 'create'
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'
-                            }`}
-                          >
-                            {p.action === 'create'
-                              ? lang === 'ar'
-                                ? 'جديد'
-                                : 'Create'
-                              : lang === 'ar'
-                              ? 'تحديث'
-                              : 'Update'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {preview.poems.map((p) => {
+                      const hasNotes = Boolean(p.intro || p.outro || p.introTooLong || p.outroTooLong);
+                      return (
+                        <React.Fragment key={p.id}>
+                          <tr className="hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]">
+                            <td className="p-2.5 font-latin text-[11px] text-[#0F382C] dark:text-[#F3ECE0]" dir="ltr">
+                              {p.id}
+                            </td>
+                            <td className="p-2.5">
+                              <div className="font-amiri font-bold text-sm text-[#0F382C] flex items-center gap-1.5 dark:text-[#F3ECE0]">
+                                <span>{p.title}</span>
+                                {p.featured && (
+                                  <Star className="w-3 h-3 fill-amber-500 text-amber-600 shrink-0" />
+                                )}
+                              </div>
+                              {p.firstVersePreview && (
+                                <div className="font-amiri text-[11px] text-[#8C6D3B] truncate max-w-xs dark:text-[#DFC7A5]">
+                                  {p.firstVersePreview}
+                                </div>
+                              )}
+                            </td>
+                            <td className="p-2.5 text-[11px]">{p.meter}</td>
+                            <td className="p-2.5 text-[11px]">{p.category}</td>
+                            <td className="p-2.5 text-center font-bold text-[#0F382C] dark:text-[#F3ECE0]">
+                              {p.totalVerses > p.verseCount
+                                ? `${p.verseCount} / ${p.totalVerses}`
+                                : p.verseCount}
+                            </td>
+                            <td className="p-2.5 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  p.introTooLong || p.outroTooLong
+                                    ? 'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-200'
+                                    : p.action === 'create'
+                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200'
+                                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950/65 dark:text-amber-200'
+                                }`}
+                              >
+                                {p.introTooLong || p.outroTooLong
+                                  ? lang === 'ar'
+                                    ? 'خطأ'
+                                    : 'Error'
+                                  : p.action === 'create'
+                                  ? lang === 'ar'
+                                    ? 'جديد'
+                                    : 'Create'
+                                  : lang === 'ar'
+                                  ? 'تحديث'
+                                  : 'Update'}
+                              </span>
+                            </td>
+                          </tr>
+
+                          {/* Intro & Outro preview row */}
+                          <tr className="bg-[#FAF7F1]/70 dark:bg-[#0B1B16]/70">
+                            <td colSpan={6} className="px-3 py-2.5">
+                              {hasNotes ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                                  {/* Intro */}
+                                  <div
+                                    className={`rounded-xl border p-2.5 ${
+                                      p.introTooLong
+                                        ? 'border-red-300 bg-red-50/70 dark:border-red-700/60 dark:bg-red-950/35'
+                                        : 'border-[#E6DAC7] bg-white/80 dark:border-[#22473B] dark:bg-[#0D211B]/80'
+                                    }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <span className="font-bold text-[#8C6D3B] dark:text-[#DFC7A5]">
+                                        {lang === 'ar' ? 'المقدمة (intro)' : 'Intro'}
+                                      </span>
+                                      <span
+                                        className={`tabular-nums font-medium ${
+                                          p.introTooLong
+                                            ? 'text-red-700 dark:text-red-300 font-bold'
+                                            : 'text-[#8C6D3B]/80 dark:text-[#B5C4BC]'
+                                        }`}
+                                      >
+                                        {p.introLength.toLocaleString('en-US')} / 3,000
+                                        {p.introTooLong
+                                          ? lang === 'ar'
+                                            ? ' — يتجاوز الحد'
+                                            : ' — Too long'
+                                          : ''}
+                                      </span>
+                                    </div>
+                                    {p.intro ? (
+                                      <p
+                                        dir="rtl"
+                                        className="font-amiri text-xs leading-relaxed text-[#5C4E38] dark:text-[#C5D1CA] whitespace-pre-line break-words max-h-32 overflow-y-auto"
+                                      >
+                                        {p.intro}
+                                      </p>
+                                    ) : (
+                                      <span className="text-[#9A8B73] dark:text-[#869B91]">
+                                        {lang === 'ar' ? 'فارغة' : 'Empty'}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {/* Outro */}
+                                  <div
+                                    className={`rounded-xl border p-2.5 ${
+                                      p.outroTooLong
+                                        ? 'border-red-300 bg-red-50/70 dark:border-red-700/60 dark:bg-red-950/35'
+                                        : 'border-[#E6DAC7] bg-white/80 dark:border-[#22473B] dark:bg-[#0D211B]/80'
+                                    }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <span className="font-bold text-[#8C6D3B] dark:text-[#DFC7A5]">
+                                        {lang === 'ar' ? 'الخاتمة (outro)' : 'Outro'}
+                                      </span>
+                                      <span
+                                        className={`tabular-nums font-medium ${
+                                          p.outroTooLong
+                                            ? 'text-red-700 dark:text-red-300 font-bold'
+                                            : 'text-[#8C6D3B]/80 dark:text-[#B5C4BC]'
+                                        }`}
+                                      >
+                                        {p.outroLength.toLocaleString('en-US')} / 3,000
+                                        {p.outroTooLong
+                                          ? lang === 'ar'
+                                            ? ' — يتجاوز الحد'
+                                            : ' — Too long'
+                                          : ''}
+                                      </span>
+                                    </div>
+                                    {p.outro ? (
+                                      <p
+                                        dir="rtl"
+                                        className="font-amiri text-xs leading-relaxed text-[#5C4E38] dark:text-[#C5D1CA] whitespace-pre-line break-words max-h-32 overflow-y-auto"
+                                      >
+                                        {p.outro}
+                                      </p>
+                                    ) : (
+                                      <span className="text-[#9A8B73] dark:text-[#869B91]">
+                                        {lang === 'ar' ? 'فارغة' : 'Empty'}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#9A8B73] dark:text-[#869B91]">
+                                  <span>{lang === 'ar' ? 'المقدمة: فارغة' : 'Intro: empty'}</span>
+                                  <span>{lang === 'ar' ? 'الخاتمة: فارغة' : 'Outro: empty'}</span>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        </React.Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

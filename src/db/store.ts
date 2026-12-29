@@ -1076,6 +1076,8 @@ class DataStore {
     if (!pg) {
       return (this.jsonCache || this.loadJsonFallback()).poems.map((p) => ({
         ...p,
+        intro: typeof p.intro === 'string' ? p.intro : '',
+        outro: typeof p.outro === 'string' ? p.outro : '',
         featured: Boolean(p.featured),
       }));
     }
@@ -1088,6 +1090,8 @@ class DataStore {
       year: r.year,
       category: r.category,
       summary: r.summary,
+      intro: r.intro ?? '',
+      outro: r.outro ?? '',
       verses: Array.isArray(r.verses) ? r.verses : [],
       featured: Boolean(r.featured),
     }));
@@ -1096,6 +1100,8 @@ class DataStore {
   async createPoem(poem: Poem): Promise<Poem> {
     const normalized: Poem = {
       ...poem,
+      intro: typeof poem.intro === 'string' ? poem.intro : '',
+      outro: typeof poem.outro === 'string' ? poem.outro : '',
       featured: Boolean(poem.featured),
     };
     const pg = getPg();
@@ -1115,6 +1121,8 @@ class DataStore {
       year: normalized.year,
       category: normalized.category,
       summary: normalized.summary,
+      intro: normalized.intro || '',
+      outro: normalized.outro || '',
       verses: normalized.verses || [],
       featured: Boolean(normalized.featured),
     });
@@ -1132,6 +1140,22 @@ class DataStore {
         ...cache.poems[idx],
         ...patch,
         id,
+        intro:
+          patch.intro !== undefined
+            ? typeof patch.intro === 'string'
+              ? patch.intro
+              : ''
+            : typeof cache.poems[idx].intro === 'string'
+            ? cache.poems[idx].intro
+            : '',
+        outro:
+          patch.outro !== undefined
+            ? typeof patch.outro === 'string'
+              ? patch.outro
+              : ''
+            : typeof cache.poems[idx].outro === 'string'
+            ? cache.poems[idx].outro
+            : '',
         verses,
         totalVerses:
           verses.length || Number(patch.totalVerses) || cache.poems[idx].totalVerses || 0,
@@ -1156,6 +1180,18 @@ class DataStore {
       year: patch.year ?? cur.year,
       category: patch.category ?? cur.category,
       summary: patch.summary ?? cur.summary,
+      intro:
+        patch.intro !== undefined
+          ? typeof patch.intro === 'string'
+            ? patch.intro
+            : ''
+          : cur.intro ?? '',
+      outro:
+        patch.outro !== undefined
+          ? typeof patch.outro === 'string'
+            ? patch.outro
+            : ''
+          : cur.outro ?? '',
       verses,
       featured:
         patch.featured !== undefined ? Boolean(patch.featured) : Boolean(cur.featured),
@@ -1169,6 +1205,8 @@ class DataStore {
         year: next.year,
         category: next.category,
         summary: next.summary,
+        intro: next.intro || '',
+        outro: next.outro || '',
         verses: next.verses,
         featured: Boolean(next.featured),
       })
@@ -1222,6 +1260,8 @@ class DataStore {
             year: item.year,
             category: item.category,
             summary: item.summary,
+            intro: typeof item.intro === 'string' ? item.intro : '',
+            outro: typeof item.outro === 'string' ? item.outro : '',
             featured: item.featured !== undefined ? Boolean(item.featured) : Boolean(cur.featured),
             verses: normalizedVerses,
             totalVerses,
@@ -1235,6 +1275,8 @@ class DataStore {
             year: item.year,
             category: item.category,
             summary: item.summary,
+            intro: typeof item.intro === 'string' ? item.intro : '',
+            outro: typeof item.outro === 'string' ? item.outro : '',
             featured: Boolean(item.featured),
             verses: normalizedVerses,
             totalVerses,
@@ -1294,6 +1336,8 @@ class DataStore {
               year: item.year,
               category: item.category,
               summary: item.summary,
+              intro: typeof item.intro === 'string' ? item.intro : '',
+              outro: typeof item.outro === 'string' ? item.outro : '',
               verses: normalizedVerses,
               featured:
                 item.featured !== undefined ? Boolean(item.featured) : Boolean(match.featured),
@@ -1311,6 +1355,8 @@ class DataStore {
             year: item.year,
             category: item.category,
             summary: item.summary,
+            intro: typeof item.intro === 'string' ? item.intro : '',
+            outro: typeof item.outro === 'string' ? item.outro : '',
             verses: normalizedVerses,
             featured: Boolean(item.featured),
           });

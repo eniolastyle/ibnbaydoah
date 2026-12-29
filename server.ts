@@ -662,8 +662,31 @@ app.get('/api/poetry', async (_req, res) => {
   }
 });
 
+const MAX_POEM_NOTE_LEN = 3000;
+function normalizePoemNote(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim();
+}
+
 app.post('/api/poetry', requireAdmin, async (req, res) => {
   try {
+    const intro = normalizePoemNote(req.body.intro);
+    const outro = normalizePoemNote(req.body.outro);
+    if (intro.length > MAX_POEM_NOTE_LEN) {
+      return res.status(400).json({
+        success: false,
+        message: `Intro exceeds maximum length of ${MAX_POEM_NOTE_LEN} characters.`,
+      });
+    }
+    if (outro.length > MAX_POEM_NOTE_LEN) {
+      return res.status(400).json({
+        success: false,
+        message: `Outro exceeds maximum length of ${MAX_POEM_NOTE_LEN} characters.`,
+      });
+    }
     const verses = Array.isArray(req.body.verses) ? req.body.verses : [];
     const newPoem = await dataStore.createPoem({
       id: 'poem-' + Date.now(),
@@ -673,6 +696,8 @@ app.post('/api/poetry', requireAdmin, async (req, res) => {
       year: req.body.year || '١٤٤٦ هـ',
       category: req.body.category || 'الأدب والأخلاق',
       summary: req.body.summary || '',
+      intro,
+      outro,
       verses,
       featured: Boolean(req.body.featured),
     });
@@ -685,7 +710,28 @@ app.post('/api/poetry', requireAdmin, async (req, res) => {
 
 app.put('/api/poetry/:id', requireAdmin, async (req, res) => {
   try {
-    const updated = await dataStore.updatePoem(String(req.params.id), req.body);
+    const patch = { ...(req.body || {}) };
+    if (patch.intro !== undefined) {
+      const intro = normalizePoemNote(patch.intro);
+      if (intro.length > MAX_POEM_NOTE_LEN) {
+        return res.status(400).json({
+          success: false,
+          message: `Intro exceeds maximum length of ${MAX_POEM_NOTE_LEN} characters.`,
+        });
+      }
+      patch.intro = intro;
+    }
+    if (patch.outro !== undefined) {
+      const outro = normalizePoemNote(patch.outro);
+      if (outro.length > MAX_POEM_NOTE_LEN) {
+        return res.status(400).json({
+          success: false,
+          message: `Outro exceeds maximum length of ${MAX_POEM_NOTE_LEN} characters.`,
+        });
+      }
+      patch.outro = outro;
+    }
+    const updated = await dataStore.updatePoem(String(req.params.id), patch);
     if (updated) {
       res.json({ success: true, data: updated });
     } else {

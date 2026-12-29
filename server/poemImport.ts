@@ -5,12 +5,38 @@ const MAX_POEMS_PER_IMPORT = 500;
 const MAX_VERSES_PER_POEM = 5000;
 const MAX_SHORT_LEN = 300;
 const MAX_SUMMARY_LEN = 4000;
+const MAX_NOTE_LEN = 3000;
 const MAX_HEMISTICH_LEN = 1000;
 
 function sanitizeString(value: unknown, maxLen = MAX_SHORT_LEN): string {
   if (typeof value !== 'string') return '';
   // Preserve Arabic diacritics (tashkeel), tatweel, and punctuation; strip ASCII control chars only
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function sanitizePlainNote(value: unknown): {
+  text: string;
+  length: number;
+  tooLong: boolean;
+  invalidType: boolean;
+} {
+  if (value === undefined || value === null) {
+    return { text: '', length: 0, tooLong: false, invalidType: false };
+  }
+  if (typeof value !== 'string') {
+    return { text: '', length: 0, tooLong: false, invalidType: true };
+  }
+  // Normalize CRLF/CR to LF and strip ASCII control chars except tab (\t) and newline (\n)
+  const cleaned = value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim();
+  return {
+    text: cleaned,
+    length: cleaned.length,
+    tooLong: cleaned.length > MAX_NOTE_LEN,
+    invalidType: false,
+  };
 }
 
 function sanitizeId(raw: unknown, fallbackIndex: number): string {
@@ -64,6 +90,13 @@ export interface PoemImportPreviewItem {
   meter: string;
   category: string;
   year: string;
+  summary?: string;
+  intro: string;
+  outro: string;
+  introLength: number;
+  outroLength: number;
+  introTooLong: boolean;
+  outroTooLong: boolean;
   verseCount: number;
   totalVerses: number;
   featured: boolean;
@@ -150,6 +183,38 @@ export async function previewOrImportPoems(rawBody: unknown, dryRun: boolean) {
     const category = sanitizeString(p.category, 120) || match?.category || 'الأدب والأخلاق';
     const summary =
       sanitizeString(p.summary ?? p.description, MAX_SUMMARY_LEN) || match?.summary || '';
+
+    // Optional plain-text intro & outro: default to '' when omitted (even on existing poems)
+    const introParsed = sanitizePlainNote(p.intro);
+    const outroParsed = sanitizePlainNote(p.outro);
+
+    if (introParsed.invalidType) {
+      errors.push({
+        poemIndex: i,
+        poemId: effectiveId,
+        message: '"intro" must be plain text (string).',
+      });
+    } else if (introParsed.tooLong) {
+      errors.push({
+        poemIndex: i,
+        poemId: effectiveId,
+        message: `"intro" is ${introParsed.length.toLocaleString('en-US')} characters long (maximum ${MAX_NOTE_LEN.toLocaleString('en-US')}).`,
+      });
+    }
+
+    if (outroParsed.invalidType) {
+      errors.push({
+        poemIndex: i,
+        poemId: effectiveId,
+        message: '"outro" must be plain text (string).',
+      });
+    } else if (outroParsed.tooLong) {
+      errors.push({
+        poemIndex: i,
+        poemId: effectiveId,
+        message: `"outro" is ${outroParsed.length.toLocaleString('en-US')} characters long (maximum ${MAX_NOTE_LEN.toLocaleString('en-US')}).`,
+      });
+    }
 
     let featured = match ? Boolean(match.featured) : false;
     if (p.featured !== undefined) {
@@ -313,6 +378,8 @@ export async function previewOrImportPoems(rawBody: unknown, dryRun: boolean) {
       year,
       category,
       summary,
+      intro: introParsed.text,
+      outro: outroParsed.text,
       featured,
       verses,
     };
@@ -331,6 +398,12 @@ export async function previewOrImportPoems(rawBody: unknown, dryRun: boolean) {
       meter: poemObj.meter,
       category: poemObj.category,
       year: poemObj.year,
+      intro: introParsed.text,
+      outro: outroParsed.text,
+      introLength: introParsed.length,
+      outroLength: outroParsed.length,
+      introTooLong: introParsed.tooLong,
+      outroTooLong: outroParsed.tooLong,
       verseCount: verses.length,
       totalVerses: poemObj.totalVerses,
       featured: Boolean(poemObj.featured),
@@ -372,6 +445,8 @@ export function getSamplePoemsManifest() {
         year: '١٤٤٦ هـ',
         category: 'الأدب والأخلاق',
         summary: 'منظومة تعليمية لطيفة في الإخلاص والتواضع والجد في طلب العلم الشرعي.',
+        intro: 'مقدمة المؤلف:\nنُظمت هذه الأبيات تذكرةً لطلاب العلم بآداب التحصيل.',
+        outro: 'والحمد لله رب العالمين، وصلى الله على نبينا محمد وآله وصحبه وسلم.',
         featured: false,
         verses: [
           {
@@ -398,6 +473,8 @@ export function getSamplePoemsManifest() {
         year: '١٤٤٦ هـ',
         category: 'مناهج الطلب والتحصيل',
         summary: 'مثال يوضح صيغة الأبيات المختصرة المفصولة بعلامة ۞ بين الصدر والعجز.',
+        intro: '',
+        outro: '',
         featured: false,
         verses: [
           'إِنَّ التُّقَى زَادُ الْفَتَى فِي دَرْبِهِ ۞ وَبِهِ الْفَلَاحُ غَدًا لَدَى رَبِّهِ',
@@ -419,6 +496,8 @@ export async function buildCurrentPoemsExport() {
       year: p.year,
       category: p.category,
       summary: p.summary,
+      intro: p.intro ?? '',
+      outro: p.outro ?? '',
       featured: Boolean(p.featured),
       verses: (p.verses || []).map((v, idx) => ({
         number: Number.isInteger(v.number) && v.number > 0 ? v.number : idx + 1,

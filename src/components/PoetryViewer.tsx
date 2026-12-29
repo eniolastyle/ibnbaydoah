@@ -195,12 +195,17 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
     setTimeout(() => setCopiedIndex((prev) => (prev === keyNum ? null : prev)), 2000);
   };
 
+  const trimmedIntro = (poem.intro || '').trim();
+  const trimmedOutro = (poem.outro || '').trim();
+
   const handleCopyEntirePoem = () => {
     const header = `${poem.title}\n${translateMeter(poem.meter)} — ${t('poem_by_author')}\n\n`;
+    const introBlock = trimmedIntro ? `${trimmedIntro}\n\n` : '';
     const body = poem.verses
       .map((v) => `${v.sadr} ۞ ${v.ajuz}`)
       .join('\n');
-    navigator.clipboard.writeText(header + body);
+    const outroBlock = trimmedOutro ? `\n\n${trimmedOutro}` : '';
+    navigator.clipboard.writeText(header + introBlock + body + outroBlock);
     setAllCopied(true);
     setTimeout(() => setAllCopied(false), 2200);
   };
@@ -558,6 +563,16 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                 </div>
               </div>
 
+              {/* Optional Plain-Text Intro Note (above verses) */}
+              {trimmedIntro && (
+                <div
+                  dir="rtl"
+                  className="mb-6 pb-5 border-b border-[#EDE2CF] dark:border-[#204236] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+                >
+                  {trimmedIntro}
+                </div>
+              )}
+
               {/* Continuous All-Bayt Aligned Table-Like Grid preserving Sadr & Ajuz */}
               <div dir="rtl" className="space-y-1">
                 {filteredVerses.map((verse, idx) => {
@@ -633,8 +648,18 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                 })}
               </div>
 
+              {/* Optional Plain-Text Outro Note (below verses) */}
+              {trimmedOutro && (
+                <div
+                  dir="rtl"
+                  className="mt-6 pt-5 border-t border-[#EDE2CF] dark:border-[#204236] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+                >
+                  {trimmedOutro}
+                </div>
+              )}
+
               {/* Colophon */}
-              <div className="pt-6 mt-6 border-t border-[#E3D5BE] text-center font-amiri text-sm text-[#8C6D3B] dark:text-[#DFC7A5]">
+              <div className="pt-6 mt-6 border-t border-[#E3D5BE] dark:border-[#204236] text-center font-amiri text-sm text-[#8C6D3B] dark:text-[#DFC7A5]">
                 تَمَّتِ المَنْظُومَةُ بِحَمْدِ اللهِ
               </div>
             </div>
@@ -649,7 +674,17 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   : 'Tap any hidden hemistich to reveal it, and check off verses once memorized.'}
               </div>
 
-              <div dir="rtl" className="divide-y divide-[#EDE2CF]">
+              {/* Optional Plain-Text Intro Note (above verses) */}
+              {trimmedIntro && (
+                <div
+                  dir="rtl"
+                  className="mb-5 pb-4 border-b border-[#EDE2CF] dark:border-[#204236] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+                >
+                  {trimmedIntro}
+                </div>
+              )}
+
+              <div dir="rtl" className="divide-y divide-[#EDE2CF] dark:divide-[#204236]">
                 {filteredVerses.map((verse, idx) => {
                   const verseKey = verse.number || idx + 1;
                   const isRevealed = revealedKeys.has(verseKey);
@@ -749,11 +784,30 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                   );
                 })}
               </div>
+              {/* Optional Plain-Text Outro Note (below verses) */}
+              {trimmedOutro && (
+                <div
+                  dir="rtl"
+                  className="mt-5 pt-4 border-t border-[#EDE2CF] dark:border-[#204236] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+                >
+                  {trimmedOutro}
+                </div>
+              )}
             </div>
           </div>
         ) : (
           /* ================= 3. INDIVIDUAL VERSE CARDS VIEW (PAGINATED) ================= */
           <div className="space-y-3.5">
+            {/* Optional Plain-Text Intro Note (above verses) */}
+            {trimmedIntro && (
+              <div
+                dir="rtl"
+                className="px-4 py-3.5 rounded-xl border border-[#E8DCC9] bg-[#FCF9F3] dark:bg-[#0D211B] dark:border-[#22473B] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+              >
+                {trimmedIntro}
+              </div>
+            )}
+
             {paginatedVerses.map((verse, idx) => {
               const verseKey = verse.number || (safePage - 1) * PAGE_SIZE + idx + 1;
               const isCopied = copiedIndex === verseKey;
@@ -814,6 +868,16 @@ export const PoetryViewer: React.FC<PoetryViewerProps> = ({ poem, onBack }) => {
                 </div>
               );
             })}
+
+            {/* Optional Plain-Text Outro Note (below verses) */}
+            {trimmedOutro && (
+              <div
+                dir="rtl"
+                className="px-4 py-3.5 rounded-xl border border-[#E8DCC9] bg-[#FCF9F3] dark:bg-[#0D211B] dark:border-[#22473B] font-amiri text-sm sm:text-[15px] leading-[1.95] text-[#6E5C42] dark:text-[#B6C5BD] text-right whitespace-pre-line select-text"
+              >
+                {trimmedOutro}
+              </div>
+            )}
 
             <Pagination
               currentPage={safePage}

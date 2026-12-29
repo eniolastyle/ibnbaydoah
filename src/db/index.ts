@@ -243,12 +243,16 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       year TEXT NOT NULL DEFAULT '١٤٤٦ هـ',
       category TEXT NOT NULL DEFAULT 'الأدب والأخلاق',
       summary TEXT NOT NULL DEFAULT '',
+      intro TEXT NOT NULL DEFAULT '',
+      outro TEXT NOT NULL DEFAULT '',
       verses JSONB NOT NULL DEFAULT '[]'::jsonb,
       featured BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
     ALTER TABLE poems ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE poems ADD COLUMN IF NOT EXISTS intro TEXT NOT NULL DEFAULT '';
+    ALTER TABLE poems ADD COLUMN IF NOT EXISTS outro TEXT NOT NULL DEFAULT '';
 
     CREATE TABLE IF NOT EXISTS articles (
       id TEXT PRIMARY KEY,

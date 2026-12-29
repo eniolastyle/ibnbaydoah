@@ -1006,6 +1006,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       meter: 'بحر الرجز',
       category: 'الأدب والأخلاق',
       summary: '',
+      intro: '',
+      outro: '',
       year: '١٤٤٦ هـ',
       totalVerses: 2,
       featured: false
@@ -1047,8 +1049,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         };
       });
 
+    const introLen = (editingPoem.intro || '').length;
+    const outroLen = (editingPoem.outro || '').length;
+    if (introLen > 3000 || outroLen > 3000) {
+      showBanner(
+        'error',
+        lang === 'ar'
+          ? 'المقدمة أو الخاتمة تتجاوز الحد الأقصى (3,000 حرف)'
+          : 'Intro or outro exceeds the 3,000-character limit'
+      );
+      return;
+    }
+
     const poemToSave = {
       ...editingPoem,
+      intro: editingPoem.intro || '',
+      outro: editingPoem.outro || '',
       verses: parsedVerses,
       totalVerses: parsedVerses.length || Number(editingPoem.totalVerses) || 1
     };
@@ -4825,13 +4841,63 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'تعريف ومقدمة المنظومة' : 'Poem Summary'}</label>
+              <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'تعريف مختصر بالمنظومة (للقائمة)' : 'Poem Summary (Card)'}</label>
               <textarea
                 rows={2}
                 value={editingPoem.summary || ''}
                 onChange={e => setEditingPoem({ ...editingPoem, summary: e.target.value })}
                 className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
               />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-readex">
+                    {lang === 'ar' ? 'المقدمة النصية (اختياري — فوق الأبيات)' : 'Intro Note (optional — above verses)'}
+                  </label>
+                  <span
+                    className={`text-[10.5px] font-readex tabular-nums ${
+                      (editingPoem.intro || '').length > 3000
+                        ? 'text-red-600 dark:text-red-300 font-bold'
+                        : 'text-[#8C6D3B] dark:text-[#DFC7A5]'
+                    }`}
+                  >
+                    {(editingPoem.intro || '').length.toLocaleString('en-US')} / 3,000
+                  </span>
+                </div>
+                <textarea
+                  dir="rtl"
+                  rows={3}
+                  value={editingPoem.intro || ''}
+                  onChange={e => setEditingPoem({ ...editingPoem, intro: e.target.value })}
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-amiri leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-readex">
+                    {lang === 'ar' ? 'الخاتمة النصية (اختياري — أسفل الأبيات)' : 'Outro Note (optional — below verses)'}
+                  </label>
+                  <span
+                    className={`text-[10.5px] font-readex tabular-nums ${
+                      (editingPoem.outro || '').length > 3000
+                        ? 'text-red-600 dark:text-red-300 font-bold'
+                        : 'text-[#8C6D3B] dark:text-[#DFC7A5]'
+                    }`}
+                  >
+                    {(editingPoem.outro || '').length.toLocaleString('en-US')} / 3,000
+                  </span>
+                </div>
+                <textarea
+                  dir="rtl"
+                  rows={3}
+                  value={editingPoem.outro || ''}
+                  onChange={e => setEditingPoem({ ...editingPoem, outro: e.target.value })}
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-sm font-amiri leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
+                />
+              </div>
             </div>
 
             <div>
