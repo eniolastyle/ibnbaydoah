@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'ibn_baydoah_theme';
 
@@ -13,28 +13,33 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
+function getSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') {
-      return saved;
-    }
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   } catch {
-    // Ignore storage/matchMedia errors
+    return false;
   }
-  return 'light';
 }
 
-function applyThemeToDocument(theme: ThemeMode) {
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'system';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'system' || saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'system';
+}
+
+function applyThemeToDocument(isDark: boolean) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const isDark = theme === 'dark';
   root.classList.toggle('dark', isDark);
-  root.style.colorScheme = theme;
+  root.style.colorScheme = isDark ? 'dark' : 'light';
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
@@ -47,15 +52,19 @@ function applyThemeToDocument(theme: ThemeMode) {
   }
 }
 
+const THEME_CYCLE: ThemeMode[] = ['system', 'light', 'dark'];
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>(() => {
-    const initial = getInitialTheme();
-    applyThemeToDocument(initial);
-    return initial;
-  });
+  const [theme, setThemeState] = useState<ThemeMode>(() => getInitialTheme());
+  const [systemDark, setSystemDark] = useState<boolean>(() => getSystemPrefersDark());
+
+  const isDark = theme === 'dark' || (theme === 'system' && systemDark);
 
   useEffect(() => {
-    applyThemeToDocument(theme);
+    applyThemeToDocument(isDark);
+  }, [isDark]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -63,18 +72,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [theme]);
 
-  // Listen to OS color-scheme changes only when user hasn't saved an explicit choice
+  // Always track OS color-scheme preference so switching to or staying on "system" updates live
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    setSystemDark(mq.matches);
     const handleChange = (e: MediaQueryListEvent) => {
-      try {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === 'dark' || saved === 'light') return;
-      } catch {
-        // ignore
-      }
-      setThemeState(e.matches ? 'dark' : 'light');
+      setSystemDark(e.matches);
     };
     mq.addEventListener?.('change', handleChange);
     return () => mq.removeEventListener?.('change', handleChange);
@@ -85,14 +89,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => {
+      const idx = THEME_CYCLE.indexOf(prev);
+      return THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+    });
   }, []);
 
   return (
     <ThemeContext.Provider
       value={{
         theme,
-        isDark: theme === 'dark',
+        isDark,
         toggleTheme,
         setTheme,
       }}

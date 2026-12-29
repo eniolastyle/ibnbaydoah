@@ -31,7 +31,7 @@ import {
   isAdminHost,
   isLocalDevHost
 } from './utils/routing';
-import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye, ExternalLink, Languages, Sun, Moon } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Home, Share2, Check, Eye, ExternalLink, Languages, Sun, Moon, Monitor } from 'lucide-react';
 import {
   Profile,
   Book,
@@ -74,7 +74,7 @@ const initialCategories = [
 
 function MainContent() {
   const { lang, t, toggleLanguage, translateCategory, translateStatus, translateMeter, translateArticleType } = useLanguage();
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { currentTrack } = useAudio();
   const onAdminHost = useMemo(() => isAdminHost(), []);
   const allowAdminOnThisHost = useMemo(() => onAdminHost || isLocalDevHost(), [onAdminHost]);
@@ -395,10 +395,28 @@ function MainContent() {
                 type="button"
                 onClick={toggleTheme}
                 className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-[#C5A880]/30 text-[#DFC7A5] transition"
-                title={isDark ? (lang === 'ar' ? 'الوضع النهاري' : 'Light mode') : (lang === 'ar' ? 'الوضع الليلي' : 'Dark mode')}
-                aria-label={isDark ? (lang === 'ar' ? 'تفعيل الوضع النهاري' : 'Switch to light mode') : (lang === 'ar' ? 'تفعيل الوضع الليلي' : 'Switch to dark mode')}
+                title={
+                  theme === 'system'
+                    ? (lang === 'ar' ? 'المظهر: تلقائي (حسب النظام)' : 'Theme: System (auto)')
+                    : theme === 'light'
+                    ? (lang === 'ar' ? 'المظهر: نهاري' : 'Theme: Light')
+                    : (lang === 'ar' ? 'المظهر: ليلي' : 'Theme: Dark')
+                }
+                aria-label={
+                  theme === 'system'
+                    ? (lang === 'ar' ? 'تغيير المظهر (الحالي: تلقائي حسب النظام)' : 'Switch theme (current: System)')
+                    : theme === 'light'
+                    ? (lang === 'ar' ? 'تغيير المظهر (الحالي: نهاري)' : 'Switch theme (current: Light)')
+                    : (lang === 'ar' ? 'تغيير المظهر (الحالي: ليلي)' : 'Switch theme (current: Dark)')
+                }
               >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {theme === 'system' ? (
+                  <Monitor className="w-4 h-4" />
+                ) : theme === 'light' ? (
+                  <Sun className="w-4 h-4" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
               </button>
               <button
                 type="button"

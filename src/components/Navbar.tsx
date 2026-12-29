@@ -17,7 +17,8 @@ import {
   Sparkles,
   MapPin,
   Sun,
-  Moon
+  Moon,
+  Monitor
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -34,7 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   duaHeader = 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ'
 }) => {
   const { lang, toggleLanguage } = useLanguage();
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, toggleTheme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [drawerTop, setDrawerTop] = useState(104);
 
@@ -220,15 +221,33 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Theme Switcher */}
+              {/* Theme Switcher (System / Light / Dark) */}
               <button
                 type="button"
                 onClick={toggleTheme}
                 className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl border border-[#E0D4C1] bg-white text-[#0F382C] hover:bg-[#F2ECE1] transition shadow-xs dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
-                title={isDark ? (lang === 'ar' ? 'الوضع النهاري' : 'Light mode') : (lang === 'ar' ? 'الوضع الليلي' : 'Dark mode')}
-                aria-label={isDark ? (lang === 'ar' ? 'تفعيل الوضع النهاري' : 'Switch to light mode') : (lang === 'ar' ? 'تفعيل الوضع الليلي' : 'Switch to dark mode')}
+                title={
+                  theme === 'system'
+                    ? (lang === 'ar' ? 'المظهر: تلقائي (حسب النظام)' : 'Theme: System (auto)')
+                    : theme === 'light'
+                    ? (lang === 'ar' ? 'المظهر: نهاري' : 'Theme: Light')
+                    : (lang === 'ar' ? 'المظهر: ليلي' : 'Theme: Dark')
+                }
+                aria-label={
+                  theme === 'system'
+                    ? (lang === 'ar' ? 'تغيير المظهر (الحالي: تلقائي حسب النظام)' : 'Switch theme (current: System)')
+                    : theme === 'light'
+                    ? (lang === 'ar' ? 'تغيير المظهر (الحالي: نهاري)' : 'Switch theme (current: Light)')
+                    : (lang === 'ar' ? 'تغيير المظهر (الحالي: ليلي)' : 'Switch theme (current: Dark)')
+                }
               >
-                {isDark ? <Sun className="w-4 h-4 text-[#DFC7A5]" /> : <Moon className="w-4 h-4 text-[#0F382C] dark:text-[#F3ECE0]" />}
+                {theme === 'system' ? (
+                  <Monitor className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5]" />
+                ) : theme === 'light' ? (
+                  <Sun className="w-4 h-4 text-[#A58455]" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[#DFC7A5]" />
+                )}
               </button>
 
               {/* Language Switcher */}
@@ -300,18 +319,38 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Quick Actions in Mobile Drawer */}
             <div className="pt-3 border-t border-[#E8DCC9] space-y-2 dark:border-[#22473B]">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white border border-[#E0D4C1] text-[#0F382C] text-xs font-readex font-semibold hover:bg-[#F4EFE6] transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F] dark:border-[#264D40] dark:text-[#F3ECE0]"
+              <div
+                role="group"
+                aria-label={lang === 'ar' ? 'اختيار المظهر' : 'Choose theme'}
+                className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F4EFE6] border border-[#E0D4C1] dark:bg-[#0D211B] dark:border-[#264D40]"
               >
-                {isDark ? <Sun className="w-4 h-4 text-[#DFC7A5]" /> : <Moon className="w-4 h-4 text-[#A58455] dark:text-[#DFC7A5]" />}
-                <span>
-                  {isDark
-                    ? (lang === 'ar' ? 'التبديل للوضع النهاري' : 'Switch to Light Mode')
-                    : (lang === 'ar' ? 'التبديل للوضع الليلي' : 'Switch to Dark Mode')}
-                </span>
-              </button>
+                {(
+                  [
+                    { id: 'system', icon: Monitor, labelAr: 'النظام', labelEn: 'System' },
+                    { id: 'light', icon: Sun, labelAr: 'نهاري', labelEn: 'Light' },
+                    { id: 'dark', icon: Moon, labelAr: 'ليلي', labelEn: 'Dark' },
+                  ] as const
+                ).map((opt) => {
+                  const OptIcon = opt.icon;
+                  const active = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setTheme(opt.id)}
+                      aria-pressed={active}
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-readex font-semibold transition ${
+                        active
+                          ? 'bg-[#0F382C] text-white shadow-xs dark:bg-[#195442] dark:text-[#F3ECE0]'
+                          : 'text-[#5A5346] hover:text-[#0F382C] dark:text-[#C5D1CA] dark:hover:text-[#FDFBF7]'
+                      }`}
+                    >
+                      <OptIcon className={`w-3.5 h-3.5 ${active ? 'text-[#DFC7A5]' : 'text-[#A58455] dark:text-[#DFC7A5]'}`} />
+                      <span>{lang === 'ar' ? opt.labelAr : opt.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
               <button
                 onClick={() => handleNavClick('contact')}
