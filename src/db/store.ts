@@ -1593,11 +1593,15 @@ class DataStore {
   async getArticles(): Promise<Article[]> {
     const pg = getPg();
     if (!pg) {
-      return (this.jsonCache || this.loadJsonFallback()).articles;
+      return (this.jsonCache || this.loadJsonFallback()).articles.map((a) => ({
+        ...a,
+        lengthType: a.lengthType === 'short' ? 'short' : 'long',
+      }));
     }
     const rows = await pg.db.select().from(schema.articles).orderBy(asc(schema.articles.sortOrder));
     return rows.map((r) => ({
       id: r.id,
+      lengthType: r.lengthType === 'short' ? 'short' : 'long',
       title: r.title,
       type: (r.type as Article['type']) || 'خواطر ابن بيضاء',
       category: (r.category as Article['category']) || 'الأدب والبلاغة واللغة',
@@ -1610,27 +1614,30 @@ class DataStore {
   }
 
   async createArticle(article: Article): Promise<Article> {
+    const lengthType: Article['lengthType'] = article.lengthType === 'short' ? 'short' : 'long';
+    const normalized: Article = { ...article, lengthType };
     const pg = getPg();
     if (!pg) {
       const cache = this.jsonCache || this.loadJsonFallback();
-      cache.articles.unshift(article);
+      cache.articles.unshift(normalized);
       this.saveJsonFallback();
-      return article;
+      return normalized;
     }
     const sortOrder = await this.getMinSortOrder('articles');
     await pg.db.insert(schema.articles).values({
-      id: article.id,
+      id: normalized.id,
       sortOrder,
-      title: article.title,
-      type: article.type,
-      category: article.category,
-      date: article.date,
-      views: Number(article.views) || 1,
-      tags: Array.isArray(article.tags) ? article.tags : [],
-      summary: article.summary,
-      content: article.content,
+      lengthType,
+      title: normalized.title,
+      type: normalized.type,
+      category: normalized.category,
+      date: normalized.date,
+      views: Number(normalized.views) || 1,
+      tags: Array.isArray(normalized.tags) ? normalized.tags : [],
+      summary: normalized.summary,
+      content: normalized.content,
     });
-    return article;
+    return normalized;
   }
 
   async updateArticle(id: string, patch: Partial<Article>): Promise<Article | null> {
@@ -1639,7 +1646,14 @@ class DataStore {
       const cache = this.jsonCache || this.loadJsonFallback();
       const idx = cache.articles.findIndex((a) => a.id === id);
       if (idx === -1) return null;
-      cache.articles[idx] = { ...cache.articles[idx], ...patch, id };
+      const prev = cache.articles[idx];
+      const nextLength: Article['lengthType'] =
+        patch.lengthType === 'short' || patch.lengthType === 'long'
+          ? patch.lengthType
+          : prev.lengthType === 'short'
+          ? 'short'
+          : 'long';
+      cache.articles[idx] = { ...prev, ...patch, id, lengthType: nextLength };
       this.saveJsonFallback();
       return cache.articles[idx];
     }
@@ -1651,8 +1665,15 @@ class DataStore {
       .limit(1);
     if (existing.length === 0) return null;
     const cur = existing[0];
+    const nextLength: Article['lengthType'] =
+      patch.lengthType === 'short' || patch.lengthType === 'long'
+        ? patch.lengthType
+        : cur.lengthType === 'short'
+        ? 'short'
+        : 'long';
     const next: Article = {
       id,
+      lengthType: nextLength,
       title: patch.title ?? cur.title,
       type: patch.type ?? (cur.type as Article['type']),
       category: patch.category ?? (cur.category as Article['category']),
@@ -1665,6 +1686,7 @@ class DataStore {
     await pg.db
       .update(schema.articles)
       .set({
+        lengthType: next.lengthType,
         title: next.title,
         type: next.type,
         category: next.category,
@@ -1698,7 +1720,10 @@ class DataStore {
       const nextViews = Math.max(0, Number(cache.articles[idx].views || 0)) + 1;
       cache.articles[idx] = { ...cache.articles[idx], views: nextViews };
       this.saveJsonFallback();
-      return cache.articles[idx];
+      return {
+        ...cache.articles[idx],
+        lengthType: cache.articles[idx].lengthType === 'short' ? 'short' : 'long',
+      };
     }
 
     const updatedRows = await pg.db
@@ -1713,6 +1738,7 @@ class DataStore {
     const r = updatedRows[0];
     return {
       id: r.id,
+      lengthType: r.lengthType === 'short' ? 'short' : 'long',
       title: r.title,
       type: (r.type as Article['type']) || 'خواطر ابن بيضاء',
       category: (r.category as Article['category']) || 'الأدب والبلاغة واللغة',
@@ -1728,38 +1754,147 @@ class DataStore {
     items: Article[],
     options: { skipExisting?: boolean } = {}
   ): Promise<{ created: number; updated: number; skipped: number }> {
-    let created = 0;
-    let updated = 0;
-    let skipped = 0;
-    const existing = await this.getArticles();
-    const byId = new Map(existing.map((a) => [a.id, a]));
-    const byTitle = new Map(existing.map((a) => [a.title.trim(), a]));
-    const byContentSig = new Map(
-      existing.map((a) => [a.content.trim().slice(0, 90), a])
-    );
+    const pg = getPg();
+    if (!pg) {
+      const cache = this.jsonCache || this.loadJsonFallback();
+      const nextArticles = cache.articles.map((a) => ({ ...a }));
+      const indexById = new Map(nextArticles.map((a, idx) => [a.id, idx]));
+      const createdArticles: Article[] = [];
+      let created = 0;
+      let updated = 0;
+      let skipped = 0;
 
-    for (const item of items) {
-      const contentSig = item.content.trim().slice(0, 90);
-      const match =
-        byId.get(item.id) ||
-        byTitle.get(item.title.trim()) ||
-        (contentSig.length > 20 ? byContentSig.get(contentSig) : undefined);
-      if (match) {
-        if (options.skipExisting) {
-          skipped++;
+      for (const item of items) {
+        const lengthType: Article['lengthType'] = item.lengthType === 'short' ? 'short' : 'long';
+        const existingIdx = indexById.get(item.id);
+        if (existingIdx !== undefined) {
+          if (options.skipExisting) {
+            skipped++;
+          } else {
+            const cur = nextArticles[existingIdx];
+            nextArticles[existingIdx] = {
+              ...cur,
+              id: cur.id,
+              lengthType,
+              title: item.title ?? '',
+              type: item.type || 'خواطر ابن بيضاء',
+              category: item.category || 'الأدب والبلاغة واللغة',
+              date: item.date ?? '',
+              views: cur.views || 1,
+              tags: Array.isArray(item.tags) ? item.tags : [],
+              summary: item.summary ?? '',
+              content: item.content ?? '',
+            };
+            updated++;
+          }
         } else {
-          await this.updateArticle(match.id, { ...item, id: match.id });
-          updated++;
+          createdArticles.push({
+            id: item.id,
+            lengthType,
+            title: item.title ?? '',
+            type: item.type || 'خواطر ابن بيضاء',
+            category: item.category || 'الأدب والبلاغة واللغة',
+            date: item.date ?? '',
+            views: Math.max(1, Number(item.views) || 1),
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            summary: item.summary ?? '',
+            content: item.content ?? '',
+          });
+          created++;
         }
-      } else {
-        await this.createArticle(item);
-        byId.set(item.id, item);
-        byTitle.set(item.title.trim(), item);
-        if (contentSig.length > 20) byContentSig.set(contentSig, item);
-        created++;
       }
+
+      if (createdArticles.length > 0) {
+        nextArticles.unshift(...createdArticles);
+      }
+
+      cache.articles = nextArticles;
+      this.saveJsonFallback();
+      return { created, updated, skipped };
     }
-    return { created, updated, skipped };
+
+    return await pg.db.transaction(async (tx) => {
+      const existingRows = await tx
+        .select({
+          id: schema.articles.id,
+          sortOrder: schema.articles.sortOrder,
+          views: schema.articles.views,
+        })
+        .from(schema.articles);
+
+      const existingById = new Map(existingRows.map((r) => [r.id, r]));
+      const newIds = new Set<string>();
+      for (const item of items) {
+        if (!existingById.has(item.id)) newIds.add(item.id);
+      }
+      const newCount = newIds.size;
+
+      // Shift existing rows so new imported reflects take non-negative sort_order 0..newCount-1
+      // in exact file order.
+      if (newCount > 0 && existingRows.length > 0) {
+        const minExisting = existingRows.reduce(
+          (min, r) => (r.sortOrder < min ? r.sortOrder : min),
+          0
+        );
+        const shift = newCount + (minExisting < 0 ? -minExisting : 0);
+        await tx
+          .update(schema.articles)
+          .set({ sortOrder: sql`${schema.articles.sortOrder} + ${shift}` });
+      }
+
+      let nextNewSort = 0;
+      let created = 0;
+      let updated = 0;
+      let skipped = 0;
+
+      for (const item of items) {
+        const lengthType: Article['lengthType'] = item.lengthType === 'short' ? 'short' : 'long';
+        const match = existingById.get(item.id);
+        if (match) {
+          if (options.skipExisting) {
+            skipped++;
+          } else {
+            await tx
+              .update(schema.articles)
+              .set({
+                lengthType,
+                title: item.title ?? '',
+                type: item.type || 'خواطر ابن بيضاء',
+                category: item.category || 'الأدب والبلاغة واللغة',
+                date: item.date ?? '',
+                tags: Array.isArray(item.tags) ? item.tags : [],
+                summary: item.summary ?? '',
+                content: item.content ?? '',
+              })
+              .where(eq(schema.articles.id, match.id));
+            updated++;
+          }
+        } else {
+          const assignedSort = nextNewSort++;
+          await tx.insert(schema.articles).values({
+            id: item.id,
+            sortOrder: assignedSort,
+            lengthType,
+            title: item.title ?? '',
+            type: item.type || 'خواطر ابن بيضاء',
+            category: item.category || 'الأدب والبلاغة واللغة',
+            date: item.date ?? '',
+            views: Math.max(1, Number(item.views) || 1),
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            summary: item.summary ?? '',
+            content: item.content ?? '',
+          });
+          existingById.set(item.id, {
+            id: item.id,
+            sortOrder: assignedSort,
+            views: Math.max(1, Number(item.views) || 1),
+          });
+          created++;
+        }
+      }
+
+      return { created, updated, skipped };
+    });
   }
 
   // ==================== QUESTIONS ====================

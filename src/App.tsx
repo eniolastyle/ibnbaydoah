@@ -737,9 +737,11 @@ function MainContent() {
                             <span>{art.date}</span>
                           </span>
                         </div>
-                        <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-1.5 dark:text-[#F3ECE0]">
-                          {art.title}
-                        </h4>
+                        {art.title?.trim() && (
+                          <h4 className="font-amiri font-bold text-xl text-[#0F382C] mb-1.5 dark:text-[#F3ECE0]">
+                            {art.title}
+                          </h4>
+                        )}
                         <p className="font-naskh text-sm text-[#2D332F] leading-[2] line-clamp-2 dark:text-[#D5DBD6]">
                           {art.summary || art.content.slice(0, 140)}
                         </p>

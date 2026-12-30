@@ -17,6 +17,7 @@ import { Pagination } from './Pagination';
 import { AdminCourseImport } from './AdminCourseImport';
 import { AdminPoemImport } from './AdminPoemImport';
 import { AdminBookImport } from './AdminBookImport';
+import { AdminArticleImport } from './AdminArticleImport';
 import {
   formatDurationSeconds,
   summarizeCourseDuration,
@@ -113,6 +114,7 @@ interface AdminUiState {
   booksSubView: 'list' | 'import';
   audioSubView: 'list' | 'import';
   poetrySubView: 'list' | 'import';
+  articlesSubView: 'list' | 'import';
   pageSize: number;
   tabPage: number;
 }
@@ -136,6 +138,9 @@ function parseAdminHash(hash: string): Partial<AdminUiState> {
   if (rawTab === 'poetry' && (rawSub === 'list' || rawSub === 'import')) {
     out.poetrySubView = rawSub;
   }
+  if (rawTab === 'articles' && (rawSub === 'list' || rawSub === 'import')) {
+    out.articlesSubView = rawSub;
+  }
   return out;
 }
 
@@ -143,11 +148,13 @@ function formatAdminHash(
   tab: AdminTab,
   booksSubView: 'list' | 'import',
   audioSubView: 'list' | 'import',
-  poetrySubView: 'list' | 'import'
+  poetrySubView: 'list' | 'import',
+  articlesSubView: 'list' | 'import'
 ): string {
   if (tab === 'books' && booksSubView === 'import') return '#books/import';
   if (tab === 'audios' && audioSubView === 'import') return '#audios/import';
   if (tab === 'poetry' && poetrySubView === 'import') return '#poetry/import';
+  if (tab === 'articles' && articlesSubView === 'import') return '#articles/import';
   return `#${tab}`;
 }
 
@@ -157,6 +164,7 @@ function readInitialAdminUiState(): AdminUiState {
     booksSubView: 'list',
     audioSubView: 'list',
     poetrySubView: 'list',
+    articlesSubView: 'list',
     pageSize: 10,
     tabPage: 1,
   };
@@ -180,6 +188,9 @@ function readInitialAdminUiState(): AdminUiState {
         if (parsed.poetrySubView === 'list' || parsed.poetrySubView === 'import') {
           stored.poetrySubView = parsed.poetrySubView;
         }
+        if (parsed.articlesSubView === 'list' || parsed.articlesSubView === 'import') {
+          stored.articlesSubView = parsed.articlesSubView;
+        }
         if (typeof parsed.pageSize === 'number' && PAGE_SIZE_OPTIONS.includes(parsed.pageSize)) {
           stored.pageSize = parsed.pageSize;
         }
@@ -201,6 +212,7 @@ function readInitialAdminUiState(): AdminUiState {
     booksSubView: fromHash.booksSubView ?? (fromHash.tab === 'books' ? 'list' : stored.booksSubView) ?? fallback.booksSubView,
     audioSubView: fromHash.audioSubView ?? (fromHash.tab === 'audios' ? 'list' : stored.audioSubView) ?? fallback.audioSubView,
     poetrySubView: fromHash.poetrySubView ?? (fromHash.tab === 'poetry' ? 'list' : stored.poetrySubView) ?? fallback.poetrySubView,
+    articlesSubView: fromHash.articlesSubView ?? (fromHash.tab === 'articles' ? 'list' : stored.articlesSubView) ?? fallback.articlesSubView,
     pageSize: stored.pageSize ?? fallback.pageSize,
     tabPage: hashSwitchedTab ? 1 : (stored.tabPage ?? fallback.tabPage),
   };
@@ -256,6 +268,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [filterLevel, setFilterLevel] = useState<string>('all');
   const [filterCoverage, setFilterCoverage] = useState<'all' | 'recorded' | 'empty'>('all');
   const [filterArticleType, setFilterArticleType] = useState<string>('all');
+  const [filterArticleLength, setFilterArticleLength] = useState<'all' | 'long' | 'short'>('all');
   const [sortBy, setSortBy] = useState<'default' | 'title' | 'metric'>('default');
   const [questionFilter, setQuestionFilter] = useState<'all' | 'pending' | 'answered'>('all');
 
@@ -312,6 +325,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isPoemModalOpen, setIsPoemModalOpen] = useState(false);
 
   // Article CRUD state
+  const [articlesSubView, setArticlesSubView] = useState<'list' | 'import'>(initialUiState.articlesSubView);
   const [editingArticle, setEditingArticle] = useState<Partial<Article> | null>(null);
   const [articleTagsInput, setArticleTagsInput] = useState<string>('');
   const [isArticleModalOpen, setIsArticleModalOpen] = useState(false);
@@ -367,6 +381,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         booksSubView,
         audioSubView,
         poetrySubView,
+        articlesSubView,
         pageSize,
         tabPage,
       };
@@ -374,7 +389,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch {
       // ignore storage errors
     }
-    const nextHash = formatAdminHash(activeTab, booksSubView, audioSubView, poetrySubView);
+    const nextHash = formatAdminHash(activeTab, booksSubView, audioSubView, poetrySubView, articlesSubView);
     if (window.location.hash !== nextHash) {
       window.history.replaceState(
         window.history.state,
@@ -382,7 +397,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         `${window.location.pathname}${window.location.search}${nextHash}`
       );
     }
-  }, [activeTab, booksSubView, audioSubView, poetrySubView, pageSize, tabPage]);
+  }, [activeTab, booksSubView, audioSubView, poetrySubView, articlesSubView, pageSize, tabPage]);
 
   // Reset search, filters, selection & pagination when switching tabs (skip initial mount restore)
   useEffect(() => {
@@ -398,6 +413,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setFilterLevel('all');
     setFilterCoverage('all');
     setFilterArticleType('all');
+    setFilterArticleLength('all');
     setSortBy('default');
     setSelectedIds(new Set());
     setBulkCategory('');
@@ -412,7 +428,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       return;
     }
     setTabPage(1);
-  }, [tabSearch, questionFilter, filterCategory, filterStatus, filterPricing, filterLevel, filterCoverage, filterArticleType, sortBy, pageSize]);
+  }, [tabSearch, questionFilter, filterCategory, filterStatus, filterPricing, filterLevel, filterCoverage, filterArticleType, filterArticleLength, sortBy, pageSize]);
 
   // Verify auth status and existing token on mount
   useEffect(() => {
@@ -1185,7 +1201,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // ================= ARTICLE HANDLERS =================
   const openNewArticle = () => {
     setEditingArticle({
-      title: lang === 'ar' ? 'خاطرة رقم (٥١٣): ' : 'Reflection #513: ',
+      lengthType: 'long',
+      title: lang === 'ar' ? 'خاطرة جديدة: ' : 'New Reflection: ',
       type: 'خواطر ابن بيضاء',
       category: (categories[0] as ScienceCategory) || 'الأدب والبلاغة واللغة',
       date: lang === 'ar' ? 'اليوم' : 'Today',
@@ -1198,14 +1215,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const openEditArticle = (art: Article) => {
-    setEditingArticle(art);
+    setEditingArticle({
+      ...art,
+      lengthType: art.lengthType === 'short' ? 'short' : 'long',
+    });
     setArticleTagsInput((art.tags || []).join(', '));
     setIsArticleModalOpen(true);
   };
 
   const handleSaveArticle = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingArticle || !editingArticle.title) return;
+    if (!editingArticle) return;
+    const isShort = editingArticle.lengthType === 'short';
+    if (!isShort && !(editingArticle.title || '').trim()) return;
+    if (isShort && !(editingArticle.content || '').trim()) return;
 
     const tags = articleTagsInput
       .split(/[,،]/)
@@ -1214,6 +1237,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     const payload = {
       ...editingArticle,
+      lengthType: isShort ? 'short' : 'long',
+      title: (editingArticle.title || '').trim(),
       tags: tags.length > 0 ? tags : ['خواطر ابن بيضاء']
     };
 
@@ -1241,8 +1266,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const requestDeleteArticle = (art: Article) => {
+    const labelTitle = art.title?.trim() || art.content.replace(/\s+/g, ' ').trim().slice(0, 40) || art.id;
     setPendingDelete({
-      label: lang === 'ar' ? `حذف المقال «${art.title}»` : `Delete article "${art.title}"`,
+      label: lang === 'ar' ? `حذف المنشور «${labelTitle}»` : `Delete reflection "${labelTitle}"`,
       onConfirm: async () => {
         const res = await authFetch(`/api/articles/${art.id}`, { method: 'DELETE' });
         if (res.ok) {
@@ -1619,6 +1645,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setFilterLevel('all');
     setFilterCoverage('all');
     setFilterArticleType('all');
+    setFilterArticleLength('all');
     setSortBy('default');
   };
 
@@ -1630,6 +1657,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     filterLevel !== 'all' ||
     filterCoverage !== 'all' ||
     filterArticleType !== 'all' ||
+    filterArticleLength !== 'all' ||
     sortBy !== 'default';
 
   const filteredBooks = books
@@ -1707,17 +1735,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const filteredArticles = articles
     .filter(art => {
+      const len: 'long' | 'short' = art.lengthType === 'short' ? 'short' : 'long';
       const matchesQ =
         !qLower ||
-        art.title.toLowerCase().includes(qLower) ||
+        (art.title || '').toLowerCase().includes(qLower) ||
+        (art.content || '').toLowerCase().includes(qLower) ||
         art.type.toLowerCase().includes(qLower) ||
         art.category.toLowerCase().includes(qLower);
       const matchesCat = filterCategory === 'all' || art.category === filterCategory;
       const matchesType = filterArticleType === 'all' || art.type === filterArticleType;
-      return matchesQ && matchesCat && matchesType;
+      const matchesLen = filterArticleLength === 'all' || len === filterArticleLength;
+      return matchesQ && matchesCat && matchesType && matchesLen;
     })
     .sort((a, b) => {
-      if (sortBy === 'title') return a.title.localeCompare(b.title);
+      if (sortBy === 'title') return (a.title || a.content).localeCompare(b.title || b.content);
       if (sortBy === 'metric') return (b.views || 0) - (a.views || 0);
       return 0;
     });
@@ -3099,9 +3130,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'articles' && (
         <div className="space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
-              {lang === 'ar' ? 'إدارة الخواطر والمقالات' : 'Manage Reflections & Articles'}
-            </h3>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]">
+                {lang === 'ar' ? 'إدارة الخواطر والمقالات' : 'Manage Reflections & Articles'}
+              </h3>
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs dark:bg-[#122B23] dark:border-[#264D40]">
+                <button
+                  type="button"
+                  onClick={() => setArticlesSubView('list')}
+                  className={`px-3 py-1.5 rounded-lg font-bold transition ${
+                    articlesSubView === 'list'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  {lang === 'ar' ? 'قائمة الخواطر' : 'Reflects'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setArticlesSubView('import')}
+                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition ${
+                    articlesSubView === 'import'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  <FileJson className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'استيراد JSON' : 'Bulk Import'}</span>
+                </button>
+              </div>
+            </div>
+            {articlesSubView === 'list' && (
             <div className="flex flex-wrap items-center gap-2 font-readex text-xs">
               <div className="relative flex-1 min-w-[180px] sm:w-52">
                 <input
@@ -3113,6 +3172,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 />
                 <Search className="w-3.5 h-3.5 text-[#A58455] absolute left-3 top-1/2 -translate-y-1/2 dark:text-[#DFC7A5]" />
               </div>
+
+              <select
+                value={filterArticleLength}
+                onChange={e => setFilterArticleLength(e.target.value as 'all' | 'long' | 'short')}
+                className="px-3 py-2 rounded-xl border border-[#E0D4C1] bg-white text-xs text-[#0F382C] dark:bg-[#0D211B] dark:border-[#264D40] dark:text-[#F3ECE0]"
+              >
+                <option value="all">{lang === 'ar' ? 'مطوّلة وقصيرة' : 'Long & Short'}</option>
+                <option value="long">{lang === 'ar' ? 'مطوّلة' : 'Long'}</option>
+                <option value="short">{lang === 'ar' ? 'قصيرة / حكمة' : 'Short / Wisdom'}</option>
+              </select>
 
               <select
                 value={filterArticleType}
@@ -3158,8 +3227,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>{lang === 'ar' ? 'نشر خاطرة / مقال' : 'New Article'}</span>
               </button>
             </div>
+            )}
           </div>
 
+          {articlesSubView === 'import' ? (
+            <AdminArticleImport
+              articles={articles}
+              authFetch={authFetch}
+              onDataRefresh={onDataRefresh}
+              showBanner={showBanner}
+            />
+          ) : (
+            <>
           {renderSelectAllBanner(paginatedArticles, filteredArticles)}
 
           <div className="bg-white rounded-2xl border border-[#EADFCB] overflow-x-auto shadow-xs dark:bg-[#0D211B] dark:border-[#204236]">
@@ -3169,8 +3248,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <th className="p-3.5 w-10 text-center">
                     {renderSelectHeaderCheckbox(paginatedArticles)}
                   </th>
-                  <th className="p-3.5 font-bold">{lang === 'ar' ? 'العنوان والملخص' : 'Title & Excerpt'}</th>
-                  <th className="p-3.5 font-bold">{lang === 'ar' ? 'النوع' : 'Type'}</th>
+                  <th className="p-3.5 font-bold">{lang === 'ar' ? 'العنوان والمقتطف' : 'Title & Excerpt'}</th>
+                  <th className="p-3.5 font-bold">{lang === 'ar' ? 'الحجم والنوع' : 'Length & Type'}</th>
                   <th className="p-3.5 font-bold">{lang === 'ar' ? 'الفن العلمي' : 'Discipline'}</th>
                   <th className="p-3.5 font-bold">{lang === 'ar' ? 'التاريخ' : 'Date'}</th>
                   <th className="p-3.5 text-center font-bold">{lang === 'ar' ? 'الإجراءات' : 'Actions'}</th>
@@ -3186,6 +3265,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ) : (
                   paginatedArticles.map(art => {
                     const isChecked = selectedIds.has(art.id);
+                    const isShort = art.lengthType === 'short';
                     return (
                       <tr key={art.id} className={`transition ${isChecked ? 'bg-[#FAF5EB] dark:bg-[#10261F]' : 'hover:bg-[#FDFBF7] dark:hover:bg-[#132C24]'}`}>
                         <td className="p-3.5 text-center">
@@ -3197,18 +3277,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           />
                         </td>
                         <td className="p-3.5">
-                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0]">{art.title}</div>
-                          {art.summary && (
-                            <div className="font-naskh text-[11px] text-[#4B554E] dark:text-[#C9D3CE] line-clamp-1 max-w-md">{art.summary}</div>
+                          <div className="font-amiri font-bold text-base text-[#0F382C] dark:text-[#F3ECE0] line-clamp-1 max-w-md">
+                            {art.title || art.content.replace(/\s+/g, ' ').trim().slice(0, 70)}
+                          </div>
+                          {(art.summary || (isShort && art.title)) && (
+                            <div className="font-naskh text-[11px] text-[#4B554E] dark:text-[#C9D3CE] line-clamp-1 max-w-md">
+                              {art.summary || art.content}
+                            </div>
                           )}
                         </td>
                         <td className="p-3.5">
-                          <span className="text-[11px] px-2.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
-                            {translateArticleType(art.type)}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${
+                              isShort
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:border-emerald-700/50 dark:text-emerald-200'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-[#122B23] dark:border-[#264D40] dark:text-[#DFC7A5]'
+                            }`}>
+                              {isShort ? (lang === 'ar' ? 'قصيرة' : 'Short') : (lang === 'ar' ? 'مطوّلة' : 'Long')}
+                            </span>
+                            <span className="text-[11px] px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold dark:bg-amber-950/45 dark:border-amber-700/50 dark:text-amber-200">
+                              {translateArticleType(art.type)}
+                            </span>
+                          </div>
                         </td>
                         <td className="p-3.5">{translateCategory(art.category)}</td>
-                        <td className="p-3.5 text-[#A58455] dark:text-[#DFC7A5]">{art.date}</td>
+                        <td className="p-3.5 text-[#A58455] dark:text-[#DFC7A5]">{art.date || '—'}</td>
                         <td className="p-3.5 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <button
@@ -3223,7 +3316,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 const { id: _ignore, ...copy } = art;
                                 setEditingArticle({
                                   ...copy,
-                                  title: `${art.title} (${lang === 'ar' ? 'نسخة' : 'Copy'})`
+                                  title: art.title ? `${art.title} (${lang === 'ar' ? 'نسخة' : 'Copy'})` : ''
                                 });
                                 setArticleTagsInput((art.tags || []).join(', '));
                                 setIsArticleModalOpen(true);
@@ -3258,6 +3351,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onPageSizeChange={setPageSize}
             onPageChange={setTabPage}
           />
+            </>
+          )}
         </div>
       )}
 
@@ -5103,10 +5198,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'العنوان *' : 'Title *'}</label>
+              <label className="block text-xs font-readex mb-1.5">{lang === 'ar' ? 'صنف الخاطرة' : 'Reflection Length'}</label>
+              <div className="inline-flex rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] font-readex text-xs dark:bg-[#122B23] dark:border-[#264D40]">
+                <button
+                  type="button"
+                  onClick={() => setEditingArticle({ ...editingArticle, lengthType: 'long' })}
+                  className={`px-3.5 py-1.5 rounded-lg font-bold transition ${
+                    editingArticle.lengthType !== 'short'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  {lang === 'ar' ? 'خاطرة مطوّلة / مقال' : 'Long Reflection / Paper'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingArticle({ ...editingArticle, lengthType: 'short' })}
+                  className={`px-3.5 py-1.5 rounded-lg font-bold transition ${
+                    editingArticle.lengthType === 'short'
+                      ? 'bg-[#0F382C] text-white shadow-2xs dark:bg-[#195442]'
+                      : 'text-[#0F382C] hover:bg-white/60 dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                  }`}
+                >
+                  {lang === 'ar' ? 'خاطرة قصيرة / حكمة' : 'Short Wisdom / Athar'}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-readex mb-1">
+                {editingArticle.lengthType === 'short'
+                  ? lang === 'ar' ? 'العنوان (اختياري للقصيرة)' : 'Title (optional for short)'
+                  : lang === 'ar' ? 'العنوان *' : 'Title *'}
+              </label>
               <input
                 type="text"
-                required
+                required={editingArticle.lengthType !== 'short'}
                 value={editingArticle.title || ''}
                 onChange={e => setEditingArticle({ ...editingArticle, title: e.target.value })}
                 className="w-full px-3.5 py-2 rounded-xl border border-[#E0D4C1] font-amiri font-bold text-lg bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
@@ -5145,7 +5272,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'التاريخ' : 'Date'}</label>
                 <input
                   type="text"
-                  value={editingArticle.date || 'اليوم'}
+                  value={editingArticle.date ?? ''}
                   onChange={e => setEditingArticle({ ...editingArticle, date: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl border border-[#E0D4C1] text-xs font-readex bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
                 />
@@ -5163,20 +5290,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'ملخص تمهيدي (يظهر في البطاقة)' : 'Summary Excerpt'}</label>
-              <textarea
-                rows={2}
-                value={editingArticle.summary || ''}
-                onChange={e => setEditingArticle({ ...editingArticle, summary: e.target.value })}
-                className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
-              />
-            </div>
+            {editingArticle.lengthType !== 'short' && (
+              <div>
+                <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'ملخص تمهيدي (يظهر في البطاقة)' : 'Summary Excerpt'}</label>
+                <textarea
+                  rows={2}
+                  value={editingArticle.summary || ''}
+                  onChange={e => setEditingArticle({ ...editingArticle, summary: e.target.value })}
+                  className="w-full p-3 rounded-xl border border-[#E0D4C1] text-xs font-naskh bg-white dark:bg-[#0D211B] dark:border-[#264D40]"
+                />
+              </div>
+            )}
 
             <div>
-              <label className="block text-xs font-readex mb-1">{lang === 'ar' ? 'نص الخاطرة / المقال كاملاً' : 'Full Content'}</label>
+              <label className="block text-xs font-readex mb-1">
+                {editingArticle.lengthType === 'short'
+                  ? lang === 'ar' ? 'نص الحكمة أو الأثر *' : 'Short Wisdom / Athar Text *'
+                  : lang === 'ar' ? 'نص الخاطرة / المقال كاملاً' : 'Full Content'}
+              </label>
               <textarea
-                rows={7}
+                rows={editingArticle.lengthType === 'short' ? 4 : 7}
+                required={editingArticle.lengthType === 'short'}
                 value={editingArticle.content || ''}
                 onChange={e => setEditingArticle({ ...editingArticle, content: e.target.value })}
                 className="w-full p-3.5 rounded-xl border border-[#E0D4C1] text-sm font-naskh leading-relaxed bg-white dark:bg-[#0D211B] dark:border-[#264D40]"

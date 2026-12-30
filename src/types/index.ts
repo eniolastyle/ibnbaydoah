@@ -106,8 +106,11 @@ export interface Poem {
   verses: PoemVerse[];
 }
 
+export type ArticleLengthType = 'long' | 'short';
+
 export interface Article {
   id: string;
+  lengthType?: ArticleLengthType;
   title: string;
   type: 'خواطر ابن بيضاء' | 'بحث أكاديمي' | 'مقال عقدي' | 'مقال لغوي';
   category: ScienceCategory;

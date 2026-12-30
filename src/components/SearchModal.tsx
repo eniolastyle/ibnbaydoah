@@ -241,11 +241,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         className="p-3 rounded-xl bg-white hover:bg-[#F4EFE6] border border-[#C5A880]/30 cursor-pointer flex items-center justify-between text-xs font-readex transition dark:bg-[#0D211B] dark:hover:bg-[#173A2F]"
                       >
                         <div>
-                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0]">
-                            {art.title}
+                          <span className="font-amiri font-bold text-base text-[#0F382C] block dark:text-[#F3ECE0] line-clamp-1">
+                            {art.title?.trim() || art.content.replace(/\s+/g, ' ').trim().slice(0, 70)}
                           </span>
                           <span className="text-[#A58455] text-[11px] dark:text-[#DFC7A5]">
-                            {translateArticleType(art.type)} • {art.date}
+                            {art.lengthType === 'short'
+                              ? lang === 'ar'
+                                ? 'خاطرة قصيرة'
+                                : 'Short Wisdom'
+                              : translateArticleType(art.type)}
+                            {art.date ? ` • ${art.date}` : ''}
                           </span>
                         </div>
                         <ArrowRight className="w-4 h-4 text-[#A58455] rtl:rotate-180 dark:text-[#DFC7A5]" />

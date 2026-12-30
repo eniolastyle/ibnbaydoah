@@ -24,7 +24,8 @@ import {
   ArrowUpDown,
   RotateCcw,
   LayoutGrid,
-  Table2
+  Table2,
+  Quote
 } from 'lucide-react';
 
 interface ArticlesSectionProps {
@@ -65,6 +66,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
   onArticleViewed
 }) => {
   const { lang, t, translateCategory, translateArticleType } = useLanguage();
+  const [activeLengthTab, setActiveLengthTab] = useState<'long' | 'short'>('long');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
@@ -137,7 +139,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedType, selectedTag, showSavedOnly, sortBy, searchQuery, articles.length]);
+  }, [activeLengthTab, selectedType, selectedTag, showSavedOnly, sortBy, searchQuery, articles.length]);
 
   useEffect(() => {
     if (!initialArticleId) {
@@ -147,6 +149,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
     }
     const found = articles.find(a => a.id === initialArticleId);
     if (found) {
+      setActiveLengthTab(found.lengthType === 'short' ? 'short' : 'long');
       setReadingArticle(found);
     }
   }, [initialArticleId, articles]);
@@ -279,31 +282,47 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
   const getWhatsAppShareHref = (art: Article) => {
     const shareUrl = getShareableUrl({ tab: 'articles', itemId: art.id });
-    const msg =
-      lang === 'ar'
-        ? `فائدة علمية بعنوان «${art.title}» للأستاذ أبي سعيد ابن بيضاء:\n${shareUrl}`
-        : `Read "${art.title}" by Ustādh Abu Sa'eed Ibn Baydoah:\n${shareUrl}`;
+    const isShort = art.lengthType === 'short';
+    const msg = isShort
+      ? lang === 'ar'
+        ? `${art.title ? `${art.title}\n\n` : ''}${art.content}\n\n— ${t('written_by_attribution')}\n${shareUrl}`
+        : `${art.title ? `${art.title}\n\n` : ''}${art.content}\n\n— Ustādh Abu Sa'eed Ibn Baydoah\n${shareUrl}`
+      : lang === 'ar'
+      ? `فائدة علمية بعنوان «${art.title}» للأستاذ أبي سعيد ابن بيضاء:\n${shareUrl}`
+      : `Read "${art.title}" by Ustādh Abu Sa'eed Ibn Baydoah:\n${shareUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
   };
 
   const handleCopyContent = (art: Article) => {
-    const text = `${art.title}\n\n${art.content}\n\n[${t('written_by_attribution')} - ${art.date}]`;
+    const titleBlock = art.title?.trim() ? `${art.title.trim()}\n\n` : '';
+    const datePart = art.date?.trim() ? ` - ${art.date.trim()}` : '';
+    const text = `${titleBlock}${art.content}\n\n[${t('written_by_attribution')}${datePart}]`;
     navigator.clipboard.writeText(text);
     setCopiedId(art.id);
     setTimeout(() => setCopiedId(null), 2500);
   };
 
+  const longArticles = useMemo(
+    () => articles.filter(a => a.lengthType !== 'short'),
+    [articles]
+  );
+  const shortArticles = useMemo(
+    () => articles.filter(a => a.lengthType === 'short'),
+    [articles]
+  );
+  const tabArticles = activeLengthTab === 'short' ? shortArticles : longArticles;
+
   const filteredArticles = useMemo(() => {
-    const filtered = articles.filter(art => {
-      const matchesType = selectedType === 'all' || art.type === selectedType;
+    const filtered = tabArticles.filter(art => {
+      const matchesType = activeLengthTab === 'short' || selectedType === 'all' || art.type === selectedType;
       const matchesSaved = !showSavedOnly || savedIds.includes(art.id);
-      const matchesTag = !selectedTag || art.tags.includes(selectedTag);
+      const matchesTag = !selectedTag || (art.tags || []).includes(selectedTag);
       const matchesSearch =
         !searchQuery.trim() ||
-        art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        art.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+        (art.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (art.summary || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (art.content || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (art.tags || []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
 
       return matchesType && matchesSaved && matchesTag && matchesSearch;
     });
@@ -312,11 +331,11 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
       return [...filtered].sort((a, b) => (b.views || 0) - (a.views || 0));
     }
     return filtered;
-  }, [articles, selectedType, showSavedOnly, savedIds, selectedTag, searchQuery, sortBy]);
+  }, [tabArticles, activeLengthTab, selectedType, showSavedOnly, savedIds, selectedTag, searchQuery, sortBy]);
 
-  const savedCount = savedIds.filter(id => articles.some(a => a.id === id)).length;
+  const savedCount = savedIds.filter(id => tabArticles.some(a => a.id === id)).length;
   const hasActiveFilters =
-    selectedType !== 'all' ||
+    (activeLengthTab === 'long' && selectedType !== 'all') ||
     showSavedOnly ||
     Boolean(selectedTag) ||
     sortBy !== 'latest' ||
@@ -383,6 +402,71 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
           </p>
         </div>
       </div>
+
+      {/* Long / Short Reflects Tab Switcher */}
+      {!readingArticle && (
+        <div
+          className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border border-[#E8DCC9] shadow-xs font-readex text-xs sm:text-sm dark:bg-[#0D211B] dark:border-[#22473B]"
+          role="tablist"
+          aria-label={lang === 'ar' ? 'تصنيف الخواطر' : 'Reflection length'}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLengthTab === 'long'}
+            onClick={() => {
+              setActiveLengthTab('long');
+              setSelectedTag(null);
+              setShowSavedOnly(false);
+            }}
+            className={`px-4 py-2 rounded-xl font-bold inline-flex items-center gap-2 transition ${
+              activeLengthTab === 'long'
+                ? 'bg-[#0F382C] text-[#FDFBF7] shadow-xs dark:bg-[#195442]'
+                : 'text-[#0F382C] hover:bg-[#F4EFE6] dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+            }`}
+          >
+            <FileText className={`w-4 h-4 ${activeLengthTab === 'long' ? 'text-[#DFC7A5]' : 'text-[#8C6D3B] dark:text-[#DFC7A5]'}`} />
+            <span>{lang === 'ar' ? 'الخواطر المطوّلة' : 'Long Reflections'}</span>
+            <span
+              className={`text-[11px] font-latin tabular-nums px-1.5 py-0.5 rounded-md ${
+                activeLengthTab === 'long'
+                  ? 'bg-white/15 text-[#DFC7A5]'
+                  : 'bg-[#F4EFE6] text-[#8C6D3B] dark:bg-[#122B23] dark:text-[#DFC7A5]'
+              }`}
+            >
+              {longArticles.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeLengthTab === 'short'}
+            onClick={() => {
+              setActiveLengthTab('short');
+              setSelectedTag(null);
+              setShowSavedOnly(false);
+            }}
+            className={`px-4 py-2 rounded-xl font-bold inline-flex items-center gap-2 transition ${
+              activeLengthTab === 'short'
+                ? 'bg-[#0F382C] text-[#FDFBF7] shadow-xs dark:bg-[#195442]'
+                : 'text-[#0F382C] hover:bg-[#F4EFE6] dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+            }`}
+          >
+            <Sparkles className={`w-4 h-4 ${activeLengthTab === 'short' ? 'text-[#DFC7A5]' : 'text-[#8C6D3B] dark:text-[#DFC7A5]'}`} />
+            <span>{lang === 'ar' ? 'خواطر قصيرة وحِكم' : 'Short Wisdom'}</span>
+            <span
+              className={`text-[11px] font-latin tabular-nums px-1.5 py-0.5 rounded-md ${
+                activeLengthTab === 'short'
+                  ? 'bg-white/15 text-[#DFC7A5]'
+                  : 'bg-[#F4EFE6] text-[#8C6D3B] dark:bg-[#122B23] dark:text-[#DFC7A5]'
+              }`}
+            >
+              {shortArticles.length}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Full Reading View if an article is open */}
       {readingArticle ? (
@@ -522,9 +606,11 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 </div>
               </div>
 
-              <h1 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] mb-4 dark:text-[#F3ECE0]">
-                {readingArticle.title}
-              </h1>
+              {readingArticle.title?.trim() && (
+                <h1 className="font-amiri font-bold text-3xl sm:text-4xl text-[#0F382C] mb-4 dark:text-[#F3ECE0]">
+                  {readingArticle.title}
+                </h1>
+              )}
 
               {/* Tags */}
               <div className="flex flex-wrap items-center gap-1.5">
@@ -631,7 +717,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                         </span>
                       </div>
                       <h4 className="font-amiri font-bold text-lg text-[#0F382C] group-hover:text-[#164E3D] mb-1 dark:text-[#F3ECE0]">
-                        {rel.title}
+                        {rel.title?.trim() || rel.content.replace(/\s+/g, ' ').trim().slice(0, 60)}
                       </h4>
                       <p className="font-naskh text-xs text-[#2D332F] line-clamp-2 dark:text-[#D5DBD6]">
                         {rel.summary || rel.content.slice(0, 120)}
@@ -649,13 +735,19 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
           <div className="bg-white rounded-2xl border border-[#E8DCC9] p-3.5 sm:p-4 shadow-xs space-y-3 dark:bg-[#0D211B] dark:border-[#22473B]">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               {/* Search */}
-              <div className="relative md:col-span-5">
+              <div className={`relative ${activeLengthTab === 'short' ? 'md:col-span-7' : 'md:col-span-5'}`}>
                 <Search className="w-4 h-4 text-[#8C6D3B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder={t('search_articles_placeholder')}
+                  placeholder={
+                    activeLengthTab === 'short'
+                      ? lang === 'ar'
+                        ? 'ابحث في الحكم والآثار القصيرة...'
+                        : 'Search short wisdom & athar...'
+                      : t('search_articles_placeholder')
+                  }
                   className="w-full ps-10 pe-9 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 focus:border-[#0F382C] font-readex text-[#1E1E1E] dark:bg-[#081511] dark:border-[#264D40] dark:focus:border-[#C5A880] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
                 />
                 {searchQuery && (
@@ -670,30 +762,32 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 )}
               </div>
 
-              {/* Type dropdown */}
-              <div className="relative md:col-span-3">
-                <FileText className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
-                <select
-                  value={selectedType}
-                  onChange={e => {
-                    setSelectedType(e.target.value);
-                    setShowSavedOnly(false);
-                  }}
-                  aria-label={t('article_type_filter')}
-                  className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
-                >
-                  <option value="all">{t('all_articles')} ({articles.length})</option>
-                  {(['خواطر ابن بيضاء', 'بحث أكاديمي', 'مقال عقدي', 'مقال لغوي'] as const).map(typeKey => (
-                    <option key={typeKey} value={typeKey}>
-                      {translateArticleType(typeKey)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
-              </div>
+              {/* Type dropdown (long reflects only) */}
+              {activeLengthTab === 'long' && (
+                <div className="relative md:col-span-3">
+                  <FileText className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
+                  <select
+                    value={selectedType}
+                    onChange={e => {
+                      setSelectedType(e.target.value);
+                      setShowSavedOnly(false);
+                    }}
+                    aria-label={t('article_type_filter')}
+                    className="w-full ps-8 pe-7 py-2.5 text-xs rounded-xl border border-[#E0D4C1] bg-[#FDFBF7] text-[#0F382C] font-readex font-medium focus:outline-none focus:ring-2 focus:ring-[#0F382C]/20 appearance-none cursor-pointer dark:bg-[#081511] dark:border-[#264D40] dark:focus:ring-[#C5A880]/30 dark:text-[#F3ECE0]"
+                  >
+                    <option value="all">{t('all_articles')} ({tabArticles.length})</option>
+                    {(['خواطر ابن بيضاء', 'بحث أكاديمي', 'مقال عقدي', 'مقال لغوي'] as const).map(typeKey => (
+                      <option key={typeKey} value={typeKey}>
+                        {translateArticleType(typeKey)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute end-2.5 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
+                </div>
+              )}
 
               {/* Sort dropdown */}
-              <div className="relative md:col-span-2">
+              <div className={`relative ${activeLengthTab === 'short' ? 'md:col-span-3' : 'md:col-span-2'}`}>
                 <ArrowUpDown className="w-3.5 h-3.5 text-[#8C6D3B] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none dark:text-[#DFC7A5]" />
                 <select
                   value={sortBy}
@@ -731,9 +825,13 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[#EADFCB]/80 text-xs font-readex dark:border-[#204236]/80">
               <div className="flex flex-wrap items-center gap-3 text-[#8C6D3B] dark:text-[#DFC7A5]">
                 <span className="tabular-nums">
-                  {lang === 'ar'
-                    ? `${filteredArticles.length} من ${articles.length} مقال`
-                    : `${filteredArticles.length} of ${articles.length} articles`}
+                  {activeLengthTab === 'short'
+                    ? lang === 'ar'
+                      ? `${filteredArticles.length} من ${tabArticles.length} خاطرة قصيرة`
+                      : `${filteredArticles.length} of ${tabArticles.length} short wisdom`
+                    : lang === 'ar'
+                    ? `${filteredArticles.length} من ${tabArticles.length} مقال`
+                    : `${filteredArticles.length} of ${tabArticles.length} articles`}
                 </span>
                 {selectedTag && (
                   <button
@@ -774,6 +872,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   </select>
                 </label>
 
+                {activeLengthTab === 'long' && (
                 <div
                   className="inline-flex items-center rounded-xl bg-[#F4EFE6] p-1 border border-[#E0D4C1] dark:bg-[#122B23] dark:border-[#264D40]"
                   role="group"
@@ -806,19 +905,28 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                     <span className="hidden sm:inline">{lang === 'ar' ? 'جدول' : 'Table'}</span>
                   </button>
                 </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Empty State / Table View / Articles Grid */}
+          {/* Empty State / Short Wisdom Cards / Table View / Articles Grid */}
           {paginatedArticles.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center border border-[#E8DCC9] shadow-xs space-y-2 dark:bg-[#0D211B] dark:border-[#22473B]">
-              <FileText className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
+              {activeLengthTab === 'short' ? (
+                <Sparkles className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
+              ) : (
+                <FileText className="w-10 h-10 text-[#C5A880] mx-auto opacity-70" />
+              )}
               <p className="font-amiri font-bold text-2xl text-[#0F382C] dark:text-[#F3ECE0]">
                 {showSavedOnly
                   ? lang === 'ar'
                     ? 'قائمة المحفوظات فارغة حالياً'
                     : 'Your saved reading list is empty'
+                  : activeLengthTab === 'short'
+                  ? lang === 'ar'
+                    ? 'لا توجد خواطر قصيرة أو حِكم مطابقة حالياً'
+                    : 'No short wisdom or athar found yet'
                   : lang === 'ar'
                   ? 'لا توجد مقالات أو خواطر مطابقة للبحث'
                   : 'No matching reflections or papers found'}
@@ -826,12 +934,144 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
               <p className="text-xs font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
                 {showSavedOnly
                   ? lang === 'ar'
-                    ? 'اضغط على أيقونة الحفظ في أي مقال لإضافته إلى قائمة القراءة لاحقاً.'
-                    : 'Tap the bookmark icon on any article to save it for later reading.'
+                    ? 'اضغط على أيقونة الحفظ في أي خاطرة لإضافتها إلى قائمة القراءة لاحقاً.'
+                    : 'Tap the bookmark icon on any reflection to save it for later reading.'
                   : lang === 'ar'
                   ? 'جرّب مسح المرشحات أو البحث بكلمات أخرى.'
                   : 'Try clearing active filters or searching another keyword.'}
               </p>
+            </div>
+          ) : activeLengthTab === 'short' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+              {paginatedArticles.map(art => {
+                const isSaved = savedIds.includes(art.id);
+                const isLiked = likedIds.includes(art.id);
+                return (
+                  <article
+                    key={art.id}
+                    className="bg-white rounded-3xl border border-[#E8DCC9] shadow-[0_2px_12px_-2px_rgba(15,56,44,0.04)] hover:border-[#C5A880] transition flex flex-col justify-between p-6 sm:p-8 dark:bg-[#0D211B] dark:border-[#22473B] dark:hover:border-[#C5A880]/60"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-[#FAF4E8] border border-[#E8DCC9] text-[#A58455] flex items-center justify-center shrink-0 dark:bg-[#122B23] dark:border-[#264D40] dark:text-[#DFC7A5]">
+                          <Quote className="w-4 h-4" />
+                        </div>
+                        <div className="flex items-center gap-2.5 text-[11px] font-readex text-[#8C6D3B] dark:text-[#DFC7A5]">
+                          {art.category && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#F4EFE6] text-[#0F382C] font-medium dark:bg-[#122B23] dark:text-[#DFC7A5]">
+                              {translateCategory(art.category)}
+                            </span>
+                          )}
+                          {art.date && (
+                            <span className="flex items-center gap-1">
+                              <Calendar className="w-3 h-3" />
+                              <span>{art.date}</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {art.title?.trim() && (
+                        <h3 className="font-amiri font-bold text-xl text-[#0F382C] dark:text-[#F3ECE0]" dir="rtl">
+                          {art.title}
+                        </h3>
+                      )}
+
+                      <p
+                        dir="rtl"
+                        className="font-amiri text-lg sm:text-[22px] text-[#1E1E1E] leading-[2] whitespace-pre-line select-text text-right dark:text-[#F3ECE0]"
+                      >
+                        {art.content}
+                      </p>
+
+                      {(art.tags || []).length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {art.tags.slice(0, 4).map(tag => (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() => setSelectedTag(tag)}
+                              className="text-[10px] font-readex px-2 py-0.5 rounded bg-[#FDFBF7] border border-[#C5A880]/30 text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:bg-[#081511] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
+                            >
+                              #{tag}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-[#EADFCB]/80 flex items-center justify-between gap-2 text-xs font-readex dark:border-[#204236]/80">
+                      <button
+                        type="button"
+                        onClick={() => toggleLikeArticle(art.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition ${
+                          isLiked
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold dark:bg-emerald-950/55 dark:border-emerald-600/50 dark:text-emerald-200'
+                            : 'bg-[#FDFBF7] border-[#E0D4C1] text-[#0F382C] hover:bg-[#F4EFE6] dark:bg-[#081511] dark:border-[#264D40] dark:text-[#F3ECE0] dark:hover:bg-[#173A2F]'
+                        }`}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400' : 'text-[#A58455] dark:text-[#DFC7A5]'}`} />
+                        <span>{isLiked ? t('benefited') : t('benefited_btn')}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        <a
+                          href={getWhatsAppShareHref(art)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-emerald-700 transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-emerald-300"
+                          title={lang === 'ar' ? 'مشاركة عبر واتساب' : 'Share via WhatsApp'}
+                          aria-label={lang === 'ar' ? 'مشاركة عبر واتساب' : 'Share via WhatsApp'}
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={e => toggleSaveArticle(art.id, e)}
+                          className={`p-1.5 rounded-lg transition ${
+                            isSaved
+                              ? 'text-[#8C5B15] bg-[#FAF3E3] dark:bg-[#1E2A1E] dark:text-[#E8C589]'
+                              : 'text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]'
+                          }`}
+                          title={isSaved ? t('saved_article') : t('save_article')}
+                          aria-label={isSaved ? t('saved_article') : t('save_article')}
+                        >
+                          <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C5A880]' : ''}`} />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={e => handleShareArticle(art, e)}
+                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
+                          title={t('share_article')}
+                          aria-label={t('share_article')}
+                        >
+                          {copiedLinkId === art.id ? (
+                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          ) : (
+                            <Share2 className="w-4 h-4" />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCopyContent(art)}
+                          className="p-1.5 rounded-lg text-[#A58455] hover:bg-[#F4EFE6] hover:text-[#0F382C] transition dark:hover:bg-[#173A2F] dark:text-[#DFC7A5] dark:hover:text-[#FDFBF7]"
+                          title={t('copy_full_article')}
+                          aria-label={t('copy_full_article')}
+                        >
+                          {copiedId === art.id ? (
+                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : displayMode === 'table' ? (
             <div className="bg-white rounded-2xl border border-[#E8DCC9] overflow-hidden shadow-xs dark:bg-[#0D211B] dark:border-[#22473B]">

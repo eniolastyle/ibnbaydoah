@@ -23,6 +23,12 @@ import {
   previewOrImportBooks,
 } from './server/bookImport.ts';
 import {
+  buildCurrentArticlesExport,
+  getSampleArticlesManifest,
+  normalizeArticleKind,
+  previewOrImportArticles,
+} from './server/articleImport.ts';
+import {
   cleanBookDownloadUrl,
   isPlaceholderBookUrl,
   normalizeCurrency,
@@ -888,12 +894,16 @@ app.get('/api/articles', async (_req, res) => {
 
 app.post('/api/articles', requireAdmin, async (req, res) => {
   try {
+    const lengthType = req.body.lengthType === 'short' ? 'short' : 'long';
+    const rawTitle = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+    const title = lengthType === 'short' ? rawTitle : rawTitle || 'خاطرة جديدة';
     const newArticle = await dataStore.createArticle({
       id: 'art-' + Date.now(),
-      title: req.body.title || 'خاطرة جديدة',
+      lengthType,
+      title,
       type: req.body.type || 'خواطر ابن بيضاء',
       category: req.body.category || 'الأدب والبلاغة واللغة',
-      date: req.body.date || 'اليوم',
+      date: req.body.date || (lengthType === 'short' ? '' : 'اليوم'),
       views: 1,
       tags: Array.isArray(req.body.tags) ? req.body.tags : ['خواطر ابن بيضاء'],
       summary: req.body.summary || '',
@@ -1236,6 +1246,58 @@ app.post(
   }
 );
 
+// ==================== BULK ARTICLE / REFLECTS IMPORT (JSON MANIFEST) ====================
+
+app.get('/api/article-import/sample', requireAdmin, (req, res) => {
+  const kind = normalizeArticleKind(req.query.kind);
+  res.json({
+    success: true,
+    data: getSampleArticlesManifest(kind),
+  });
+});
+
+app.get('/api/article-import/export', requireAdmin, async (req, res) => {
+  try {
+    const kind = normalizeArticleKind(req.query.kind);
+    const data = await buildCurrentArticlesExport(kind);
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed exporting reflects JSON' });
+  }
+});
+
+app.post(
+  '/api/article-import/articles',
+  requireAdmin,
+  express.json({ limit: '15mb' }),
+  async (req, res) => {
+    try {
+      const dryRun = req.query.dryRun === 'true' || req.body?.dryRun === true;
+      const kind = normalizeArticleKind(req.query.kind ?? req.body?.kind);
+      const payload =
+        req.body && typeof req.body === 'object' && 'manifest' in req.body
+          ? (req.body as { manifest: unknown }).manifest
+          : req.body;
+      const result = await previewOrImportArticles(payload, dryRun, kind);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      const errorObj = err as Error & { cause?: { message?: string; detail?: string; code?: string } };
+      const causeMsg = errorObj?.cause?.message || '';
+      const causeDetail = errorObj?.cause?.detail ? ` (${errorObj.cause.detail})` : '';
+      const causeCode = errorObj?.cause?.code ? ` [${errorObj.cause.code}]` : '';
+      console.error('[article-import] failed:', errorObj, errorObj?.cause || '');
+      const message = causeMsg
+        ? `${causeMsg}${causeDetail}${causeCode} — ${errorObj.message}`
+        : errorObj?.message || 'Failed importing reflects JSON';
+      res.status(400).json({
+        success: false,
+        message,
+      });
+    }
+  }
+);
+
 app.post('/api/admin/batch', requireAdmin, async (req, res) => {
   try {
     const { entity: rawEntity, action, ids, patch } = req.body || {};
@@ -1381,7 +1443,8 @@ async function resolveRouteMeta(reqPath: string) {
       const articles = await dataStore.getArticles();
       const art = articles.find(a => a.id === itemId);
       if (art) {
-        title = `${art.title} | خواطر ومقالات | ${baseTitle}`;
+        const displayTitle = art.title?.trim() || art.content.replace(/\s+/g, ' ').trim().slice(0, 70) || 'خاطرة';
+        title = `${displayTitle} | خواطر ومقالات | ${baseTitle}`;
         description = art.summary || art.content.slice(0, 160) || sectionMeta.articles.description;
       }
     }

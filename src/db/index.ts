@@ -278,6 +278,7 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
     CREATE TABLE IF NOT EXISTS articles (
       id TEXT PRIMARY KEY,
       sort_order INTEGER NOT NULL DEFAULT 0,
+      length_type TEXT NOT NULL DEFAULT 'long',
       title TEXT NOT NULL,
       type TEXT NOT NULL DEFAULT 'خواطر ابن بيضاء',
       category TEXT NOT NULL DEFAULT 'الأدب والبلاغة واللغة',
@@ -288,6 +289,8 @@ async function ensureSchemaDDL(pgPool: Pool): Promise<void> {
       content TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
+
+    ALTER TABLE articles ADD COLUMN IF NOT EXISTS length_type TEXT NOT NULL DEFAULT 'long';
 
     CREATE TABLE IF NOT EXISTS student_questions (
       id TEXT PRIMARY KEY,
@@ -495,6 +498,7 @@ async function seedIfEmpty(pgPool: Pool, orm: DbInstance): Promise<void> {
             .values({
               id: art.id,
               sortOrder: i,
+              lengthType: art.lengthType === 'short' ? 'short' : 'long',
               title: art.title || '',
               type: art.type || 'خواطر ابن بيضاء',
               category: art.category || 'الأدب والبلاغة واللغة',

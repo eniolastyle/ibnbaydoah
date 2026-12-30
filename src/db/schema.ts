@@ -102,6 +102,7 @@ export const poems = pgTable('poems', {
 export const articles = pgTable('articles', {
   id: text('id').primaryKey(),
   sortOrder: integer('sort_order').default(0).notNull(),
+  lengthType: text('length_type').default('long').notNull(),
   title: text('title').notNull(),
   type: text('type').default('خواطر ابن بيضاء').notNull(),
   category: text('category').default('الأدب والبلاغة واللغة').notNull(),
